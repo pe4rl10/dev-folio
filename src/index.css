@@ -1,1 +1,125 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* --color-primary: #ECEEFF; */
+
+  --shadow-3xl: 0 10px 40px rgba(0, 0, 0, 0.1);
+
+  --breakpoint-wide: 1440px;
+}
+
+/* Theme-specific styles */
+body.light {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --border-color: #e5e7eb;
+  --autofill-bg: #ffffff;
+  --autofill-text: #111827;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+body.dark {
+  --bg-primary: #111827;
+  --bg-secondary: #1f2937;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --border-color: #374151;
+  --autofill-bg: #1f2937;
+  --autofill-text: #ffffff;
+  background-color: #111827; /* bg-gray-900 equivalent */
+  color: var(--text-primary);
+}
+
+/* Apply dark mode styles */
+body.dark {
+  @apply bg-gray-900;
+}
+
+/* Handle autofill styling in dark mode - Webkit browsers */
+body.dark input:-webkit-autofill,
+body.dark input:-webkit-autofill:hover, 
+body.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: white;
+  -webkit-box-shadow: 0 0 0px 1000px #1f2937 inset;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: white;
+  border-color: #4B5563;
+}
+
+/* Handle autofill styling in light mode - Webkit browsers */
+body.light input:-webkit-autofill,
+body.light input:-webkit-autofill:hover, 
+body.light input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #111827;
+  -webkit-box-shadow: 0 0 0px 1000px white inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Firefox specific autofill styles */
+@-moz-document url-prefix() {
+  body.dark input:-moz-autofill,
+  body.dark input:-moz-autofill:focus {
+    background-color: #1f2937 !important;
+    color: white !important;
+  }
+  
+  body.light input:-moz-autofill,
+  body.light input:-moz-autofill:focus {
+    background-color: white !important;
+    color: #111827 !important;
+  }
+}
+
+/* CSS class for autofilled inputs */
+body.dark .is-autofilled {
+  background-color: #1f2937 !important;
+  color: white !important;
+  border-color: #4B5563 !important;
+  box-shadow: none !important;
+}
+
+body.light .is-autofilled {
+  background-color: white !important;
+  color: #111827 !important;
+  border-color: #D1D5DB !important;
+}
+
+@layer components {
+  .max-container {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+}
+
+@utility padding {
+  @apply sm:px-16 px-8 sm:py-24 py-12;
+}
+
+@utility padding-x {
+  @apply sm:px-16 px-8;
+}
+
+@utility padding-y {
+  @apply sm:py-24 py-12;
+}
+
+@utility padding-l {
+  @apply sm:ps-16 ps-8;
+}
+
+@utility padding-r {
+  @apply sm:pe-16 pe-8;
+}
+
+@utility padding-t {
+  @apply sm:pt-24 pt-12;
+}
+
+@utility padding-b {
+  @apply sm:pb-24 pb-12;
+}

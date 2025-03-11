@@ -4,10 +4,24 @@
 
 @theme {
   /* --color-primary: #ECEEFF; */
-
+  --shadow-blue: 0 0 5px rgba(59, 130, 246, 0.5);
   --shadow-3xl: 0 10px 40px rgba(0, 0, 0, 0.1);
 
   --breakpoint-wide: 1440px;
+
+  --animate-fade-in-up: fade-in-up 0.6s ease-in-out;
+
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(45px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+  }
 }
 
 /* Theme-specific styles */
@@ -122,4 +136,57 @@ body.light .is-autofilled {
 
 @utility padding-b {
   @apply sm:pb-24 pb-12;
+}
+
+/* Card hover animations */
+.card-hover {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+.card-hover:hover {
+  transform: scale(1.02);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.card-hover:hover::after {
+  @apply opacity-100;
+}
+
+/* .card-hover::after {
+  @apply content-[''] absolute top-0 left-0 w-full h-full rounded-lg opacity-0 shadow-xl transition-opacity duration-300 ease-in-out -z-10 pointer-events-none;
+} */
+
+/* Button hover animations */
+.hover-scale {
+  @apply inline-flex items-center justify-center transition-all duration-200 ease-in-out;
+}
+
+.hover-scale:hover {
+  @apply transform scale-[1.2];
+}
+
+.hover-scale:active {
+  @apply transform scale-95;
+}
+
+/* Toggle switch hover animations */
+.toggle-hover {
+  @apply relative;
+}
+
+.toggle-hover:hover div {
+  @apply brightness-105 shadow-blue;
+}
+
+.toggle-hover:hover div::after {
+  @apply shadow-sm;
+}
+
+/* ID badge hover animations */
+.id-badge {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+.card-hover:hover .id-badge {
+  @apply transform -translate-x-0.5 scale-105 shadow-sm;
 }

@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../hooks';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -12,8 +11,6 @@ const Register = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { currentUser } = useAuth();
-  const { theme } = useTheme();
-  const isDarkMode = theme === 'dark';
   const navigate = useNavigate();
 
   // Redirect to dashboard if already logged in
@@ -36,7 +33,7 @@ const Register = () => {
           input.classList.add('is-autofilled');
           
           // For dark mode, we need to override the browser's styling
-          if (isDarkMode) {
+          if (document.documentElement.classList.contains('dark')) {
             input.style.backgroundColor = '#1f2937';
             input.style.color = 'white';
             input.style.borderColor = '#4B5563';
@@ -50,7 +47,7 @@ const Register = () => {
     const interval = setInterval(checkAutofill, 1000);
     
     return () => clearInterval(interval);
-  }, [isDarkMode]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,19 +82,13 @@ const Register = () => {
   };
 
   return (
-    <div className={`min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 ${
-      isDarkMode ? 'bg-gray-900' : 'bg-gray-50'
-    }`}>
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className={`mt-6 text-center text-3xl font-extrabold ${
-            isDarkMode ? 'text-gray-100' : 'text-gray-900'
-          }`}>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-gray-100">
             Create a new account
           </h2>
-          <p className={`mt-2 text-center text-sm ${
-            isDarkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             Or{' '}
             <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
               sign in to your account
@@ -106,10 +97,10 @@ const Register = () => {
         </div>
         
         {error && (
-          <div className={`rounded-md p-4 ${isDarkMode ? 'bg-red-900' : 'bg-red-50'}`}>
+          <div className="rounded-md p-4 bg-red-50 dark:bg-red-900">
             <div className="flex">
               <div className="ml-3">
-                <h3 className={`text-sm font-medium ${isDarkMode ? 'text-red-200' : 'text-red-800'}`}>{error}</h3>
+                <h3 className="text-sm font-medium text-red-800 dark:text-red-200">{error}</h3>
               </div>
             </div>
           </div>
@@ -128,9 +119,7 @@ const Register = () => {
                 autoComplete="name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
-                  isDarkMode ? 'border-gray-600 placeholder-gray-400 text-white bg-gray-800' : 'border-gray-300 placeholder-gray-500 text-gray-900 bg-white'
-                } rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Display Name (optional)"
                 data-form-type="name"
               />
@@ -147,9 +136,7 @@ const Register = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
-                  isDarkMode ? 'border-gray-600 placeholder-gray-400 text-white bg-gray-800' : 'border-gray-300 placeholder-gray-500 text-gray-900 bg-white'
-                } focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Email address"
                 data-form-type="email"
               />
@@ -166,9 +153,7 @@ const Register = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
-                  isDarkMode ? 'border-gray-600 placeholder-gray-400 text-white bg-gray-800' : 'border-gray-300 placeholder-gray-500 text-gray-900 bg-white'
-                } focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Password"
                 data-form-type="password"
               />
@@ -185,9 +170,7 @@ const Register = () => {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
-                  isDarkMode ? 'border-gray-600 placeholder-gray-400 text-white bg-gray-800' : 'border-gray-300 placeholder-gray-500 text-gray-900 bg-white'
-                } rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Confirm Password"
                 data-form-type="password"
               />

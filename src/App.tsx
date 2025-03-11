@@ -2,8 +2,19 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Home, Login, Register, Dashboard, Sections, Designs, Builder, NotFound } from './pages';
 import { Navbar, ProtectedRoute } from './components';
+import AOS from 'aos';
+import { useEffect } from 'react';
+import 'aos/dist/aos.css';
 
 const App = () => {
+  useEffect(() => {
+    AOS.init({
+      duration: 500, // Animation duration (in ms)
+      easing: 'ease-in-cubic', // Animation easing
+      once: false,
+      mirror: false, // Whether elements should animate out while scrolling past them
+    });
+  }, []);
   return (
     <div >
       <Router>

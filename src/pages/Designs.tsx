@@ -18,7 +18,7 @@ const Designs = () => {
 
   return (
     <div>
-      <div className="max-container p-6 mt-16">
+      <div className="max-container p-6 mt-16 padding-x">
         <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-white">Designs</h1>
         <p className="text-gray-600 dark:text-gray-400">Browse and select from various design templates for your portfolio.</p>
       </div>

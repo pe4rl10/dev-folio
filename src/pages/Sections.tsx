@@ -1,0 +1,29 @@
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const Sections = () => {
+  const { currentUser, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !currentUser) {
+      navigate('/login');
+    }
+  }, [currentUser, loading, navigate]);
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  return (
+    <div>
+      <div className="max-container p-6 mt-16">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-white">Sections</h1>
+        <p className="text-gray-600 dark:text-gray-400">Manage the different sections of your portfolio here.</p>
+      </div>
+    </div>
+  );
+};
+
+export default Sections; 

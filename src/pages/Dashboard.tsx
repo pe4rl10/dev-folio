@@ -18,7 +18,7 @@ const Dashboard = () => {
 
   return (
     <div>
-      <div className="max-container p-6 mt-16">
+      <div className="max-container padding-x p-6 mt-16">
         <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-white">Dashboard</h1>
         <p className="text-gray-600 dark:text-gray-400">Welcome to your portfolio dashboard. Here you can manage your portfolio settings and view analytics.</p>
       </div>

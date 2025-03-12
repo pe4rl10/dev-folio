@@ -58,7 +58,7 @@ const Navbar = () => {
           : (isScrolled ? 'bg-white' : 'bg-white/90 backdrop-blur-sm')
       }`}
     >
-      <div className="max-container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-container padding-x">
         <div className="flex justify-between h-14">
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
@@ -66,7 +66,7 @@ const Navbar = () => {
                 Portfolio Builder
               </Link>
             </div>
-            <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
+            <div className="hidden lg:ml-8 lg:flex lg:space-x-6">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
@@ -82,7 +82,7 @@ const Navbar = () => {
               ))}
             </div>
           </div>
-          <div className="hidden sm:ml-6 sm:flex sm:items-center">
+          <div className="hidden lg:ml-6 lg:flex lg:items-center">
             {/* Theme toggle button */}
             <button
               type='button'
@@ -122,7 +122,7 @@ const Navbar = () => {
               </button>
             </div>
           </div>
-          <div className="sm:hidden flex items-center">
+          <div className="lg:hidden flex items-center">
             {/* Mobile theme toggle */}
             <button
              type='button'
@@ -172,7 +172,7 @@ const Navbar = () => {
 
       {/* Mobile menu with animation */}
       <div 
-        className={`sm:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
           isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >

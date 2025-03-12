@@ -18,7 +18,7 @@ const Builder = () => {
 
   return (
     <div>
-      <div className="max-container p-6 mt-16">
+      <div className="max-container p-6 mt-16 padding-x">
         <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-white">Portfolio Builder</h1>
         <p className="text-gray-600 dark:text-gray-400">Build and customize your portfolio with our interactive builder.</p>
       </div>

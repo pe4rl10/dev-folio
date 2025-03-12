@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@codemirror/lang-html": "^6.4.9",
     "@hello-pangea/dnd": "^18.0.1",
     "@tailwindcss/vite": "^4.0.12",
+    "@uiw/react-codemirror": "^4.23.10",
     "firebase": "^11.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

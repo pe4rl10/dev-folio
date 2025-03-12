@@ -98,7 +98,7 @@ const Designs = () => {
         
         {/* Design Cards */}
         {filteredDesigns.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="flex flex-col space-y-4">
             {filteredDesigns.map(design => (
               <DesignCard key={design.docId} design={design} />
             ))}

@@ -30,7 +30,7 @@ const initialStyles: Style[] = [
         id: 3, 
         name: "Minimal Header", 
         section: "Header",
-        htmlCode: "<header class='flex justify-between items-center p-4 text-blue-600 bg-blue-100 shadow-md rounded-xl'>  <h1 class='text-xl font-bold'>Brand</h1>\n  <nav>\n    <ul class='flex space-x-4'>\n      <li><a href='#'>Home</a></li>\n      <li><a href='#'>About</a></li>\n<li><a href='#'>Contact</a></li>\n</ul>\n </nav>\n</header>",
+        htmlCode: "<header class='flex justify-between items-center p-4 text-blue-600 bg-blue-100 shadow-md rounded-xl'>  <h1 class='text-xl font-bold'>Brand</h1>\n  <nav>\n    <ul class='flex space-x-4'>\n      <li><a href='#'>Home</a></li>\n      <li><a href='#'>About</a></li>\n      <li><a href='#'>Contact</a></li>\n</ul>\n </nav>\n</header>",
         active: false 
     },
 
@@ -56,6 +56,7 @@ const Crud = () => {
     const [styleItems, setStyleItems] = useState<Style[]>(initialStyles);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+    const [showModalPreview, setShowModalPreview] = useState(false);
     const [previewContent, setPreviewContent] = useState("");
     const [showCodeMap, setShowCodeMap] = useState<Record<number, boolean>>({});
     const [modalType, setModalType] = useState<"edit" | "add" | null>(null);
@@ -266,9 +267,17 @@ const Crud = () => {
             {isModalOpen && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black/80 z-50 mt-16">
                     <div className="w-full max-w-2xl p-6 rounded-lg shadow-xl bg-white dark:bg-gray-800 max-h-[calc(100vh-8rem)] overflow-y-auto">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">
-                            {modalType === "edit" ? "Edit Style" : "Add New Style"}
-                        </h2>
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
+                                {modalType === "edit" ? "Edit Style" : "Add New Style"}
+                            </h2>
+                            <button
+                                className="p-2 rounded-full cursor-pointer transition-colors duration-200 text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-blue-400 dark:hover:bg-gray-700"
+                                onClick={() => setShowModalPreview(!showModalPreview)}
+                            >
+                                {showModalPreview ? <FiCode size={18} /> : <FiEye size={18} />}
+                            </button>
+                        </div>
                         
                         <div className="space-y-4">
                             <div>
@@ -306,9 +315,11 @@ const Crud = () => {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
-                                    HTML Code
-                                </label>
+                                <div className="flex justify-between items-center mb-1">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        HTML Code
+                                    </label>
+                                </div>
                                 <div className="rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600">
                                     <CodeMirror
                                         value={htmlCode}
@@ -318,6 +329,25 @@ const Crud = () => {
                                         theme={editorTheme}
                                     />
                                 </div>
+                                
+                                {showModalPreview && (
+                                    <div className="mt-4">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                Preview
+                                            </label>
+                                        </div>
+                                        <div 
+                                            className="rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600"
+                                            style={{
+                                                ...previewStyles.container,
+                                                ...(document.body.classList.contains('dark') ? previewStyles.containerDark : {})
+                                            }}
+                                        >
+                                            <div dangerouslySetInnerHTML={{ __html: htmlCode }} />
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 

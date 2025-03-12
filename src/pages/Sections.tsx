@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../components/Modal';
 import SectionCard from '../components/SectionCard';
 import SectionForm from '../components/SectionForm';
 import { useAuth } from '../context/AuthContext';
-import { Section, createSection, getSections } from '../services/sectionService';
+import { useSections } from '../context/SectionContext';
+import { Section } from '../services/sectionService';
+import { useState } from 'react';
 import AOS from 'aos';
 
 // Extend Window interface to include AOS
@@ -16,71 +18,52 @@ declare global {
 }
 
 const Sections = () => {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
+  const { 
+    sections, 
+    isLoading: sectionsLoading, 
+    error: sectionsError, 
+    addSection,
+    updateSectionById,
+    deleteSectionById
+  } = useSections();
   const navigate = useNavigate();
   
-  const [sections, setSections] = useState<Section[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0); // Used to trigger animation refresh
 
   useEffect(() => {
-    if (!loading && !currentUser) {
+    if (!authLoading && !currentUser) {
       navigate('/login');
     }
-  }, [currentUser, loading, navigate]);
-
-  // Fetch sections when component mounts
-  useEffect(() => {
-    const fetchSections = async () => {
-      try {
-        setIsLoading(true);
-        const fetchedSections = await getSections();
-        setSections(fetchedSections);
-      } catch (err) {
-        console.error('Failed to fetch sections:', err);
-        setError('Failed to load sections. Please try again later.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchSections();
-  }, []);
+  }, [currentUser, authLoading, navigate]);
 
   const handleCreateSection = async (sectionData: Omit<Section, 'id' | 'docId'>) => {
     try {
       setIsSubmitting(true);
       
-      const newSection = await createSection(sectionData);
+      await addSection(sectionData);
       
-      setSections(prevSections => [...prevSections, newSection]);
       setIsModalOpen(false);
       // Trigger animation refresh
       setRefreshKey(prev => prev + 1);
     } catch (err) {
       console.error('Failed to create section:', err);
-      setError('Failed to create section. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleUpdateSection = (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
-    setSections(prevSections => 
-      prevSections.map(section => 
-        section.docId === docId ? { ...section, ...data } : section
-      )
-    );
+    updateSectionById(docId, data);
   };
 
   const handleDeleteSection = (docId: string) => {
-    setSections(prevSections => prevSections.filter(section => section.docId !== docId));
+    deleteSectionById(docId);
   };
 
-  if (loading || isLoading) {
+  if (authLoading || sectionsLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <div className="animate-spin text-blue-600 mb-4">
@@ -115,13 +98,13 @@ const Sections = () => {
           Manage the different sections of your portfolio here.
         </p>
         
-        {error && (
+        {sectionsError && (
           <div 
             className="p-4 mb-6 rounded-md bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-200"
             data-aos="fade-in"
             data-aos-duration="600"
           >
-            {error}
+            {sectionsError}
           </div>
         )}
         

@@ -1,15 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Design } from '../../services/designService';
 import { useDesigns } from '../../context/DesignContext';
-import EditDesignForm from './EditDesignForm';
 
 interface DesignCardProps {
   design: Design;
 }
 
 const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
+  const navigate = useNavigate();
   const { deleteDesignById, updateDesignById } = useDesigns();
-  const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isTogglingActive, setIsTogglingActive] = useState(false);
@@ -37,9 +37,20 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
     }
   };
 
+  const handleEdit = () => {
+    navigate(`/designs/edit/${design.docId}`, { state: { design } });
+  };
+
+  const handleCardClick = () => {
+    navigate(`/designs/edit/${design.docId}`, { state: { design } });
+  };
+
   return (
     <>
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700">
+      <div 
+        className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-lg transition-shadow duration-300"
+        onClick={handleCardClick}
+      >
         <div className="p-4">
           <div className="flex justify-between items-start mb-2">
             <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{design.name}</h3>
@@ -49,6 +60,7 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
                   ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
                   : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
               }`}
+              onClick={(e) => e.stopPropagation()} // Prevent card click when clicking on the status badge
             >
               {design.active ? 'Active' : 'Inactive'}
             </span>
@@ -66,7 +78,7 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
             </pre>
           </div>
           
-          <div className="flex justify-between mt-4">
+          <div className="flex justify-between mt-4" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={handleToggleActive}
               disabled={isTogglingActive}
@@ -81,14 +93,17 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
             
             <div className="flex space-x-2">
               <button
-                onClick={() => setShowEditModal(true)}
+                onClick={handleEdit}
                 className="text-sm px-3 py-1 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500"
               >
                 Edit
               </button>
               
               <button
-                onClick={() => setShowDeleteConfirm(true)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowDeleteConfirm(true);
+                }}
                 className="text-sm px-3 py-1 rounded-md bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500"
               >
                 Delete
@@ -97,16 +112,6 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
           </div>
         </div>
       </div>
-      
-      {/* Edit Modal */}
-      {showEditModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <EditDesignForm 
-            design={design} 
-            onClose={() => setShowEditModal(false)} 
-          />
-        </div>
-      )}
       
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (

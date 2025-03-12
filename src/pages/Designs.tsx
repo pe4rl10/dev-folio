@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
 import { useDesigns } from '../context/DesignContext';
-import { AddDesignForm, DesignCard } from '../components';
+import { DesignCard } from '../components';
 import { Design } from '../services/designService';
 
 const Designs = () => {
@@ -14,7 +14,6 @@ const Designs = () => {
 
   const [activeTab, setActiveTab] = useState<string>('all');
   const [filteredDesigns, setFilteredDesigns] = useState<Design[]>([]);
-  const [showAddModal, setShowAddModal] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -32,6 +31,15 @@ const Designs = () => {
     }
   }, [activeTab, designs, getDesignsBySectionId]);
 
+  const handleAddDesign = () => {
+    // Navigate to the add design page with the selected section ID if a specific section is selected
+    if (activeTab !== 'all') {
+      navigate('/designs/add', { state: { selectedSectionId: Number(activeTab) } });
+    } else {
+      navigate('/designs/add');
+    }
+  };
+
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
@@ -45,7 +53,7 @@ const Designs = () => {
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Designs</h1>
           <button
             type='button'
-            onClick={() => setShowAddModal(true)}
+            onClick={handleAddDesign}
             className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             Add New Design
@@ -105,16 +113,6 @@ const Designs = () => {
           </div>
         )}
       </div>
-      
-      {/* Add Design Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <AddDesignForm 
-            onClose={() => setShowAddModal(false)} 
-            selectedSectionId={activeTab !== 'all' ? Number(activeTab) : undefined}
-          />
-        </div>
-      )}
     </div>
   );
 };

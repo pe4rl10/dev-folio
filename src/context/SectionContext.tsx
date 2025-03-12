@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Section, getSections, createSection, updateSection, deleteSection } from '../services/sectionService';
+import React, { ReactNode, createContext, use, useEffect, useMemo, useState } from 'react';
+import { Section, createSection, deleteSection, getSections, updateSection } from '../services/sectionService';
 
 interface SectionContextType {
   sections: Section[];
@@ -14,7 +14,7 @@ interface SectionContextType {
 const SectionContext = createContext<SectionContextType | undefined>(undefined);
 
 export const useSections = () => {
-  const context = useContext(SectionContext);
+  const context = use(SectionContext);
   if (context === undefined) {
     throw new Error('useSections must be used within a SectionProvider');
   }
@@ -90,7 +90,7 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
     }
   };
 
-  const value = {
+  const value = useMemo(() => ({
     sections,
     isLoading,
     error,
@@ -98,12 +98,12 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
     addSection,
     updateSectionById,
     deleteSectionById
-  };
+  }), [sections, isLoading, error, refreshSections]);
 
   return (
-    <SectionContext.Provider value={value}>
+    <SectionContext value={value}>
       {children}
-    </SectionContext.Provider>
+    </SectionContext>
   );
 };
 

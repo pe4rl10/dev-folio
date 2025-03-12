@@ -1,14 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
+import { useDesigns } from '../context/DesignContext';
 import { Section } from '../services/sectionService';
+import { Design } from '../services/designService';
+import { DragDropContext, DropResult } from '@hello-pangea/dnd';
+import { DesignSidebar, DesignCanvas } from '../components/builder';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
+  const { designs, isLoading: designsLoading } = useDesigns();
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 768px)');
+  
   const [activeSections, setActiveSections] = useState<Section[]>([]);
+  const [canvasDesigns, setCanvasDesigns] = useState<{ [key: number]: Design[] }>({});
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleCanvasClick = useCallback(() => {
+    if (isMobile && sidebarOpen) {
+      setSidebarOpen(false);
+    }
+  }, [isMobile, sidebarOpen]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -23,62 +39,141 @@ const Builder = () => {
       .sort((a, b) => a.order - b.order);
     
     setActiveSections(filtered);
+    
+    // Initialize canvas designs with empty arrays for each section
+    const initialCanvasDesigns: { [key: number]: Design[] } = {};
+    filtered.forEach(section => {
+      initialCanvasDesigns[section.id] = [];
+    });
+    setCanvasDesigns(initialCanvasDesigns);
   }, [sections]);
 
-  const loading = authLoading || sectionsLoading;
+  const getDesignsBySectionId = (sectionId: number): Design[] => {
+    return designs.filter(design => 
+      design.active && design.pageSection.id === sectionId
+    );
+  };
+
+  const handleDragEnd = (result: DropResult) => {
+    const { source, destination } = result;
+    
+    // Dropped outside a valid dropzone
+    if (!destination) return;
+    
+    const sourceId = source.droppableId;
+    const destId = destination.droppableId;
+    
+    // If source is from sidebar (starts with 'sidebar-')
+    if (sourceId.startsWith('sidebar-')) {
+      const sectionId = parseInt(sourceId.replace('sidebar-', ''));
+      const designIndex = source.index;
+      const sectionDesigns = getDesignsBySectionId(sectionId);
+      
+      // If destination is a canvas dropzone (starts with 'canvas-')
+      if (destId.startsWith('canvas-')) {
+        const canvasSectionId = parseInt(destId.replace('canvas-', ''));
+        
+        // Only allow dropping if section IDs match
+        if (sectionId === canvasSectionId) {
+          const designToAdd = sectionDesigns[designIndex];
+          
+          // Check if the design already exists in the canvas
+          const designExists = canvasDesigns[canvasSectionId].some(
+            existingDesign => 
+              (existingDesign.docId && existingDesign.docId === designToAdd.docId) || 
+              (existingDesign.id === designToAdd.id)
+          );
+          
+          // Only add the design if it doesn't already exist in the canvas
+          if (!designExists) {
+            setCanvasDesigns(prev => {
+              const updatedDesigns = { ...prev };
+              updatedDesigns[canvasSectionId] = [
+                ...updatedDesigns[canvasSectionId],
+                designToAdd
+              ];
+              return updatedDesigns;
+            });
+          }
+        }
+      }
+    } 
+    // If source is from canvas (starts with 'canvas-')
+    else if (sourceId.startsWith('canvas-')) {
+      const sourceSectionId = parseInt(sourceId.replace('canvas-', ''));
+      
+      // If destination is also canvas
+      if (destId.startsWith('canvas-')) {
+        const destSectionId = parseInt(destId.replace('canvas-', ''));
+        
+        // If reordering within the same section
+        if (sourceSectionId === destSectionId) {
+          const copiedItems = [...canvasDesigns[sourceSectionId]];
+          const [removed] = copiedItems.splice(source.index, 1);
+          copiedItems.splice(destination.index, 0, removed);
+          
+          setCanvasDesigns(prev => ({
+            ...prev,
+            [sourceSectionId]: copiedItems
+          }));
+        }
+      }
+    }
+  };
+
+  const removeDesignFromCanvas = (sectionId: number, index: number) => {
+    setCanvasDesigns(prev => {
+      const updatedDesigns = { ...prev };
+      updatedDesigns[sectionId] = [
+        ...updatedDesigns[sectionId].slice(0, index),
+        ...updatedDesigns[sectionId].slice(index + 1)
+      ];
+      return updatedDesigns;
+    });
+  };
+
+  const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   }
 
   return (
-    <div>
-      <div className="max-container p-6 mt-16 padding-x">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-white">Portfolio Builder</h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">Build and customize your portfolio with our interactive builder.</p>
-        
-        {activeSections.length === 0 ? (
-          <div className="p-8 text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
-            <p className="text-lg mb-4">No active sections found</p>
-            <p>Go to the Sections page to create and activate sections for your portfolio.</p>
-            <button 
-              onClick={() => navigate('/sections')}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200"
-            >
-              Go to Sections
-            </button>
+    <DragDropContext onDragEnd={handleDragEnd}>
+      <div className={`flex flex-col h-screen ${isMobile ? 'pt-16 pb-14' : 'pt-16'}`}>
+        <div className="flex-1 flex overflow-hidden relative">
+          {/* Canvas Component */}
+          <div 
+            onClick={handleCanvasClick}
+            className={`flex-1 transition-all duration-300 ${
+              sidebarOpen 
+                ? isMobile 
+                  ? 'h-[50vh]' 
+                  : 'ml-[25rem]' 
+                : isMobile 
+                  ? 'h-full'
+                  : 'ml-14'
+            }`}
+          >
+            <DesignCanvas 
+              activeSections={activeSections}
+              canvasDesigns={canvasDesigns}
+              removeDesignFromCanvas={removeDesignFromCanvas}
+            />
           </div>
-        ) : (
-          <div className="space-y-8">
-            <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-300">Active Sections</h2>
-            
-            <div className="space-y-6">
-              {activeSections.map(section => (
-                <div 
-                  key={section.docId}
-                  className="p-6 border border-gray-200 rounded-lg bg-white shadow-md dark:bg-gray-800 dark:border-gray-700"
-                >
-                  <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-2">{section.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    Order: {section.order}
-                  </p>
-                  <div className="p-4 border border-dashed border-gray-300 rounded bg-gray-50 dark:bg-gray-700 dark:border-gray-600 text-center">
-                    <p className="text-gray-500 dark:text-gray-400">Content for {section.name} section will be built here</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+
+          {/* Sidebar Component */}
+          <DesignSidebar 
+            activeSections={activeSections}
+            sidebarOpen={sidebarOpen}
+            getDesignsBySectionId={getDesignsBySectionId}
+            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            isMobile={isMobile}
+          />
+        </div>
       </div>
-    </div>
+    </DragDropContext>
   );
 };
 
 export default Builder; 
-
-
-
-
-
-

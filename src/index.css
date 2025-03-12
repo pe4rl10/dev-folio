@@ -3,9 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* --color-primary: #ECEEFF; */
   --shadow-blue: 0 0 5px rgba(59, 130, 246, 0.5);
   --shadow-3xl: 0 10px 40px rgba(0, 0, 0, 0.1);
+  --shadow-sidebar: 0px 15px 40px 2px rgba(0, 0, 0, 0.2);
 
   --breakpoint-wide: 1440px;
 
@@ -52,6 +52,48 @@ body.dark {
 /* Apply dark mode styles */
 body.dark {
   @apply bg-gray-900;
+}
+
+/* Scrollbar styles */
+/* For Webkit browsers (Chrome, Safari, etc.) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body.light ::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 6px;
+}
+
+body.light ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+body.dark ::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 6px;
+}
+
+body.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* For Firefox */
+* {
+  scrollbar-width: thin;
+}
+
+body.light * {
+  scrollbar-color: #d1d5db transparent;
+}
+
+body.dark * {
+  scrollbar-color: #4b5563 transparent;
 }
 
 /* Handle autofill styling in dark mode - Webkit browsers */

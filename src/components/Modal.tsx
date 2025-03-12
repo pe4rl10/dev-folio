@@ -6,10 +6,9 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  size?: 'sm' | 'md' | 'lg';
 }
 
-const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
+const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
@@ -67,13 +66,6 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
 
   if (!shouldRender) return null;
 
-  // Size classes
-  const sizeClasses = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-  };
-
   return createPortal(
     <div 
       className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ease-in-out ${
@@ -86,7 +78,7 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
     >
       <div 
         ref={modalRef}
-        className={`${sizeClasses[size]} w-full rounded-lg shadow-xl transition-all duration-300 ease-in-out bg-white text-gray-900 dark:bg-gray-800 dark:text-white ${
+        className={`max-w-md min-lg:max-w-lg min-wide:max-w-xl w-full rounded-lg shadow-xl transition-all duration-300 ease-in-out bg-white text-gray-900 dark:bg-gray-800 dark:text-white ${
           isAnimating 
             ? 'opacity-100 transform translate-y-0 scale-100' 
             : 'opacity-0 transform -translate-y-8 scale-95'

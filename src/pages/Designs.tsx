@@ -14,6 +14,7 @@ const Designs = () => {
 
   const [activeTab, setActiveTab] = useState<string>('all');
   const [filteredDesigns, setFilteredDesigns] = useState<Design[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0); // Added for animation refresh
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -29,6 +30,8 @@ const Designs = () => {
       const sectionDesigns = getDesignsBySectionId(sectionId);
       setFilteredDesigns(sectionDesigns);
     }
+    // Refresh the key to restart animations when tab changes
+    setRefreshKey(prev => prev + 1);
   }, [activeTab, designs, getDesignsBySectionId]);
 
   const handleAddDesign = () => {
@@ -98,9 +101,13 @@ const Designs = () => {
         
         {/* Design Cards */}
         {filteredDesigns.length > 0 ? (
-          <div className="flex flex-col space-y-4">
-            {filteredDesigns.map(design => (
-              <DesignCard key={design.docId} design={design} />
+          <div key={refreshKey} className="flex flex-col space-y-4">
+            {filteredDesigns.map((design, index) => (
+              <DesignCard 
+                key={design.docId} 
+                design={design} 
+                animationDelay={index * 100}
+              />
             ))}
           </div>
         ) : (

@@ -1,5 +1,6 @@
 import React, { ReactNode, createContext, use, useEffect, useMemo, useState } from 'react';
-import { Section, createSection, deleteSection, getSections, updateSection } from '../services/sectionService';
+import { createSection, deleteSection, getSections, updateSection } from '../services/sectionService';
+import { Section } from '../types';
 
 interface SectionContextType {
   sections: Section[];

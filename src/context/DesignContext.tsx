@@ -1,5 +1,6 @@
 import React, { createContext, ReactNode, use, useEffect, useMemo, useState } from 'react';
-import { createDesign, deleteDesign, Design, getDesigns, updateDesign } from '../services/designService';
+import { createDesign, deleteDesign, getDesigns, updateDesign } from '../services/designService';
+import { Design } from '../types';
 
 interface DesignContextType {
   designs: Design[];

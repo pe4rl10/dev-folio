@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
-import { Design } from '../../services/designService';
+import { Design } from '../../types';
 
 interface EditDesignFormProps {
   design: Design;

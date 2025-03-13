@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Section } from '../../services/sectionService';
-import { Design } from '../../services/designService';
+import { Section, Design } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical, FaPalette, FaChevronDown } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
@@ -123,7 +122,7 @@ const DesignSidebar = ({
                       {sectionDesigns.length === 0 ? (
                         <p className="text-sm text-gray-500 dark:text-gray-400 p-2">No designs available</p>
                       ) : (
-                        <Droppable droppableId={`sidebar-${section.id}`} isDropDisabled={true}>
+                        <Droppable droppableId={`sidebar-${section.name}`} isDropDisabled={true}>
                           {(provided) => (
                             <div
                               ref={provided.innerRef}

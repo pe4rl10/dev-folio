@@ -1,13 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { Section } from '../../services/sectionService';
-import { Design } from '../../services/designService';
+import { Section, Design } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical } from 'react-icons/fa';
 
 interface DesignCanvasProps {
   activeSections: Section[];
-  canvasDesigns: { [key: number]: Design[] };
-  removeDesignFromCanvas: (sectionId: number, index: number) => void;
+  canvasDesigns: { [key: string]: Design[] };
+  removeDesignFromCanvas: (sectionName: string, index: number) => void;
 }
 
 const DesignCanvas = ({ 
@@ -43,7 +42,7 @@ const DesignCanvas = ({
               >
                 <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">{section.name}</h3>
                 
-                <Droppable droppableId={`canvas-${section.id}`}>
+                <Droppable droppableId={`canvas-${section.name}`}>
                   {(provided, snapshot) => (
                     <div
                       ref={provided.innerRef}
@@ -54,9 +53,9 @@ const DesignCanvas = ({
                           : 'border-dashed border-gray-300 dark:border-gray-600'
                       } transition-colors duration-200`}
                     >
-                      {canvasDesigns[section.id]?.length > 0 ? (
+                      {canvasDesigns[section.name] && canvasDesigns[section.name].length > 0 ? (
                         <div className="space-y-3">
-                          {canvasDesigns[section.id].map((design, index) => (
+                          {canvasDesigns[section.name].map((design, index) => (
                             <Draggable 
                               key={`canvas-${design.docId || `design-${design.id}`}`} 
                               draggableId={`canvas-${design.docId || `design-${design.id}`}`} 
@@ -77,7 +76,7 @@ const DesignCanvas = ({
                                   
                                   <button
                                     type='button'
-                                    onClick={() => removeDesignFromCanvas(section.id, index)}
+                                    onClick={() => removeDesignFromCanvas(section.name, index)}
                                     className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">

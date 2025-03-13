@@ -6,7 +6,7 @@ import SectionCard from '../components/SectionCard';
 import SectionForm from '../components/SectionForm';
 import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
-import { Section } from '../services/sectionService';
+import { Section } from '../types';
 import { useState } from 'react';
 import AOS from 'aos';
 

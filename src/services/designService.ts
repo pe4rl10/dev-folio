@@ -12,25 +12,14 @@ import {
   where
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { Section } from './sectionService';
-
-const DESIGNS_COLLECTION = 'sectionDesigns';
-const COUNTER_DOC = 'counters/designs';
-
-export interface Design {
-  id: number;
-  name: string;
-  active: boolean;
-  html: string;
-  pageSection: Section;
-  docId?: string; // Firebase document ID (optional, for internal use)
-}
+import { Collections, CounterCollections } from './collections';
+import { Design } from '../types';
 
 // Get the next ID from a counter document or by checking the collection
 const getNextId = async (): Promise<number> => {
   try {
     // First, check if there are any documents in the collection
-    const designsCollection = collection(db, DESIGNS_COLLECTION);
+    const designsCollection = collection(db, Collections.DESIGNS_COLLECTION);
     const docsQuery = query(designsCollection);
     const snapshot = await getDocs(docsQuery);
     
@@ -39,13 +28,13 @@ const getNextId = async (): Promise<number> => {
       console.log("Collection is empty, starting ID from 1");
       
       // Reset the counter to 1
-      const counterRef = doc(db, COUNTER_DOC);
+      const counterRef = doc(db, CounterCollections.DESIGNS_COUNTER);
       await setDoc(counterRef, { currentId: 1 }, { merge: true });
       return 1;
     }
     
     // If collection has documents, use the counter
-    const counterRef = doc(db, COUNTER_DOC);
+    const counterRef = doc(db, CounterCollections.DESIGNS_COUNTER);
     const counterSnap = await getDoc(counterRef);
     
     let nextId = 1; // Default to 1
@@ -89,7 +78,7 @@ export const createDesign = async (designData: Omit<Design, 'id' | 'docId'>): Pr
     const nextId = await getNextId();
     
     // Add the new design with the auto-incremented id
-    const designsCollection = collection(db, DESIGNS_COLLECTION);
+    const designsCollection = collection(db, Collections.DESIGNS_COLLECTION);
     const docRef = await addDoc(designsCollection, {
       ...designData,
       id: nextId
@@ -111,7 +100,7 @@ export const createDesign = async (designData: Omit<Design, 'id' | 'docId'>): Pr
 // Get all designs
 export const getDesigns = async (): Promise<Design[]> => {
   try {
-    const designsCollection = collection(db, DESIGNS_COLLECTION);
+    const designsCollection = collection(db, Collections.DESIGNS_COLLECTION);
     const q = query(
       designsCollection, 
       orderBy('id', 'asc')
@@ -142,7 +131,7 @@ export const getDesigns = async (): Promise<Design[]> => {
 // Get designs by section
 export const getDesignsBySection = async (sectionId: number): Promise<Design[]> => {
   try {
-    const designsCollection = collection(db, DESIGNS_COLLECTION);
+    const designsCollection = collection(db, Collections.DESIGNS_COLLECTION);
     const q = query(
       designsCollection,
       where('pageSection.id', '==', sectionId),
@@ -189,7 +178,7 @@ export const updateDesign = async (docId: string, designData: Partial<Omit<Desig
       throw new Error('Page section is required');
     }
     
-    const designRef = doc(db, DESIGNS_COLLECTION, docId);
+    const designRef = doc(db, Collections.DESIGNS_COLLECTION, docId);
     await updateDoc(designRef, designData);
   } catch (error) {
     console.error("Error updating design:", error);
@@ -200,7 +189,7 @@ export const updateDesign = async (docId: string, designData: Partial<Omit<Desig
 // Delete a design
 export const deleteDesign = async (docId: string): Promise<void> => {
   try {
-    const designRef = doc(db, DESIGNS_COLLECTION, docId);
+    const designRef = doc(db, Collections.DESIGNS_COLLECTION, docId);
     await deleteDoc(designRef);
   } catch (error) {
     console.error("Error deleting design:", error);

@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
 import { useDesigns } from '../context/DesignContext';
-import { Section } from '../services/sectionService';
-import { Design } from '../services/designService';
+import { Section, Design, CanvasDesigns } from '../types';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { DesignSidebar, DesignCanvas } from '../components/builder';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -17,7 +16,7 @@ const Builder = () => {
   const isMobile = useMediaQuery('(max-width: 768px)');
   
   const [activeSections, setActiveSections] = useState<Section[]>([]);
-  const [canvasDesigns, setCanvasDesigns] = useState<{ [key: number]: Design[] }>({});
+  const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleCanvasClick = useCallback(() => {
@@ -41,9 +40,9 @@ const Builder = () => {
     setActiveSections(filtered);
     
     // Initialize canvas designs with empty arrays for each section
-    const initialCanvasDesigns: { [key: number]: Design[] } = {};
+    const initialCanvasDesigns: CanvasDesigns = {};
     filtered.forEach(section => {
-      initialCanvasDesigns[section.id] = [];
+      initialCanvasDesigns[section.name] = [];
     });
     setCanvasDesigns(initialCanvasDesigns);
   }, [sections]);
@@ -65,20 +64,23 @@ const Builder = () => {
     
     // If source is from sidebar (starts with 'sidebar-')
     if (sourceId.startsWith('sidebar-')) {
-      const sectionId = parseInt(sourceId.replace('sidebar-', ''));
+      const sectionName = sourceId.replace('sidebar-', '');
+      const sectionWithName = activeSections.find(section => section.name === sectionName);
+      if (!sectionWithName) return;
+      
       const designIndex = source.index;
-      const sectionDesigns = getDesignsBySectionId(sectionId);
+      const sectionDesigns = getDesignsBySectionId(sectionWithName.id);
       
       // If destination is a canvas dropzone (starts with 'canvas-')
       if (destId.startsWith('canvas-')) {
-        const canvasSectionId = parseInt(destId.replace('canvas-', ''));
+        const canvasSectionName = destId.replace('canvas-', '');
         
-        // Only allow dropping if section IDs match
-        if (sectionId === canvasSectionId) {
+        // Only allow dropping if section names match
+        if (sectionName === canvasSectionName) {
           const designToAdd = sectionDesigns[designIndex];
           
           // Check if the design already exists in the canvas
-          const designExists = canvasDesigns[canvasSectionId].some(
+          const designExists = canvasDesigns[canvasSectionName] && canvasDesigns[canvasSectionName].some(
             existingDesign => 
               (existingDesign.docId && existingDesign.docId === designToAdd.docId) || 
               (existingDesign.id === designToAdd.id)
@@ -88,8 +90,12 @@ const Builder = () => {
           if (!designExists) {
             setCanvasDesigns(prev => {
               const updatedDesigns = { ...prev };
-              updatedDesigns[canvasSectionId] = [
-                ...updatedDesigns[canvasSectionId],
+              // Initialize the array if it doesn't exist
+              if (!updatedDesigns[canvasSectionName]) {
+                updatedDesigns[canvasSectionName] = [];
+              }
+              updatedDesigns[canvasSectionName] = [
+                ...updatedDesigns[canvasSectionName],
                 designToAdd
               ];
               return updatedDesigns;
@@ -100,36 +106,44 @@ const Builder = () => {
     } 
     // If source is from canvas (starts with 'canvas-')
     else if (sourceId.startsWith('canvas-')) {
-      const sourceSectionId = parseInt(sourceId.replace('canvas-', ''));
+      const sourceSectionName = sourceId.replace('canvas-', '');
       
       // If destination is also canvas
       if (destId.startsWith('canvas-')) {
-        const destSectionId = parseInt(destId.replace('canvas-', ''));
+        const destSectionName = destId.replace('canvas-', '');
         
         // If reordering within the same section
-        if (sourceSectionId === destSectionId) {
-          const copiedItems = [...canvasDesigns[sourceSectionId]];
+        if (sourceSectionName === destSectionName && canvasDesigns[sourceSectionName]) {
+          const copiedItems = [...canvasDesigns[sourceSectionName]];
           const [removed] = copiedItems.splice(source.index, 1);
           copiedItems.splice(destination.index, 0, removed);
           
           setCanvasDesigns(prev => ({
             ...prev,
-            [sourceSectionId]: copiedItems
+            [sourceSectionName]: copiedItems
           }));
         }
       }
     }
   };
 
-  const removeDesignFromCanvas = (sectionId: number, index: number) => {
+  const removeDesignFromCanvas = (sectionName: string, index: number) => {
     setCanvasDesigns(prev => {
       const updatedDesigns = { ...prev };
-      updatedDesigns[sectionId] = [
-        ...updatedDesigns[sectionId].slice(0, index),
-        ...updatedDesigns[sectionId].slice(index + 1)
-      ];
+      // Only proceed if the section exists in canvasDesigns
+      if (updatedDesigns[sectionName]) {
+        updatedDesigns[sectionName] = [
+          ...updatedDesigns[sectionName].slice(0, index),
+          ...updatedDesigns[sectionName].slice(index + 1)
+        ];
+      }
       return updatedDesigns;
     });
+  };
+
+  const handleGenerateHTML = () => {
+    // console.log('Dragged Designs:', draggedDesigns);
+    console.log('Canvas Designs:', canvasDesigns);
   };
 
   const loading = authLoading || sectionsLoading || designsLoading;
@@ -148,7 +162,7 @@ const Builder = () => {
             className={`flex-1 transition-all duration-300 ${
               sidebarOpen 
                 ? isMobile 
-                  ? 'h-[50vh]' 
+                  ? 'h-[55vh]' 
                   : 'ml-[25rem]' 
                 : isMobile 
                   ? 'h-full'
@@ -170,6 +184,15 @@ const Builder = () => {
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
             isMobile={isMobile}
           />
+          
+          {/* Generate HTML Button */}
+          <button
+            type="button"
+            onClick={handleGenerateHTML}
+            className="fixed bottom-4 right-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow-lg z-50"
+          >
+            Generate HTML
+          </button>
         </div>
       </div>
     </DragDropContext>

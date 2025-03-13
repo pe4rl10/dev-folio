@@ -5,3 +5,24 @@ export interface User {
   photoURL?: string;
   createdAt: Date;
 } 
+
+export interface Section {
+  id: number;
+  name: string;
+  active: boolean;
+  order: number;
+  docId?: string; // Firebase document ID (optional, for internal use)
+}
+
+export interface Design {
+  id: number;
+  name: string;
+  active: boolean;
+  html: string;
+  pageSection: Section;
+  docId?: string; // Firebase document ID (optional, for internal use)
+}
+
+export interface CanvasDesigns {
+  [key: string]: Design[];
+}

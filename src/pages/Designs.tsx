@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
 import { useDesigns } from '../context/DesignContext';
 import { DesignCard } from '../components';
-import { Design } from '../services/designService';
+import { Design } from '../types';
 
 const Designs = () => {
   const { currentUser, loading: authLoading } = useAuth();

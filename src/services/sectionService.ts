@@ -11,23 +11,14 @@ import {
   setDoc
 } from 'firebase/firestore';
 import { db } from './firebase';
-
-const SECTIONS_COLLECTION = 'sectionTypes';
-const COUNTER_DOC = 'counters/sections';
-
-export interface Section {
-  id: number; // Compulsory numeric id
-  name: string;
-  active: boolean;
-  order: number;
-  docId?: string; // Firebase document ID (optional, for internal use)
-}
+import { Collections, CounterCollections } from './collections';
+import { Section } from '../types';
 
 // Get the next ID from a counter document or by checking the collection
 const getNextId = async (): Promise<number> => {
   try {
     // First, check if there are any documents in the collection
-    const sectionsCollection = collection(db, SECTIONS_COLLECTION);
+    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
     const docsQuery = query(sectionsCollection);
     const snapshot = await getDocs(docsQuery);
     
@@ -36,13 +27,13 @@ const getNextId = async (): Promise<number> => {
       console.log("Collection is empty, starting ID from 1");
       
       // Reset the counter to 1
-      const counterRef = doc(db, COUNTER_DOC);
+      const counterRef = doc(db, CounterCollections.SECTIONS_COUNTER);
       await setDoc(counterRef, { currentId: 1 }, { merge: true });
       return 1;
     }
     
     // If collection has documents, use the counter
-    const counterRef = doc(db, COUNTER_DOC);
+    const counterRef = doc(db, CounterCollections.SECTIONS_COUNTER);
     const counterSnap = await getDoc(counterRef);
     
     let nextId = 1; // Default to 1
@@ -93,7 +84,7 @@ export const createSection = async (sectionData: Omit<Section, 'id' | 'docId'>):
     const nextId = await getNextId();
     
     // Add the new section with the auto-incremented id
-    const sectionsCollection = collection(db, SECTIONS_COLLECTION);
+    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
     const docRef = await addDoc(sectionsCollection, {
       ...sectionData,
       id: nextId
@@ -115,7 +106,7 @@ export const createSection = async (sectionData: Omit<Section, 'id' | 'docId'>):
 // Get all sections
 export const getSections = async (): Promise<Section[]> => {
   try {
-    const sectionsCollection = collection(db, SECTIONS_COLLECTION);
+    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
     const q = query(
       sectionsCollection, 
       orderBy('id', 'asc')
@@ -174,7 +165,7 @@ export const updateSection = async (docId: string, sectionData: Partial<Omit<Sec
       }
     }
     
-    const sectionRef = doc(db, SECTIONS_COLLECTION, docId);
+    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, docId);
     await updateDoc(sectionRef, sectionData);
   } catch (error) {
     console.error("Error updating section:", error);
@@ -185,7 +176,7 @@ export const updateSection = async (docId: string, sectionData: Partial<Omit<Sec
 // Delete a section
 export const deleteSection = async (docId: string): Promise<void> => {
   try {
-    const sectionRef = doc(db, SECTIONS_COLLECTION, docId);
+    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, docId);
     await deleteDoc(sectionRef);
   } catch (error) {
     console.error("Error deleting section:", error);

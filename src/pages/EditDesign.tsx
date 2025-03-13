@@ -3,7 +3,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useDesigns } from '../context/DesignContext';
 import { useSections } from '../context/SectionContext';
 import { useAuth } from '../context/AuthContext';
-import { Design } from '../services/designService';
+import { Design } from '../types';
 
 const EditDesign = () => {
   const navigate = useNavigate();

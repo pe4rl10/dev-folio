@@ -5,6 +5,7 @@ import { useSections } from '../context/SectionContext';
 import { useDesigns } from '../context/DesignContext';
 import { DesignCard, Loading } from '../components';
 import { Design } from '../types';
+import { FiPlus } from 'react-icons/fi';
 
 const Designs = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -50,15 +51,16 @@ const Designs = () => {
   }
 
   return (
-    <div>
-      <div className="max-container p-6 mt-16 padding-x">
+    <div className='overflow-y-auto max-h-[88vh] mt-16'>
+      <div className="max-container p-6 padding-x">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Designs</h1>
           <button
             type='button'
             onClick={handleAddDesign}
-            className="px-4 py-2 bg-blue-500 text-white rounded-md cursor-pointer hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105"
           >
+            <FiPlus className='mr-2'/>
             Add New Design
           </button>
         </div>

@@ -69,7 +69,7 @@ const Sections = () => {
   }
 
   return (
-    <div className="min-h-[88vh] mt-21">
+    <div className="min-h-[88vh] mt-22">
       <div className="max-container padding-x">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
@@ -78,7 +78,7 @@ const Sections = () => {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
           >
             <FiPlus className="mr-2" />
             Add New Section

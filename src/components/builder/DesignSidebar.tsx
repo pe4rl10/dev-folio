@@ -3,7 +3,7 @@ import { Section, Design } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical, FaPalette, FaChevronDown } from 'react-icons/fa';
 import { RxCross1 } from "react-icons/rx";
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 
 interface DesignSidebarProps {
   activeSections: Section[];
@@ -21,21 +21,37 @@ const DesignSidebar = ({
   isMobile
 }: DesignSidebarProps) => {
   const navigate = useNavigate();
+  const initializedRef = useRef<Record<number, boolean>>({});
+  
+  // Use a simple state with a function that checks the ref for initialization
   const [collapsedSections, setCollapsedSections] = useState<Record<number, boolean>>({});
-
-  // Initialize all sections as collapsed
-  useEffect(() => {
-    const initialCollapsedState = activeSections.reduce((acc, section) => {
-      acc[section.id] = true;
-      return acc;
-    }, {} as Record<number, boolean>);
-    setCollapsedSections(initialCollapsedState);
-  }, [activeSections]);
+  
+  // Function to get the collapsed state, ensuring sections are collapsed by default
+  const isCollapsed = (sectionId: number): boolean => {
+    // If we haven't seen this section before, mark it as initialized and return true (collapsed)
+    if (initializedRef.current[sectionId] === undefined) {
+      initializedRef.current[sectionId] = true;
+      
+      // Update the state to match our ref (but this won't cause a re-render during the current render)
+      setCollapsedSections(prev => ({
+        ...prev,
+        [sectionId]: true
+      }));
+      
+      return true;
+    }
+    
+    // Otherwise return the current state
+    return collapsedSections[sectionId] !== false;
+  };
 
   const toggleSection = (sectionId: number) => {
+    const newValue = !isCollapsed(sectionId);
+    initializedRef.current[sectionId] = true;
+    
     setCollapsedSections(prev => ({
       ...prev,
-      [sectionId]: !prev[sectionId]
+      [sectionId]: newValue
     }));
   };
 
@@ -112,21 +128,22 @@ const DesignSidebar = ({
             <div className="space-y-6">
               {activeSections.map(section => {
                 const sectionDesigns = getDesignsBySectionId(section.id);
+                const collapsed = isCollapsed(section.id);
                 
                 return (
-                  <div key={section.docId} className={`bg-white dark:bg-gray-700 rounded-lg shadow transition-all duration-300 ease-in-out ${collapsedSections[section.id] ? 'p-3 pb-1.5' : 'p-4'}`}>
+                  <div key={section.docId} className={`bg-white dark:bg-gray-700 rounded-lg shadow transition-all duration-300 ease-in-out ${collapsed ? 'p-3 pb-1.5' : 'p-4'}`}>
                     <div 
                       className="flex items-center justify-between cursor-pointer mb-2 p-2 rounded-md group transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-600"
                       onClick={() => toggleSection(section.id)}
                     >
                       <h3 className="font-medium text-gray-800 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">{section.name}</h3>
-                      <div className={`transform transition-transform duration-200 ${!collapsedSections[section.id] ? 'rotate-180' : ''}`}>
+                      <div className={`transform transition-transform duration-200 ${!collapsed ? 'rotate-180' : ''}`}>
                         <FaChevronDown className="text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300" />
                       </div>
                     </div>
                     
                     <div className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                      collapsedSections[section.id] ? 'max-h-0 opacity-0' : 'max-h-[1500px] opacity-100'
+                      collapsed ? 'max-h-0 opacity-0' : 'max-h-[1500px] opacity-100'
                     }`}>
                       {sectionDesigns.length === 0 ? (
                         <p className="text-sm text-gray-500 dark:text-gray-400 p-2">No designs available</p>

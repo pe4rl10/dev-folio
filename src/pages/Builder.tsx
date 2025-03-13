@@ -20,7 +20,7 @@ const Builder = () => {
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
 

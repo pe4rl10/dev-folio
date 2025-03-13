@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Section, Design } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical, FaPalette, FaChevronDown } from 'react-icons/fa';
+import { RxCross1 } from "react-icons/rx";
 import { useState, useEffect } from 'react';
 
 interface DesignSidebarProps {
@@ -62,7 +63,7 @@ const DesignSidebar = ({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className={`p-3 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-all duration-200 ${
+            className={`p-3 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-all duration-200 cursor-pointer ${
               sidebarOpen ? 'text-white bg-gray-700' : ''
             }`}
             aria-label="Toggle Design Sidebar"
@@ -86,6 +87,14 @@ const DesignSidebar = ({
         <div className="p-4 min-h-full">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-800 dark:text-white">Design Elements</h2>
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
+              aria-label="Close sidebar"
+            >
+              <RxCross1 size={20} />
+            </button>
           </div>
           
           {activeSections.length === 0 ? (

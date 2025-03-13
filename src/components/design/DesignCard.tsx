@@ -72,7 +72,8 @@ const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) =
               <button
                 type="button"
                 onClick={() => setShowPreviewModal(true)}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                title="Full Preview"
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
                 aria-label="Full preview"
               >
                 <FaExpand size={16} />
@@ -80,7 +81,8 @@ const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) =
               <button
                 type="button"
                 onClick={() => setShowCode(!showCode)}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                title="Show Code"
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
                 aria-label={showCode ? 'Show preview' : 'Show code'}
               >
                 {showCode ? <FaEye size={18} /> : <FaCode size={18} />}
@@ -88,7 +90,8 @@ const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) =
               <button
                 type="button"
                 onClick={handleEdit}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                title="Edit Design"
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
               >
                 <FaPencilAlt size={16} />
               </button>
@@ -98,12 +101,14 @@ const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) =
                   e.stopPropagation();
                   setShowDeleteConfirm(true);
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                title="Delete Design"
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
               >
                 <FaTrash size={16} />
               </button>
               <button
                 type="button"
+                title="Active Status"
                 onClick={handleToggleActive}
                 disabled={isTogglingActive}
                 className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
@@ -216,7 +221,7 @@ const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) =
                 <button
                   type="button"
                   onClick={() => setShowPreviewModal(false)}
-                  className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer"
                 >
                   <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSections } from '../context/SectionContext';
 import { useDesigns } from '../context/DesignContext';
-import { DesignCard } from '../components';
+import { DesignCard, Loading } from '../components';
 import { Design } from '../types';
 
 const Designs = () => {
@@ -46,7 +46,7 @@ const Designs = () => {
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+    return <Loading message="Loading designs..." />;
   }
 
   return (
@@ -57,7 +57,7 @@ const Designs = () => {
           <button
             type='button'
             onClick={handleAddDesign}
-            className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-4 py-2 bg-blue-500 text-white rounded-md cursor-pointer hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             Add New Design
           </button>

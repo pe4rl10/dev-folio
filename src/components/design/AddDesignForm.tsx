@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
-import CodeMirror from '@uiw/react-codemirror';
-import { html as htmlLanguage } from '@codemirror/lang-html';
-import { oneDark } from '@codemirror/theme-one-dark';
+// import CodeMirror from '@uiw/react-codemirror';
+// import { html as htmlLanguage } from '@codemirror/lang-html';
+// import { oneDark } from '@codemirror/theme-one-dark';
 
 interface AddDesignFormProps {
   onClose: () => void;
@@ -15,7 +15,7 @@ const AddDesignForm: React.FC<AddDesignFormProps> = ({ onClose, selectedSectionI
   const { addDesign } = useDesigns();
   
   const [name, setName] = useState('');
-  const [html, setHtml] = useState('');
+  const [html, _] = useState('');
   const [sectionId, setSectionId] = useState<number | undefined>(selectedSectionId);
   const [active, setActive] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,14 +98,14 @@ const AddDesignForm: React.FC<AddDesignFormProps> = ({ onClose, selectedSectionI
             HTML Content
           </label>
           <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden">
-            <CodeMirror
+            {/* <CodeMirror
               value={html}
               height="200px"
               theme={oneDark}
               extensions={[htmlLanguage()]}
               onChange={(value) => setHtml(value)}
               className="w-full"
-            />
+            />  */}
           </div>
         </div>
         

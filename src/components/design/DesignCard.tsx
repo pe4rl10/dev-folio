@@ -6,9 +6,10 @@ import { FaEye, FaPencilAlt, FaTrash, FaCode, FaExpand } from 'react-icons/fa';
 
 interface DesignCardProps {
   design: Design;
+  animationDelay?: number;
 }
 
-const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
+const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) => {
   const navigate = useNavigate();
   const { deleteDesignById, updateDesignById } = useDesigns();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -59,7 +60,8 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
   return (
     <>
       <div 
-        className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700"
+        className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700 opacity-0 animate-fade-in-up [animation-fill-mode:forwards] card-hover"
+        style={{ animationDelay: `${animationDelay}ms` }}
       >
         <div className="p-4">
           <div className="flex justify-between items-center mb-4">

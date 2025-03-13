@@ -8,6 +8,7 @@ import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { DesignSidebar, DesignCanvas } from "../components/builder";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { generateHTML } from "../utils/generator";
+import Loading from "../components/Loading";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -187,11 +188,7 @@ const Builder = () => {
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        Loading...
-      </div>
-    );
+    return <Loading />;
   }
 
   return (

@@ -1,6 +1,8 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { Home, Login, Register, Dashboard, Sections, Designs, Builder, NotFound } from './pages';
+import { SectionProvider } from './context/SectionContext';
+import { DesignProvider } from './context/DesignContext';
+import { Home, Login, Register, Dashboard, Sections, Designs, AddDesign, EditDesign, Builder, NotFound } from './pages';
 import { Navbar, ProtectedRoute } from './components';
 import AOS from 'aos';
 import { useEffect } from 'react';
@@ -19,28 +21,31 @@ const App = () => {
     <div >
       <Router>
         <AuthProvider>
-          <Navbar/>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-
-            {/* Protected Routes */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/sections" element={<Sections />} />
-              <Route path="/designs" element={<Designs />} />
-              <Route path="/builder" element={<Builder />} />
-            </Route>
-
-            {/* 404 Route */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <SectionProvider>
+            <DesignProvider>
+              <Navbar/>
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                {/* Protected Routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/sections" element={<Sections />} />
+                  <Route path="/designs" element={<Designs />} />
+                  <Route path="/designs/add" element={<AddDesign />} />
+                  <Route path="/designs/edit/:designId" element={<EditDesign />} />
+                  <Route path="/builder" element={<Builder />} />
+                </Route>
+                {/* 404 Route */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </DesignProvider>
+          </SectionProvider>
         </AuthProvider>
       </Router>
     </div>
   );
 };
-
 export default App;

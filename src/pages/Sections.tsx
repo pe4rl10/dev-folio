@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../components/Modal';
 import SectionCard from '../components/SectionCard';
 import SectionForm from '../components/SectionForm';
 import { useAuth } from '../context/AuthContext';
-import { Section, createSection, getSections } from '../services/sectionService';
+import { useSections } from '../context/SectionContext';
+import { Section } from '../types';
+import { useState } from 'react';
 import AOS from 'aos';
+import { Loading } from '../components';
 
 // Extend Window interface to include AOS
 declare global {
@@ -16,86 +19,57 @@ declare global {
 }
 
 const Sections = () => {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
+  const { 
+    sections, 
+    isLoading: sectionsLoading, 
+    error: sectionsError, 
+    addSection,
+    updateSectionById,
+    deleteSectionById
+  } = useSections();
   const navigate = useNavigate();
   
-  const [sections, setSections] = useState<Section[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0); // Used to trigger animation refresh
 
   useEffect(() => {
-    if (!loading && !currentUser) {
+    if (!authLoading && !currentUser) {
       navigate('/login');
     }
-  }, [currentUser, loading, navigate]);
-
-  // Fetch sections when component mounts
-  useEffect(() => {
-    const fetchSections = async () => {
-      try {
-        setIsLoading(true);
-        const fetchedSections = await getSections();
-        setSections(fetchedSections);
-      } catch (err) {
-        console.error('Failed to fetch sections:', err);
-        setError('Failed to load sections. Please try again later.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchSections();
-  }, []);
+  }, [currentUser, authLoading, navigate]);
 
   const handleCreateSection = async (sectionData: Omit<Section, 'id' | 'docId'>) => {
     try {
       setIsSubmitting(true);
       
-      const newSection = await createSection(sectionData);
+      await addSection(sectionData);
       
-      setSections(prevSections => [...prevSections, newSection]);
       setIsModalOpen(false);
       // Trigger animation refresh
       setRefreshKey(prev => prev + 1);
     } catch (err) {
       console.error('Failed to create section:', err);
-      setError('Failed to create section. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleUpdateSection = (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
-    setSections(prevSections => 
-      prevSections.map(section => 
-        section.docId === docId ? { ...section, ...data } : section
-      )
-    );
+    updateSectionById(docId, data);
   };
 
   const handleDeleteSection = (docId: string) => {
-    setSections(prevSections => prevSections.filter(section => section.docId !== docId));
+    deleteSectionById(docId);
   };
 
-  if (loading || isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <div className="animate-spin text-blue-600 mb-4">
-          <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-        </div>
-        <p className="text-lg text-gray-700 dark:text-gray-300">Loading sections...</p>
-      </div>
-    );
+  if (authLoading || sectionsLoading) {
+    return <Loading message="Loading sections..." />;
   }
 
   return (
-    <div className="min-h-[88vh] mt-21">
+    <div className="min-h-[88vh] mt-22">
       <div className="max-container padding-x">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
@@ -104,7 +78,7 @@ const Sections = () => {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
           >
             <FiPlus className="mr-2" />
             Add New Section
@@ -115,13 +89,13 @@ const Sections = () => {
           Manage the different sections of your portfolio here.
         </p>
         
-        {error && (
+        {sectionsError && (
           <div 
             className="p-4 mb-6 rounded-md bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-200"
             data-aos="fade-in"
             data-aos-duration="600"
           >
-            {error}
+            {sectionsError}
           </div>
         )}
         

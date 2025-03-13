@@ -9,8 +9,7 @@ import {
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { User } from '../types';
-
-const USERS_COLLECTION = 'users';
+import { Collections } from './collections';
 
 // Convert Firebase user to our User type
 const convertToUser = (firebaseUser: FirebaseUser): User => {
@@ -33,7 +32,7 @@ export const registerUser = async (email: string, password: string, displayName?
   }
   
   // Create user document in Firestore
-  const userDoc = doc(db, USERS_COLLECTION, firebaseUser.uid);
+  const userDoc = doc(db, Collections.USERS_COLLECTION, firebaseUser.uid);
   const userData = {
     email: firebaseUser.email,
     displayName: displayName || null,
@@ -79,7 +78,7 @@ export const getCurrentUser = (): Promise<User | null> => {
 
 // Get user by ID
 export const getUserById = async (userId: string): Promise<User | null> => {
-  const userDoc = doc(db, USERS_COLLECTION, userId);
+  const userDoc = doc(db, Collections.USERS_COLLECTION, userId);
   const userSnapshot = await getDoc(userDoc);
   
   if (!userSnapshot.exists()) {

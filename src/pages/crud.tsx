@@ -205,19 +205,19 @@ const Crud = () => {
                             <div className="flex items-center space-x-4">
                                 <button
                                     className="p-2 rounded-full cursor-pointer transition-colors duration-200 text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-blue-400 dark:hover:bg-gray-700"
-                                    onClick={() => toggleCodeVisibility(style.id)}
+                                    onClick={() => toggleCodeVisibility(style.id)} title="View Code"
                                 >
                                     {showCodeMap[style.id] ? <FiEye size={18} /> : <FiCode size={18} />}
                                 </button>
                                 <button
                                     className="p-2 rounded-full cursor-pointer transition-colors duration-200 text-gray-600 hover:text-indigo-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-indigo-400 dark:hover:bg-gray-700"
-                                    onClick={() => openEditModal(style.id)}
+                                    onClick={() => openEditModal(style.id)} title="Edit Style"
                                 >
                                     <FiEdit2 size={18} />
                                 </button>
                                 <button
                                     className="p-2 rounded-full cursor-pointer transition-colors duration-200 text-gray-600 hover:text-red-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-gray-700"
-                                    onClick={() => deleteStyle(style.id)}
+                                    onClick={() => deleteStyle(style.id)} title="Delete Style"
                                 >
                                     <FiTrash2 size={18} />
                                 </button>
@@ -230,7 +230,7 @@ const Crud = () => {
                                                 ? 'bg-indigo-600' 
                                                 : 'bg-gray-300 dark:bg-gray-600'
                                         }`}
-                                        onClick={() => toggleStatus(style.id)}
+                                        onClick={() => toggleStatus(style.id)} title="Active Status"
                                     >
                                         <div
                                             className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ${

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDesigns } from '../context/DesignContext';
 import { useSections } from '../context/SectionContext';
 import { useAuth } from '../context/AuthContext';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const AddDesign = () => {
   const navigate = useNavigate();
@@ -20,6 +21,12 @@ const AddDesign = () => {
   const [active, setActive] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({
+    name: '',
+    html: '',
+    section: ''
+  });
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -30,18 +37,37 @@ const AddDesign = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Reset field errors
+    setFieldErrors({
+      name: '',
+      html: '',
+      section: ''
+    });
+
+    let hasErrors = false;
+    const newFieldErrors = {
+      name: '',
+      html: '',
+      section: ''
+    };
+    
     if (!name.trim()) {
-      setError('Design name is required');
-      return;
+      newFieldErrors.name = 'Design name is required';
+      hasErrors = true;
     }
     
     if (!html.trim()) {
-      setError('HTML content is required');
-      return;
+      newFieldErrors.html = 'HTML content is required';
+      hasErrors = true;
     }
     
     if (!sectionId) {
-      setError('Please select a section');
+      newFieldErrors.section = 'Please select a section';
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      setFieldErrors(newFieldErrors);
       return;
     }
     
@@ -98,37 +124,62 @@ const AddDesign = () => {
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block text-gray-700 dark:text-gray-300 mb-2">
-              Design Name
+              Design Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              className={`w-full px-3 py-2 border ${fieldErrors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white`}
               placeholder="Enter design name"
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-red-500 text-sm">{fieldErrors.name}</p>
+            )}
           </div>
           
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">
-              HTML Content
-            </label>
+            <div className="flex justify-between items-center mb-2">
+              <label className="block text-gray-700 dark:text-gray-300">
+                HTML Content <span className="text-red-500">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPreview(!showPreview)}
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                aria-label={showPreview ? 'Hide preview' : 'Show preview'}
+              >
+                {showPreview ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+              </button>
+            </div>
             <textarea
               value={html}
               onChange={(e) => setHtml(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-64"
+              className={`w-full px-3 py-2 border ${fieldErrors.html ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-64 mb-2`}
               placeholder="Enter HTML content"
             />
+            {fieldErrors.html && (
+              <p className="mt-1 text-red-500 text-sm">{fieldErrors.html}</p>
+            )}
+            {showPreview && (
+              <div className="border border-gray-200 dark:border-gray-600 rounded-md p-4 bg-white dark:bg-gray-700 mt-2">
+                <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Preview:</div>
+                <div 
+                  className="preview-content"
+                  dangerouslySetInnerHTML={{ __html: html }}
+                />
+              </div>
+            )}
           </div>
           
           <div className="mb-4">
             <label className="block text-gray-700 dark:text-gray-300 mb-2">
-              Section
+              Section <span className="text-red-500">*</span>
             </label>
             <select
               value={sectionId || ''}
               onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              className={`w-full px-3 py-2 border ${fieldErrors.section ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white`}
             >
               <option value="">Select a section</option>
               {sections.map((section) => (
@@ -137,6 +188,9 @@ const AddDesign = () => {
                 </option>
               ))}
             </select>
+            {fieldErrors.section && (
+              <p className="mt-1 text-red-500 text-sm">{fieldErrors.section}</p>
+            )}
           </div>
           
           <div className="mb-4">

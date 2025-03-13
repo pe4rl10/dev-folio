@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
 import { Design } from '../../types';
+import CodeMirror from '@uiw/react-codemirror';
+import { html as htmlLanguage } from '@codemirror/lang-html';
+import { oneDark } from '@codemirror/theme-one-dark';
 
 interface EditDesignFormProps {
   design: Design;
@@ -97,12 +100,16 @@ const EditDesignForm: React.FC<EditDesignFormProps> = ({ design, onClose }) => {
           <label className="block text-gray-700 dark:text-gray-300 mb-2">
             HTML Content
           </label>
-          <textarea
-            value={html}
-            onChange={(e) => setHtml(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-32"
-            placeholder="Enter HTML content"
-          />
+          <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden">
+            <CodeMirror
+              value={html}
+              height="200px"
+              theme={oneDark}
+              extensions={[htmlLanguage()]}
+              onChange={(value) => setHtml(value)}
+              className="w-full"
+            />
+          </div>
         </div>
         
         <div className="mb-4">

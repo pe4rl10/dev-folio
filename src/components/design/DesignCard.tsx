@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Design } from '../../types';
 import { useDesigns } from '../../context/DesignContext';
+import { FaEye, FaPencilAlt, FaTrash, FaCode, FaExpand } from 'react-icons/fa';
 
 interface DesignCardProps {
   design: Design;
@@ -13,6 +14,20 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isTogglingActive, setIsTogglingActive] = useState(false);
+  const [showCode, setShowCode] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+
+  // Add effect to handle body scroll lock
+  useEffect(() => {
+    if (showPreviewModal || showDeleteConfirm) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [showPreviewModal, showDeleteConfirm]);
 
   const handleDelete = async () => {
     try {
@@ -54,12 +69,26 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
             <div className="flex items-center space-x-3">
               <button
                 type="button"
+                onClick={() => setShowPreviewModal(true)}
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                aria-label="Full preview"
+              >
+                <FaExpand size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCode(!showCode)}
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                aria-label={showCode ? 'Show preview' : 'Show code'}
+              >
+                {showCode ? <FaEye size={18} /> : <FaCode size={18} />}
+              </button>
+              <button
+                type="button"
                 onClick={handleEdit}
                 className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-                </svg>
+                <FaPencilAlt size={16} />
               </button>
               <button
                 type="button"
@@ -69,9 +98,7 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
                 }}
                 className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                </svg>
+                <FaTrash size={16} />
               </button>
               <button
                 type="button"
@@ -123,30 +150,32 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
           </p>
           
           <div className="space-y-4">
-            <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-gray-50 dark:bg-gray-900 overflow-auto max-h-32">
-              <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">HTML Code:</div>
-              <pre className="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                {design.html.length > 150 
-                  ? `${design.html.substring(0, 150)}...` 
-                  : design.html}
-              </pre>
-            </div>
-            
-            <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-white dark:bg-gray-800 overflow-auto max-h-32">
-              <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Preview:</div>
-              <div 
-                className="preview-content text-sm"
-                dangerouslySetInnerHTML={{ __html: design.html }}
-              />
-            </div>
+            {showCode ? (
+              <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-gray-50 dark:bg-gray-900 overflow-auto max-h-32">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">HTML Code:</div>
+                <pre className="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                  {design.html.length > 150 
+                    ? `${design.html.substring(0, 150)}...` 
+                    : design.html}
+                </pre>
+              </div>
+            ) : (
+              <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-white dark:bg-gray-800 overflow-auto max-h-96">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Preview:</div>
+                <div 
+                  className="preview-content text-sm"
+                  dangerouslySetInnerHTML={{ __html: design.html }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
       
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full m-4">
             <h3 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Confirm Delete</h3>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
               Are you sure you want to delete the design "{design.name}"? This action cannot be undone.
@@ -168,6 +197,38 @@ const DesignCard: React.FC<DesignCardProps> = ({ design }) => {
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preview Modal */}
+      {showPreviewModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm overflow-y-auto h-full w-full z-50">
+          <div className="min-h-screen px-4 py-6 flex items-center justify-center">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-4xl relative">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-white">
+                  {design.name} - Full Preview
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowPreviewModal(false)}
+                  className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                >
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="overflow-auto max-h-[calc(100vh-10rem)]">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-md p-4 bg-white dark:bg-gray-900">
+                  <div 
+                    className="preview-content"
+                    dangerouslySetInnerHTML={{ __html: design.html }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

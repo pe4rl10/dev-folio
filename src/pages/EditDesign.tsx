@@ -4,6 +4,7 @@ import { useDesigns } from '../context/DesignContext';
 import { useSections } from '../context/SectionContext';
 import { useAuth } from '../context/AuthContext';
 import { Design } from '../types';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const EditDesign = () => {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ const EditDesign = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
 
   // Get the design from the location state if available, otherwise find it in the designs array
   useEffect(() => {
@@ -155,15 +157,34 @@ const EditDesign = () => {
           </div>
           
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">
-              HTML Content
-            </label>
+            <div className="flex justify-between items-center mb-2">
+              <label className="block text-gray-700 dark:text-gray-300">
+                HTML Content
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPreview(!showPreview)}
+                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                aria-label={showPreview ? 'Hide preview' : 'Show preview'}
+              >
+                {showPreview ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+              </button>
+            </div>
             <textarea
               value={html}
               onChange={(e) => setHtml(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-64"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-64 mb-2"
               placeholder="Enter HTML content"
             />
+            {showPreview && (
+              <div className="border border-gray-200 dark:border-gray-600 rounded-md p-4 bg-white dark:bg-gray-700 mt-2">
+                <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Preview:</div>
+                <div 
+                  className="preview-content"
+                  dangerouslySetInnerHTML={{ __html: html }}
+                />
+              </div>
+            )}
           </div>
           
           <div className="mb-4">

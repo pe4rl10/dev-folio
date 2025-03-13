@@ -70,10 +70,10 @@ const Designs = () => {
             <button
               type="button"
               onClick={() => setActiveTab('all')}
-              className={`mr-4 py-2 px-4 text-sm font-medium ${
+              className={`mr-4 py-2 px-4 text-sm font-medium transition-all duration-200 ${
                 activeTab === 'all'
-                  ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+                  ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                  : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
               }`}
             >
               All Designs
@@ -84,10 +84,10 @@ const Designs = () => {
                 key={section.id}
                 type='button'
                 onClick={() => setActiveTab(section.id.toString())}
-                className={`mr-4 py-2 px-4 text-sm font-medium ${
+                className={`mr-4 py-2 px-4 text-sm font-medium transition-all duration-200 ${
                   activeTab === section.id.toString()
-                    ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                    : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+                    ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                    : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
                 }`}
               >
                 {section.name}

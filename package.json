@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.9",
+    "@codemirror/theme-one-dark": "^6.1.2",
     "@hello-pangea/dnd": "^18.0.1",
     "@tailwindcss/vite": "^4.0.12",
     "@uiw/react-codemirror": "^4.23.10",

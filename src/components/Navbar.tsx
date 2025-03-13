@@ -73,8 +73,8 @@ const Navbar = () => {
                   to={item.path}  
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-all duration-200 ${
                     isActive(item.path)
-                      ? 'border-indigo-500 ' + (isDarkMode ? 'text-white' : 'text-gray-900')
-                      : 'border-transparent ' + (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-gray-500 hover:text-indigo-600') + ' hover:border-indigo-300'
+                      ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                      : 'border-transparent text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 hover:border-indigo-400'
                   }`}
                 >
                   {item.name}
@@ -143,7 +143,7 @@ const Navbar = () => {
               className={`inline-flex items-center justify-center py-0.5 pt-1 px-6 ml-2 rounded-md ${
                 isDarkMode 
                   ? 'text-gray-400 hover:text-indigo-400 hover:bg-gray-800' 
-                  : 'text-gray-400 hover:text-indigo-500 hover:bg-gray-100'
+                  : 'text-gray-400 hover:text-indigo-400 hover:bg-gray-100'
               } focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors duration-200`}
               aria-expanded={isMobileMenuOpen}
             >
@@ -196,8 +196,8 @@ const Navbar = () => {
               to={item.path}
               className={`block px-3 py-2 rounded-md text-base font-medium transition-all duration-200 ${
                 isActive(item.path)
-                  ? (isDarkMode ? 'bg-gray-700 text-indigo-400' : 'bg-indigo-50 text-indigo-700') + ' border-l-4 border-indigo-500'
-                  : (isDarkMode ? 'text-gray-300 hover:bg-gray-700 hover:text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-indigo-600') + ' border-l-4 border-transparent'
+                  ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400 border-l-4 border-indigo-500'
+                  : 'text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-indigo-900/50 dark:hover:text-indigo-400 border-l-4 border-transparent hover:border-indigo-400'
               }`}
             >
               {item.name}

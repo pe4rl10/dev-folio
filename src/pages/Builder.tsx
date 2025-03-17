@@ -126,7 +126,6 @@ const Builder = () => {
     const html = generateHTML(canvasDesigns, activeSections);
     setPreviewHTML(html);
     setIsPreview(true);
-    console.log(html);
   };
 
   const closePreview = () => {
@@ -158,13 +157,7 @@ const Builder = () => {
     if (!currentUser) return;
     
     try {
-      console.log('Saving designs to Firebase:', {
-        userId: currentUser.id,
-        designs: canvasDesigns
-      });
-      
       await saveCanvasDesigns(currentUser.id, canvasDesigns);
-      console.log('Designs saved successfully!');
     } catch (error) {
       console.error('Error saving designs:', error);
     }

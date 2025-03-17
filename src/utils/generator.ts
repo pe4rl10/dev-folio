@@ -4,15 +4,15 @@ export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Secti
   // Generate HTML for each section in the order of activeSections
   const sectionsHTML = activeSections
     .map(section => {
-      const designs = canvasDesigns[section.name];
-      if (!designs || designs.length === 0) return '';
+      const design = canvasDesigns[section.name];
+      if (!design) return '';
 
       const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
       // Create a wrapper for each section
       return `
       <!-- ${section.name} Section -->
       <section class="section-${formattedName}" id="${formattedName}">
-        ${designs.map(design => design.html).join('\n')}
+        ${design.html}
       </section>
       `;
     })

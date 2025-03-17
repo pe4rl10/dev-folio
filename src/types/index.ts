@@ -24,5 +24,5 @@ export interface Design {
 }
 
 export interface CanvasDesigns {
-  [key: string]: Design[];
+  [key: string]: Design | null;
 }

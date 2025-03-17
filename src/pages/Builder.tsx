@@ -9,6 +9,7 @@ import { DesignSidebar, DesignCanvas } from "../components/builder";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
+import { saveCanvasDesigns } from "../services/canvasService";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -43,10 +44,10 @@ const Builder = () => {
 
     setActiveSections(filtered);
 
-    // Initialize canvas designs with empty arrays for each section
+    // Initialize canvas designs with null for each section
     const initialCanvasDesigns: CanvasDesigns = {};
     filtered.forEach((section) => {
-      initialCanvasDesigns[section.name] = [];
+      initialCanvasDesigns[section.name] = null;
     });
     setCanvasDesigns(initialCanvasDesigns);
   }, [sections]);
@@ -85,16 +86,10 @@ const Builder = () => {
         if (sectionName === canvasSectionName) {
           const designToAdd = sectionDesigns[designIndex];
 
-          setCanvasDesigns((prev) => {
-            const updatedDesigns = { ...prev };
-            // Initialize the array if it doesn't exist
-            if (!updatedDesigns[canvasSectionName]) {
-              updatedDesigns[canvasSectionName] = [];
-            }
-            // Replace any existing design with the new one
-            updatedDesigns[canvasSectionName] = [designToAdd];
-            return updatedDesigns;
-          });
+          setCanvasDesigns((prev) => ({
+            ...prev,
+            [canvasSectionName]: designToAdd
+          }));
         }
       }
     }
@@ -108,34 +103,23 @@ const Builder = () => {
 
         // If moving between sections
         if (sourceSectionName !== destSectionName) {
-          const movedDesign = canvasDesigns[sourceSectionName][source.index];
+          const movedDesign = canvasDesigns[sourceSectionName];
           
-          setCanvasDesigns((prev) => {
-            const updatedDesigns = { ...prev };
-            // Remove from source section
-            updatedDesigns[sourceSectionName] = updatedDesigns[sourceSectionName].filter((_, i) => i !== source.index);
-            // Replace in destination section
-            updatedDesigns[destSectionName] = [movedDesign];
-            return updatedDesigns;
-          });
+          setCanvasDesigns((prev) => ({
+            ...prev,
+            [sourceSectionName]: null,
+            [destSectionName]: movedDesign
+          }));
         }
-        // If reordering within the same section, no need to change since we only allow one design
       }
     }
   };
 
-  const removeDesignFromCanvas = (sectionName: string, index: number) => {
-    setCanvasDesigns((prev) => {
-      const updatedDesigns = { ...prev };
-      // Only proceed if the section exists in canvasDesigns
-      if (updatedDesigns[sectionName]) {
-        updatedDesigns[sectionName] = [
-          ...updatedDesigns[sectionName].slice(0, index),
-          ...updatedDesigns[sectionName].slice(index + 1),
-        ];
-      }
-      return updatedDesigns;
-    });
+  const removeDesignFromCanvas = (sectionName: string) => {
+    setCanvasDesigns((prev) => ({
+      ...prev,
+      [sectionName]: null
+    }));
   };
 
   const handleGenerateHTML = () => {
@@ -168,6 +152,22 @@ const Builder = () => {
     // Clean up
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleSaveDesigns = async () => {
+    if (!currentUser) return;
+    
+    try {
+      console.log('Saving designs to Firebase:', {
+        userId: currentUser.id,
+        designs: canvasDesigns
+      });
+      
+      await saveCanvasDesigns(currentUser.id, canvasDesigns);
+      console.log('Designs saved successfully!');
+    } catch (error) {
+      console.error('Error saving designs:', error);
+    }
   };
 
   const loading = authLoading || sectionsLoading || designsLoading;
@@ -214,28 +214,30 @@ const Builder = () => {
             isMobile={isMobile}
           />
 
-          {/* Generate HTML Button */}
-          <button
-            type="button"
-            onClick={handleGenerateHTML}
-            className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 max-md:py-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg z-50 transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+          {/* Action Buttons */}
+          <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
+            <button
+              type="button"
+              onClick={handleSaveDesigns}
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            <span className="hidden md:inline">Preview Portfolio</span>
-          </button>
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <span className="hidden md:inline">Save</span>
+            </button>
+            
+            <button
+              type="button"
+              onClick={handleGenerateHTML}
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span className="hidden md:inline">Preview Portfolio</span>
+            </button>
+          </div>
         </div>
 
         {/* Preview Modal */}

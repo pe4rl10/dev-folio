@@ -24,5 +24,19 @@ export interface Design {
 }
 
 export interface CanvasDesigns {
-  [key: string]: Design[];
+  [key: string]: Design | null;
+}
+
+export interface StoredDesign {
+  id: number;
+  docId?: string;
+  name: string;
+  active: boolean;
+}
+
+export interface CanvasData {
+  userId: string;
+  sections: {
+    [sectionName: string]: StoredDesign | null;
+  };
 }

@@ -2,6 +2,7 @@ export enum Collections {
   SECTIONS_COLLECTION = 'sectionTypes',
   DESIGNS_COLLECTION = 'sectionDesigns',
   USERS_COLLECTION = 'users',
+  CANVAS_DESIGNS_COLLECTION = 'userCanvasDesigns',
 }
 
 export enum CounterCollections {

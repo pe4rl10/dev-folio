@@ -1,19 +1,22 @@
-import { CanvasDesigns } from "../types";
+import { CanvasDesigns, Section } from "../types";
 
-export const generateHTML = (canvasDesigns: CanvasDesigns) => {
-  // Generate HTML for each section
-  const sectionsHTML = Object.entries(canvasDesigns)
-    .filter(([, designs]) => designs && designs.length > 0)
-    .map(([sectionName, designs]) => {
-      const formattedName = sectionName.toLowerCase().replace(/\s+/g, '-');
+export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Section[]) => {
+  // Generate HTML for each section in the order of activeSections
+  const sectionsHTML = activeSections
+    .map(section => {
+      const design = canvasDesigns[section.name];
+      if (!design) return '';
+
+      const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
       // Create a wrapper for each section
       return `
-      <!-- ${sectionName} Section -->
+      <!-- ${section.name} Section -->
       <section class="section-${formattedName}" id="${formattedName}">
-        ${designs.map(design => design.html).join('\n')}
+        ${design.html}
       </section>
       `;
     })
+    .filter(html => html !== '') // Remove empty sections
     .join('\n');
 
   return `<!DOCTYPE html>

@@ -2,23 +2,83 @@ import { useNavigate } from 'react-router-dom';
 import { Section, Design } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical } from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useDesigns } from '../../context/DesignContext';
+import { saveCanvasDesigns, getCanvasDesigns } from '../../services/canvasService';
 
 interface DesignCanvasProps {
   activeSections: Section[];
   canvasDesigns: { [key: string]: Design[] };
   removeDesignFromCanvas: (sectionName: string, index: number) => void;
+  setCanvasDesigns: (designs: { [key: string]: Design[] }) => void;
 }
 
 const DesignCanvas = ({ 
   activeSections, 
   canvasDesigns, 
-  removeDesignFromCanvas 
+  removeDesignFromCanvas,
+  setCanvasDesigns 
 }: DesignCanvasProps) => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
+  const { designs } = useDesigns();
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  // Load saved designs on mount
+  useEffect(() => {
+    const loadSavedDesigns = async () => {
+      if (!currentUser) return;
+      
+      try {
+        const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
+        if (savedDesigns) {
+          setCanvasDesigns(savedDesigns);
+        }
+      } catch (error) {
+        console.error('Error loading saved designs:', error);
+      }
+    };
+
+    loadSavedDesigns();
+  }, [currentUser, designs, setCanvasDesigns]);
+
+  // Auto-save whenever canvasDesigns changes
+  useEffect(() => {
+    const autoSave = async () => {
+      if (!currentUser || isSaving) return;
+
+      setIsSaving(true);
+      setSaveStatus('saving');
+
+      try {
+        await saveCanvasDesigns(currentUser.id, canvasDesigns);
+        setSaveStatus('saved');
+        
+        // Reset status after 3 seconds
+        setTimeout(() => {
+          setSaveStatus('idle');
+        }, 3000);
+      } catch (error) {
+        console.error('Error auto-saving canvas:', error);
+        setSaveStatus('error');
+      } finally {
+        setIsSaving(false);
+      }
+    };
+
+    // Add a debounce delay of 1 second to prevent too frequent saves
+    const timeoutId = setTimeout(() => {
+      autoSave();
+    }, 1000);
+
+    // Cleanup timeout on component unmount or when canvasDesigns changes
+    return () => clearTimeout(timeoutId);
+  }, [currentUser, canvasDesigns, isSaving]);
 
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
-      
       <div className="max-w-5xl mx-auto min-h-full">
         {activeSections.length === 0 ? (
           <div className="p-8 text-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
@@ -34,78 +94,93 @@ const DesignCanvas = ({
             </button>
           </div>
         ) : (
-          <div className="space-y-8">
-            {activeSections.map(section => (
-              <div 
-                key={section.docId}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700"
-              >
-                <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">{section.name}</h3>
-                
-                <Droppable droppableId={`canvas-${section.name}`}>
-                  {(provided, snapshot) => (
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className={`min-h-[150px] p-4 rounded-lg border-2 ${
-                        snapshot.isDraggingOver 
-                          ? 'border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20' 
-                          : 'border-dashed border-gray-300 dark:border-gray-600'
-                      } transition-colors duration-200`}
-                    >
-                      {canvasDesigns[section.name] && canvasDesigns[section.name].length > 0 ? (
-                        <div className="space-y-3">
-                          {canvasDesigns[section.name].map((design, index) => (
-                            <Draggable 
-                              key={`canvas-${design.docId || `design-${design.id}`}`} 
-                              draggableId={`canvas-${design.docId || `design-${design.id}`}`} 
-                              index={index}
-                            >
-                              {(provided) => (
-                                <div
-                                  ref={provided.innerRef}
-                                  {...provided.draggableProps}
-                                  className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
-                                >
-                                  <div
-                                    {...provided.dragHandleProps}
-                                    className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-                                  >
-                                    <FaGripVertical size={20} />
-                                  </div>
-                                  
-                                  <button
-                                    type='button'
-                                    onClick={() => removeDesignFromCanvas(section.name, index)}
-                                    className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                    </svg>
-                                  </button>
-                                  
-                                  <div className="pt-13">
-                                    <div dangerouslySetInnerHTML={{ __html: design.html }} />
-                                  </div>
-                                </div>
-                              )}
-                            </Draggable>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-center h-full">
-                          <p className="text-gray-500 dark:text-gray-400">
-                            Drag and drop {section.name} designs here
-                          </p>
-                        </div>
-                      )}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
+          <>
+            {saveStatus !== 'idle' && (
+              <div className={`fixed top-4 right-4 px-4 py-2 rounded-md text-white transition-all duration-200 ${
+                saveStatus === 'saving' 
+                  ? 'bg-blue-400'
+                  : saveStatus === 'saved'
+                  ? 'bg-green-500'
+                  : 'bg-red-500'
+              }`}>
+                {saveStatus === 'saving' ? 'Saving...' :
+                 saveStatus === 'saved' ? 'Saved!' :
+                 'Error Saving'}
               </div>
-            ))}
-          </div>
+            )}
+            <div className="space-y-8">
+              {activeSections.map(section => (
+                <div 
+                  key={section.docId}
+                  className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700"
+                >
+                  <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">{section.name}</h3>
+                  
+                  <Droppable droppableId={`canvas-${section.name}`}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        className={`min-h-[150px] p-4 rounded-lg border-2 ${
+                          snapshot.isDraggingOver 
+                            ? 'border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20' 
+                            : 'border-dashed border-gray-300 dark:border-gray-600'
+                        } transition-colors duration-200`}
+                      >
+                        {canvasDesigns[section.name] && canvasDesigns[section.name].length > 0 ? (
+                          <div className="space-y-3">
+                            {canvasDesigns[section.name].map((design, index) => (
+                              <Draggable 
+                                key={`canvas-${design.docId || `design-${design.id}`}`} 
+                                draggableId={`canvas-${design.docId || `design-${design.id}`}`} 
+                                index={index}
+                              >
+                                {(provided) => (
+                                  <div
+                                    ref={provided.innerRef}
+                                    {...provided.draggableProps}
+                                    className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
+                                  >
+                                    <div
+                                      {...provided.dragHandleProps}
+                                      className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
+                                    >
+                                      <FaGripVertical size={20} />
+                                    </div>
+                                    
+                                    <button
+                                      type="button"
+                                      onClick={() => removeDesignFromCanvas(section.name, index)}
+                                      className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
+                                    >
+                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                      </svg>
+                                    </button>
+                                    
+                                    <div className="pt-13">
+                                      <div dangerouslySetInnerHTML={{ __html: design.html }} />
+                                    </div>
+                                  </div>
+                                )}
+                              </Draggable>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center h-full">
+                            <p className="text-gray-500 dark:text-gray-400">
+                              Drag and drop {section.name} designs here
+                            </p>
+                          </div>
+                        )}
+                        {provided.placeholder}
+                      </div>
+                    )}
+                  </Droppable>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

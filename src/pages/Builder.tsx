@@ -216,6 +216,7 @@ const Builder = () => {
               activeSections={activeSections}
               canvasDesigns={canvasDesigns}
               removeDesignFromCanvas={removeDesignFromCanvas}
+              setCanvasDesigns={setCanvasDesigns}
             />
           </div>
 

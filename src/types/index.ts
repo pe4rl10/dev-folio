@@ -40,3 +40,24 @@ export interface CanvasData {
     [sectionName: string]: StoredDesign | null;
   };
 }
+
+export interface StoredTemplateDesign {
+  id: number;
+  docId?: string;  // Make docId optional since it might not always be available
+  name: string;
+  active: boolean;
+  pageSection: {
+    id: number;
+    name: string;
+    active: boolean;
+    order: number;
+  };
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  canvasDesigns: { [key: string]: StoredTemplateDesign | null };
+  createdAt: Date;
+  userId: string;
+}

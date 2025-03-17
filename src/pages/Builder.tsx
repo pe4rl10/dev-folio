@@ -10,6 +10,7 @@ import { useMediaQuery } from "../hooks/useMediaQuery";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
+import { saveTemplate } from "../services/templateService";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -23,6 +24,9 @@ const Builder = () => {
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
+  const [templateName, setTemplateName] = useState("");
+  const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
+  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null);
   
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -168,6 +172,36 @@ const Builder = () => {
     }
   };
 
+  const handleSaveTemplate = async () => {
+    if (!currentUser) return;
+    
+    try {
+      await saveTemplate(currentUser.id, templateName, canvasDesigns);
+      setShowTemplateNameInput(false);
+      setTemplateName("");
+      setNotification({
+        type: 'success',
+        message: 'Template saved successfully!'
+      });
+    } catch (error) {
+      console.error('Error saving template:', error);
+      setNotification({
+        type: 'error',
+        message: 'Failed to save template. Please try again.'
+      });
+    }
+  };
+
+  // Auto-hide notification after 3 seconds
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [notification]);
+
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
@@ -181,6 +215,19 @@ const Builder = () => {
           isMobile ? "pt-16 pb-14" : "pt-16"
         }`}
       >
+        {/* Notification */}
+        {notification && (
+          <div 
+            className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
+              notification.type === 'success' 
+                ? 'bg-green-500 text-white' 
+                : 'bg-red-500 text-white'
+            }`}
+          >
+            {notification.message}
+          </div>
+        )}
+
         <div className="flex-1 flex overflow-hidden relative">
           {/* Canvas Component */}
           <div
@@ -238,6 +285,40 @@ const Builder = () => {
           </div>
         </div>
 
+        {/* Template Name Input Modal */}
+        {showTemplateNameInput && (
+          <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[60] p-4">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Save as Template</h3>
+              <input
+                type="text"
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
+                placeholder="Enter template name"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white mb-4"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setShowTemplateNameInput(false);
+                    setTemplateName("");
+                  }}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveTemplate}
+                  disabled={!templateName.trim()}
+                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                >
+                  Save Template
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Preview Modal */}
         {isPreview && (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in">
@@ -284,6 +365,28 @@ const Builder = () => {
                     strokeLinejoin="round"
                     strokeWidth={2}
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTemplateNameInput(true)}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                aria-label="Save as Template"
+                title="Save as Template"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 lg:h-6 lg:w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"
                   />
                 </svg>
               </button>

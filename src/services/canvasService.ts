@@ -1,33 +1,10 @@
-import { 
-  //collection, 
-  doc, 
-  setDoc, 
-  getDoc,
-  //getDocs,
-  //query,
-  //where
-} from 'firebase/firestore';
+import { doc, setDoc, getDoc} from 'firebase/firestore';
 import { db } from './firebase';
-import { Design } from '../types';
-
-const CANVAS_COLLECTION = 'userCanvasDesigns';
-
-interface StoredDesign {
-  id: number;
-  docId?: string;
-  name: string;
-  active: boolean;
-}
-
-export interface CanvasData {
-  userId: string;
-  sections: {
-    [sectionName: string]: StoredDesign | null;
-  };
-}
+import { Design, StoredDesign, CanvasData, CanvasDesigns } from '../types';
+import { Collections } from './collections';
 
 // Save canvas designs for a user - only storing essential info
-export const saveCanvasDesigns = async (userId: string, canvasDesigns: { [key: string]: Design | null }): Promise<void> => {
+export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDesigns): Promise<void> => {
   try {
     // Convert designs to minimal format before saving
     const minimalDesigns: { [key: string]: StoredDesign | null } = {};
@@ -41,7 +18,7 @@ export const saveCanvasDesigns = async (userId: string, canvasDesigns: { [key: s
       } : null;
     });
 
-    const canvasRef = doc(db, CANVAS_COLLECTION, userId);
+    const canvasRef = doc(db, Collections.CANVAS_DESIGNS_COLLECTION, userId);
     await setDoc(canvasRef, {
       userId,
       sections: minimalDesigns,
@@ -54,16 +31,16 @@ export const saveCanvasDesigns = async (userId: string, canvasDesigns: { [key: s
 };
 
 // Get canvas designs for a user
-export const getCanvasDesigns = async (userId: string, designs: Design[]): Promise<{ [key: string]: Design | null } | null> => {
+export const getCanvasDesigns = async (userId: string, designs: Design[]): Promise<CanvasDesigns | null> => {
   try {
-    const canvasRef = doc(db, CANVAS_COLLECTION, userId);
+    const canvasRef = doc(db, Collections.CANVAS_DESIGNS_COLLECTION, userId);
     const canvasSnap = await getDoc(canvasRef);
     
     if (canvasSnap.exists()) {
       const data = canvasSnap.data() as CanvasData;
       
       // Convert minimal format back to full designs
-      const fullDesigns: { [key: string]: Design | null } = {};
+      const fullDesigns: CanvasDesigns = {};
       
       Object.entries(data.sections).forEach(([sectionName, storedDesign]) => {
         if (!storedDesign) {

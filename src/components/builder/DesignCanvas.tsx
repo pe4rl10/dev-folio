@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Section, Design } from '../../types';
+import { Section, CanvasDesigns } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical } from 'react-icons/fa';
 import { useEffect } from 'react';
@@ -9,9 +9,9 @@ import { getCanvasDesigns } from '../../services/canvasService';
 
 interface DesignCanvasProps {
   activeSections: Section[];
-  canvasDesigns: { [key: string]: Design | null };
+  canvasDesigns: CanvasDesigns;
   removeDesignFromCanvas: (sectionName: string) => void;
-  setCanvasDesigns: (designs: { [key: string]: Design | null }) => void;
+  setCanvasDesigns: (designs: CanvasDesigns) => void;
 }
 
 const DesignCanvas = ({ 

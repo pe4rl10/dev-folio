@@ -26,7 +26,6 @@ const DesignCanvas = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
-  // Load saved designs on mount
   useEffect(() => {
     const loadSavedDesigns = async () => {
       if (!currentUser) return;
@@ -44,38 +43,27 @@ const DesignCanvas = ({
     loadSavedDesigns();
   }, [currentUser, designs, setCanvasDesigns]);
 
-  // Auto-save whenever canvasDesigns changes
-  useEffect(() => {
-    const autoSave = async () => {
-      if (!currentUser || isSaving) return;
+  const handleSave = async () => {
+    if (!currentUser || isSaving) return;
 
-      setIsSaving(true);
-      setSaveStatus('saving');
+    setIsSaving(true);
+    setSaveStatus('saving');
 
-      try {
-        await saveCanvasDesigns(currentUser.id, canvasDesigns);
-        setSaveStatus('saved');
-        
-        // Reset status after 3 seconds
-        setTimeout(() => {
-          setSaveStatus('idle');
-        }, 3000);
-      } catch (error) {
-        console.error('Error auto-saving canvas:', error);
-        setSaveStatus('error');
-      } finally {
-        setIsSaving(false);
-      }
-    };
-
-    // Add a debounce delay of 1 second to prevent too frequent saves
-    const timeoutId = setTimeout(() => {
-      autoSave();
-    }, 1000);
-
-    // Cleanup timeout on component unmount or when canvasDesigns changes
-    return () => clearTimeout(timeoutId);
-  }, [currentUser, canvasDesigns, isSaving]);
+    try {
+      await saveCanvasDesigns(currentUser.id, canvasDesigns);
+      setSaveStatus('saved');
+      
+      // Reset status after 3 seconds
+      setTimeout(() => {
+        setSaveStatus('idle');
+      }, 3000);
+    } catch (error) {
+      console.error('Error saving canvas:', error);
+      setSaveStatus('error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
@@ -95,19 +83,29 @@ const DesignCanvas = ({
           </div>
         ) : (
           <>
-            {saveStatus !== 'idle' && (
-              <div className={`fixed top-4 right-4 px-4 py-2 rounded-md text-white transition-all duration-200 ${
-                saveStatus === 'saving' 
-                  ? 'bg-blue-400'
-                  : saveStatus === 'saved'
-                  ? 'bg-green-500'
-                  : 'bg-red-500'
-              }`}>
+            <div className="flex justify-end mb-4">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving}
+                className={`px-4 py-2 rounded-md text-white transition-all duration-200 ${
+                  saveStatus === 'saving' 
+                    ? 'bg-blue-400 cursor-not-allowed'
+                    : saveStatus === 'saved'
+                    ? 'bg-green-500 hover:bg-green-600'
+                    : saveStatus === 'error'
+                    ? 'bg-red-500 hover:bg-red-600'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                } focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+                  saveStatus === 'error' ? 'focus:ring-red-500' : 'focus:ring-blue-500'
+                }`}
+              >
                 {saveStatus === 'saving' ? 'Saving...' :
                  saveStatus === 'saved' ? 'Saved!' :
-                 'Error Saving'}
-              </div>
-            )}
+                 saveStatus === 'error' ? 'Error Saving' :
+                 'Save Layout'}
+              </button>
+            </div>
             <div className="space-y-8">
               {activeSections.map(section => (
                 <div 

@@ -1,8 +1,11 @@
 import { 
+  collection, 
   doc, 
   setDoc, 
   getDoc,
-  
+  getDocs,
+  query,
+  where
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { Design } from '../types';

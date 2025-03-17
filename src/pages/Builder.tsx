@@ -20,9 +20,14 @@ const Builder = () => {
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
+  
+  // Toggle sidebar when mobile state changes
+  useEffect(() => {
+    setSidebarOpen(!isMobile);
+  }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
     if (isMobile && sidebarOpen) {

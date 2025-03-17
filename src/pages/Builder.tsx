@@ -85,31 +85,16 @@ const Builder = () => {
         if (sectionName === canvasSectionName) {
           const designToAdd = sectionDesigns[designIndex];
 
-          // Check if the design already exists in the canvas
-          const designExists =
-            canvasDesigns[canvasSectionName] &&
-            canvasDesigns[canvasSectionName].some(
-              (existingDesign) =>
-                (existingDesign.docId &&
-                  existingDesign.docId === designToAdd.docId) ||
-                existingDesign.id === designToAdd.id
-            );
-
-          // Only add the design if it doesn't already exist in the canvas
-          if (!designExists) {
-            setCanvasDesigns((prev) => {
-              const updatedDesigns = { ...prev };
-              // Initialize the array if it doesn't exist
-              if (!updatedDesigns[canvasSectionName]) {
-                updatedDesigns[canvasSectionName] = [];
-              }
-              updatedDesigns[canvasSectionName] = [
-                ...updatedDesigns[canvasSectionName],
-                designToAdd,
-              ];
-              return updatedDesigns;
-            });
-          }
+          setCanvasDesigns((prev) => {
+            const updatedDesigns = { ...prev };
+            // Initialize the array if it doesn't exist
+            if (!updatedDesigns[canvasSectionName]) {
+              updatedDesigns[canvasSectionName] = [];
+            }
+            // Replace any existing design with the new one
+            updatedDesigns[canvasSectionName] = [designToAdd];
+            return updatedDesigns;
+          });
         }
       }
     }
@@ -121,20 +106,20 @@ const Builder = () => {
       if (destId.startsWith("canvas-")) {
         const destSectionName = destId.replace("canvas-", "");
 
-        // If reordering within the same section
-        if (
-          sourceSectionName === destSectionName &&
-          canvasDesigns[sourceSectionName]
-        ) {
-          const copiedItems = [...canvasDesigns[sourceSectionName]];
-          const [removed] = copiedItems.splice(source.index, 1);
-          copiedItems.splice(destination.index, 0, removed);
-
-          setCanvasDesigns((prev) => ({
-            ...prev,
-            [sourceSectionName]: copiedItems,
-          }));
+        // If moving between sections
+        if (sourceSectionName !== destSectionName) {
+          const movedDesign = canvasDesigns[sourceSectionName][source.index];
+          
+          setCanvasDesigns((prev) => {
+            const updatedDesigns = { ...prev };
+            // Remove from source section
+            updatedDesigns[sourceSectionName] = updatedDesigns[sourceSectionName].filter((_, i) => i !== source.index);
+            // Replace in destination section
+            updatedDesigns[destSectionName] = [movedDesign];
+            return updatedDesigns;
+          });
         }
+        // If reordering within the same section, no need to change since we only allow one design
       }
     }
   };
@@ -154,7 +139,7 @@ const Builder = () => {
   };
 
   const handleGenerateHTML = () => {
-    const html = generateHTML(canvasDesigns);
+    const html = generateHTML(canvasDesigns, activeSections);
     setPreviewHTML(html);
     setIsPreview(true);
     console.log(html);

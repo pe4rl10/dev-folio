@@ -120,54 +120,52 @@ const DesignCanvas = ({
                         ref={provided.innerRef}
                         {...provided.droppableProps}
                         className={`min-h-[150px] p-4 rounded-lg border-2 ${
-                          snapshot.isDraggingOver 
+                          snapshot.isDraggingOver && (!canvasDesigns[section.name] || canvasDesigns[section.name].length === 0)
                             ? 'border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20' 
                             : 'border-dashed border-gray-300 dark:border-gray-600'
                         } transition-colors duration-200`}
                       >
                         {canvasDesigns[section.name] && canvasDesigns[section.name].length > 0 ? (
                           <div className="space-y-3">
-                            {canvasDesigns[section.name].map((design, index) => (
-                              <Draggable 
-                                key={`canvas-${design.docId || `design-${design.id}`}`} 
-                                draggableId={`canvas-${design.docId || `design-${design.id}`}`} 
-                                index={index}
-                              >
-                                {(provided) => (
+                            <Draggable 
+                              key={`canvas-${canvasDesigns[section.name][0].docId || `design-${canvasDesigns[section.name][0].id}`}`} 
+                              draggableId={`canvas-${canvasDesigns[section.name][0].docId || `design-${canvasDesigns[section.name][0].id}`}`} 
+                              index={0}
+                            >
+                              {(provided) => (
+                                <div
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
+                                >
                                   <div
-                                    ref={provided.innerRef}
-                                    {...provided.draggableProps}
-                                    className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
+                                    {...provided.dragHandleProps}
+                                    className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
                                   >
-                                    <div
-                                      {...provided.dragHandleProps}
-                                      className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-                                    >
-                                      <FaGripVertical size={20} />
-                                    </div>
-                                    
-                                    <button
-                                      type="button"
-                                      onClick={() => removeDesignFromCanvas(section.name, index)}
-                                      className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
-                                    >
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                      </svg>
-                                    </button>
-                                    
-                                    <div className="pt-13">
-                                      <div dangerouslySetInnerHTML={{ __html: design.html }} />
-                                    </div>
+                                    <FaGripVertical size={20} />
                                   </div>
-                                )}
-                              </Draggable>
-                            ))}
+                                  
+                                  <button
+                                    type="button"
+                                    onClick={() => removeDesignFromCanvas(section.name, 0)}
+                                    className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                    </svg>
+                                  </button>
+                                  
+                                  <div className="pt-13">
+                                    <div dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name][0].html }} />
+                                  </div>
+                                </div>
+                              )}
+                            </Draggable>
                           </div>
                         ) : (
                           <div className="flex items-center justify-center h-full">
                             <p className="text-gray-500 dark:text-gray-400">
-                              Drag and drop {section.name} designs here
+                              Drag and drop a {section.name} design here
                             </p>
                           </div>
                         )}

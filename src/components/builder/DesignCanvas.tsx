@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
-import { Droppable, Draggable } from '@hello-pangea/dnd';
-import { FaGripVertical } from 'react-icons/fa';
+import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
@@ -170,48 +169,29 @@ const DesignCanvas = ({
                     >
                       {canvasDesigns[section.name] ? (
                         <div className="space-y-3">
-                          <Draggable 
-                            key={`canvas-${canvasDesigns[section.name]?.docId || `design-${canvasDesigns[section.name]?.id}`}`} 
-                            draggableId={`canvas-${canvasDesigns[section.name]?.docId || `design-${canvasDesigns[section.name]?.id}`}`} 
-                            index={0}
-                          >
-                            {(provided) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
-                              >
-                                <div
-                                  {...provided.dragHandleProps}
-                                  className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-                                >
-                                  <FaGripVertical size={20} />
-                                </div>
-                                
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    // Update HTML before removing
-                                    updateDesignHtml(section.name);
-                                    removeDesignFromCanvas(section.name);
-                                  }}
-                                  className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                  </svg>
-                                </button>
-                                
-                                <div className="pt-13">
-                                  <div 
-                                    ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
-                                    dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
-                                    onBlur={() => updateDesignHtml(section.name)}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
+                          <div className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                // Update HTML before removing
+                                updateDesignHtml(section.name);
+                                removeDesignFromCanvas(section.name);
+                              }}
+                              className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                              </svg>
+                            </button>
+                            
+                            <div className="pt-13">
+                              <div 
+                                ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
+                                dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
+                                onBlur={() => updateDesignHtml(section.name)}
+                              />
+                            </div>
+                          </div>
                         </div>
                       ) : (
                         <div className="flex items-center justify-center h-full">

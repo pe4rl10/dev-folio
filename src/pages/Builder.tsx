@@ -102,26 +102,7 @@ const Builder = () => {
         }
       }
     }
-    // If source is from canvas (starts with 'canvas-')
-    else if (sourceId.startsWith("canvas-")) {
-      const sourceSectionName = sourceId.replace("canvas-", "");
-
-      // If destination is also canvas
-      if (destId.startsWith("canvas-")) {
-        const destSectionName = destId.replace("canvas-", "");
-
-        // If moving between sections
-        if (sourceSectionName !== destSectionName) {
-          const movedDesign = canvasDesigns[sourceSectionName];
-          
-          setCanvasDesigns((prev) => ({
-            ...prev,
-            [sourceSectionName]: null,
-            [destSectionName]: movedDesign
-          }));
-        }
-      }
-    }
+    // We've removed the canvas-to-canvas drag functionality
   };
 
   const removeDesignFromCanvas = (sectionName: string) => {

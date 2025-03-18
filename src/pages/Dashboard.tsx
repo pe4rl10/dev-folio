@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllTemplates } from '../services/templateService';
 import { Template } from '../types';
-import { FaFire, FaArrowRight } from 'react-icons/fa';
+import { FaLayerGroup, FaArrowRight, FaUsers } from 'react-icons/fa';
 import Loading from '../components/Loading';
 
 const Dashboard = () => {
@@ -51,7 +51,7 @@ const Dashboard = () => {
             {/* Banner Content */}
             <div className="flex-1">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-                Welcome back, {currentUser?.email?.split('@')[0] || 'Creator'}!
+                Welcome , {currentUser?.email?.split('@')[0] || 'Creator'}!
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
                 Create beautiful portfolios in minutes. Start from scratch or use a template.
@@ -97,17 +97,20 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Popular Templates Section */}
+        {/* Your Templates Section */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaFire className="text-orange-500" />
-              Popular Templates
+              <FaLayerGroup className="text-purple-500" />
+              Your Templates
             </h2>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {templates.slice(0, 4).map((template) => (
+            {templates
+              .filter(template => template.userId === currentUser?.id)
+              .slice(0, 4)
+              .map((template) => (
               <div
                 key={template.id}
                 className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
@@ -118,7 +121,7 @@ const Dashboard = () => {
                 </div>
                 <div className="p-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{template.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">By {template.userId}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Created: {template.createdAt.toLocaleDateString()}</p>
                   <button
                     onClick={() => navigate(`/builder?template=${template.id}`)}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"
@@ -131,14 +134,19 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* All Templates Section */}
+        {/* Other Templates Section */}
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">All Templates</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <FaUsers className="text-blue-500" />
+              Other Templates
+            </h2>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {templates.map((template) => (
+            {templates
+              .filter(template => template.userId !== currentUser?.id)
+              .map((template) => (
               <div
                 key={template.id}
                 className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
@@ -149,7 +157,7 @@ const Dashboard = () => {
                 </div>
                 <div className="p-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{template.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">By {template.userId}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Created: {template.createdAt.toLocaleDateString()}</p>
                   <button
                     onClick={() => navigate(`/builder?template=${template.id}`)}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"

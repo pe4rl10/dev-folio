@@ -1,1 +1,1 @@
-export { default as TemplateCard } from './TemplateCard'; 
+// Template components will be exported here 

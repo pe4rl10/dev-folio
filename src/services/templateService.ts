@@ -57,8 +57,8 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
   }
 };
 
-// Get all templates for a user
-export const getUserTemplates = async (userId: string): Promise<Template[]> => {
+// Get all templates
+export const getAllTemplates = async (): Promise<Template[]> => {
   try {
     const templatesCollection = collection(db, Collections.TEMPLATES_COLLECTION);
     const q = query(
@@ -68,18 +68,14 @@ export const getUserTemplates = async (userId: string): Promise<Template[]> => {
     
     const querySnapshot = await getDocs(q);
     
-    const templates = querySnapshot.docs
-      .map(doc => {
-        const data = doc.data();
-        return {
-          ...data,
-          createdAt: (data.createdAt as Timestamp).toDate(),
-          id: doc.id
-        } as Template;
-      })
-      .filter(template => template.userId === userId);
-    
-    return templates;
+    return querySnapshot.docs.map(doc => {
+      const data = doc.data();
+      return {
+        ...data,
+        createdAt: (data.createdAt as Timestamp).toDate(),
+        id: doc.id
+      } as Template;
+    });
   } catch (error) {
     console.error('Error getting templates:', error);
     throw error;

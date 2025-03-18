@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSections } from "../context/SectionContext";
 import { useDesigns } from "../context/DesignContext";
@@ -12,13 +12,17 @@ import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
 import { FaImage } from "react-icons/fa";
-import { DesignCard } from "../components";
+// import { DesignCard } from "../components";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import { Collections } from '../services/collections';
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading } = useDesigns();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
@@ -29,6 +33,7 @@ const Builder = () => {
   const [templateName, setTemplateName] = useState("");
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null);
+  const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -47,21 +52,84 @@ const Builder = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
-  // Filter active sections and sort by order
+  // Load template if template ID is in URL
   useEffect(() => {
-    const filtered = sections
-      .filter((section) => section.active)
-      .sort((a, b) => a.order - b.order);
+    const loadTemplate = async () => {
+      const templateId = searchParams.get('template');
+      if (!templateId || isLoadingTemplate) return;
 
-    setActiveSections(filtered);
+      try {
+        setIsLoadingTemplate(true);
+        const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+        const templateDoc = await getDoc(templateRef);
+        
+        if (templateDoc.exists()) {
+          const templateData = templateDoc.data();
+          
+          // Start with all active sections from the sections context
+          const allSections = sections
+            .filter(section => section.active)
+            .sort((a, b) => a.order - b.order);
 
-    // Initialize canvas designs with null for each section
-    const initialCanvasDesigns: CanvasDesigns = {};
-    filtered.forEach((section) => {
-      initialCanvasDesigns[section.name] = null;
-    });
-    setCanvasDesigns(initialCanvasDesigns);
-  }, [sections]);
+          // Set all sections as active sections
+          setActiveSections(allSections);
+
+          // Initialize canvas designs with null for all sections
+          const loadedDesigns: CanvasDesigns = {};
+          allSections.forEach(section => {
+            loadedDesigns[section.name] = null;
+          });
+          
+          // Then overlay the template designs where they exist
+          Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, any]) => {
+            if (storedDesign) {
+              // Find the full design from designs array
+              const fullDesign = designs.find(d => d.id === storedDesign.id);
+              if (fullDesign) {
+                loadedDesigns[sectionName] = {
+                  ...fullDesign,
+                  pageSection: storedDesign.pageSection
+                };
+              }
+            }
+          });
+          
+          setCanvasDesigns(loadedDesigns);
+          setTemplateName(templateData.name);
+        }
+      } catch (error) {
+        console.error('Error loading template:', error);
+        setNotification({
+          type: 'error',
+          message: 'Failed to load template. Please try again.'
+        });
+      } finally {
+        setIsLoadingTemplate(false);
+      }
+    };
+
+    if (sections.length > 0 && designs.length > 0) {
+      loadTemplate();
+    }
+  }, [searchParams, sections, designs]);
+
+  // Only initialize empty canvas if no template is being loaded
+  useEffect(() => {
+    if (!searchParams.get('template') && sections.length > 0) {
+      const filtered = sections
+        .filter((section) => section.active)
+        .sort((a, b) => a.order - b.order);
+
+      setActiveSections(filtered);
+
+      // Initialize canvas designs with null for each section
+      const initialCanvasDesigns: CanvasDesigns = {};
+      filtered.forEach((section) => {
+        initialCanvasDesigns[section.name] = null;
+      });
+      setCanvasDesigns(initialCanvasDesigns);
+    }
+  }, [sections, searchParams]);
 
   const getDesignsBySectionId = (sectionId: number): Design[] => {
     return designs.filter(

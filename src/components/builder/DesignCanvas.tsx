@@ -1,28 +1,35 @@
 import { useNavigate } from 'react-router-dom';
-import { Section, CanvasDesigns } from '../../types';
-import { Droppable, Draggable } from '@hello-pangea/dnd';
-import { FaGripVertical } from 'react-icons/fa';
-import { useEffect } from 'react';
+import { Section, CanvasDesigns, Design } from '../../types';
+import { Droppable } from '@hello-pangea/dnd';
+import { useEffect, useRef, useImperativeHandle } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
 import { getCanvasDesigns } from '../../services/canvasService';
+import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
 
 interface DesignCanvasProps {
   activeSections: Section[];
   canvasDesigns: CanvasDesigns;
   removeDesignFromCanvas: (sectionName: string) => void;
   setCanvasDesigns: (designs: CanvasDesigns) => void;
+  ref?: React.RefObject<DesignCanvasRef | null>;
+}
+
+export interface DesignCanvasRef {
+  reapplyEditability: () => void;
 }
 
 const DesignCanvas = ({ 
   activeSections, 
   canvasDesigns, 
   removeDesignFromCanvas,
-  setCanvasDesigns 
+  setCanvasDesigns,
+  ref
 }: DesignCanvasProps) => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
+  const designRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   useEffect(() => {
     const loadSavedDesigns = async () => {
@@ -40,6 +47,89 @@ const DesignCanvas = ({
 
     loadSavedDesigns();
   }, [currentUser, designs, setCanvasDesigns]);
+
+  // Apply editability to designs when they're rendered
+  useEffect(() => {
+    // Capture current refs at the time the effect runs
+    const currentRefs = designRefs.current;
+    
+    // Apply editability to all design containers
+    Object.keys(currentRefs).forEach(key => {
+      const container = currentRefs[key];
+      if (container) {
+        makeTextElementsEditable(container);
+      }
+    });
+
+    // Cleanup function to remove editability when component unmounts
+    return () => {
+      Object.keys(currentRefs).forEach(key => {
+        const container = currentRefs[key];
+        if (container) {
+          removeEditability(container);
+        }
+      });
+    };
+  }, [canvasDesigns]);
+
+  // Function to reapply editability to all designs
+  const reapplyEditability = () => {
+    Object.keys(designRefs.current).forEach(key => {
+      const container = designRefs.current[key];
+      if (container) {
+        makeTextElementsEditable(container);
+      }
+    });
+  };
+
+  // Expose the reapplyEditability function through the ref
+  useImperativeHandle(ref, () => ({
+    reapplyEditability
+  }));
+
+  // Function to get clean HTML for saving/exporting
+  const getCleanHtml = (sectionName: string): string => {
+    const container = designRefs.current[sectionName];
+    if (!container) return canvasDesigns[sectionName]?.html || '';
+    
+    // Clean HTML directly
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = container.innerHTML;
+    
+    // Remove contenteditable attributes
+    const editableElements = tempDiv.querySelectorAll('[contenteditable]');
+    editableElements.forEach(element => {
+      element.removeAttribute('contenteditable');
+    });
+    
+    // Remove data attributes and inline styles related to interactivity
+    const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor]');
+    elementsWithDataAttrs.forEach(element => {
+      element.removeAttribute('data-original-pointer-events');
+      element.removeAttribute('data-original-text');
+      element.removeAttribute('data-original-cursor');
+      (element as HTMLElement).style.pointerEvents = '';
+      (element as HTMLElement).style.cursor = '';
+    });
+    
+    return tempDiv.innerHTML;
+  };
+
+  // Update the canvasDesigns with the edited content before saving
+  const updateDesignHtml = (sectionName: string) => {
+    if (!canvasDesigns[sectionName]) return;
+    
+    const cleanHtml = getCleanHtml(sectionName);
+    const updatedDesign = {
+      ...canvasDesigns[sectionName],
+      html: cleanHtml
+    };
+    
+    setCanvasDesigns({
+      ...canvasDesigns,
+      [sectionName]: updatedDesign as Design
+    });
+  };
 
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
@@ -79,40 +169,29 @@ const DesignCanvas = ({
                     >
                       {canvasDesigns[section.name] ? (
                         <div className="space-y-3">
-                          <Draggable 
-                            key={`canvas-${canvasDesigns[section.name]?.docId || `design-${canvasDesigns[section.name]?.id}`}`} 
-                            draggableId={`canvas-${canvasDesigns[section.name]?.docId || `design-${canvasDesigns[section.name]?.id}`}`} 
-                            index={0}
-                          >
-                            {(provided) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
-                              >
-                                <div
-                                  {...provided.dragHandleProps}
-                                  className="absolute top-3 right-3 cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-                                >
-                                  <FaGripVertical size={20} />
-                                </div>
-                                
-                                <button
-                                  type="button"
-                                  onClick={() => removeDesignFromCanvas(section.name)}
-                                  className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                  </svg>
-                                </button>
-                                
-                                <div className="pt-13">
-                                  <div dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }} />
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
+                          <div className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                // Update HTML before removing
+                                updateDesignHtml(section.name);
+                                removeDesignFromCanvas(section.name);
+                              }}
+                              className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                              </svg>
+                            </button>
+                            
+                            <div className="pt-13">
+                              <div 
+                                ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
+                                dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
+                                onBlur={() => updateDesignHtml(section.name)}
+                              />
+                            </div>
+                          </div>
                         </div>
                       ) : (
                         <div className="flex items-center justify-center h-full">

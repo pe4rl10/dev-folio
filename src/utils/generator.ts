@@ -1,24 +1,29 @@
 import { CanvasDesigns, Section } from "../types";
+import { cleanHTMLForExport } from "./editableContent";
 
 export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Section[]) => {
-  // Generate HTML for each section in the order of activeSections
+  // Generate HTML for each section and clean it individually
   const sectionsHTML = activeSections
     .map(section => {
       const design = canvasDesigns[section.name];
       if (!design) return '';
 
       const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
+      // Clean each section's HTML separately
+      const cleanedSectionHTML = cleanHTMLForExport(design.html);
+      
       // Create a wrapper for each section
       return `
       <!-- ${section.name} Section -->
       <section class="section-${formattedName}" id="${formattedName}">
-        ${design.html}
+        ${cleanedSectionHTML}
       </section>
       `;
     })
     .filter(html => html !== '') // Remove empty sections
     .join('\n');
 
+  // Create the full HTML document using the cleaned sections
   return `<!DOCTYPE html>
 <html lang="en" class="antialiased scroll-smooth">
 <head>

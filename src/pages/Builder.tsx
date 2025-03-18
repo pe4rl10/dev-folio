@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSections } from "../context/SectionContext";
@@ -6,10 +6,13 @@ import { useDesigns } from "../context/DesignContext";
 import { Section, Design, CanvasDesigns } from "../types";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { DesignSidebar, DesignCanvas } from "../components/builder";
-import { useMediaQuery } from "../hooks/useMediaQuery";
+import { DesignCanvasRef } from "../components/builder/DesignCanvas";
+import { useMediaQuery } from "../hooks";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
+import { toast } from "react-toastify";
+import { toastStyles } from "../styles/toast/toastStyles";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -17,6 +20,7 @@ const Builder = () => {
   const { designs, isLoading: designsLoading } = useDesigns();
   const navigate = useNavigate();
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const canvasRef = useRef<DesignCanvasRef>(null);
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
@@ -128,6 +132,7 @@ const Builder = () => {
   };
 
   const handleGenerateHTML = () => {
+    // Generate HTML from canvas designs
     const html = generateHTML(canvasDesigns, activeSections);
     setPreviewHTML(html);
     setIsPreview(true);
@@ -135,6 +140,12 @@ const Builder = () => {
 
   const closePreview = () => {
     setIsPreview(false);
+    // Reapply editability after closing preview
+    setTimeout(() => {
+      if (canvasRef.current) {
+        canvasRef.current.reapplyEditability();
+      }
+    }, 100); // Small delay to ensure DOM is updated
   };
 
   const downloadHTML = () => {
@@ -162,9 +173,15 @@ const Builder = () => {
     if (!currentUser) return;
     
     try {
-      await saveCanvasDesigns(currentUser.id, canvasDesigns);
+      // Make sure we're saving the latest edited content
+      const designsToSave = { ...canvasDesigns };
+      
+      // Save the designs
+      await saveCanvasDesigns(currentUser.id, designsToSave);
+      toast.success('Designs saved successfully!', toastStyles.success);
     } catch (error) {
       console.error('Error saving designs:', error);
+      toast.error('Failed to save designs. Please try again.', toastStyles.error);
     }
   };
 
@@ -196,6 +213,7 @@ const Builder = () => {
             }`}
           >
             <DesignCanvas
+              ref={canvasRef}
               activeSections={activeSections}
               canvasDesigns={canvasDesigns}
               removeDesignFromCanvas={removeDesignFromCanvas}

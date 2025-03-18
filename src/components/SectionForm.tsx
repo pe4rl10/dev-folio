@@ -20,6 +20,35 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
     const timer = setTimeout(() => setIsVisible(true), 50);
     return () => clearTimeout(timer);
   }, []);
+  
+  // Handle autofill styling for dark mode
+  useEffect(() => {
+    // This helps detect autofilled inputs and apply appropriate styling
+    const checkAutofill = () => {
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => {
+        // Check if the background color is the browser's autofill color
+        const backgroundColor = window.getComputedStyle(input).backgroundColor;
+        if (backgroundColor.includes('rgb(232, 240, 254)') || backgroundColor.includes('rgb(250, 255, 189)')) {
+          // Add a class to indicate this input is autofilled
+          input.classList.add('is-autofilled');
+          
+          // For dark mode, we need to override the browser's styling
+          if (document.documentElement.classList.contains('dark')) {
+            input.style.backgroundColor = '#1f2937';
+            input.style.color = 'white';
+            input.style.borderColor = '#4B5563';
+          }
+        }
+      });
+    };
+
+    // Check immediately and then periodically
+    checkAutofill();
+    const interval = setInterval(checkAutofill, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -66,7 +95,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
     });
   };
 
-  const inputClasses = `w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 dark:focus:bg-gray-600`;
+  const inputClasses = `bg-white w-full px-3 py-2 border rounded-md focus:outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500 transition-all duration-200 placeholder-gray-500 border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-300 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 dark:focus:bg-gray-600 focus:z-10`;
 
   return (
     <form 

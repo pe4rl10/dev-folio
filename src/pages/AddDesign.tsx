@@ -33,6 +33,35 @@ const AddDesign = () => {
       navigate('/login');
     }
   }, [currentUser, authLoading, navigate]);
+  
+  // Handle autofill styling for dark mode
+  useEffect(() => {
+    // This helps detect autofilled inputs and apply appropriate styling
+    const checkAutofill = () => {
+      const inputs = document.querySelectorAll('input, textarea, select');
+      inputs.forEach(input => {
+        // Check if the background color is the browser's autofill color
+        const backgroundColor = window.getComputedStyle(input).backgroundColor;
+        if (backgroundColor.includes('rgb(232, 240, 254)') || backgroundColor.includes('rgb(250, 255, 189)')) {
+          // Add a class to indicate this input is autofilled
+          input.classList.add('is-autofilled');
+          
+          // For dark mode, we need to override the browser's styling
+          if (document.documentElement.classList.contains('dark')) {
+            (input as HTMLElement).style.backgroundColor = '#1f2937';
+            (input as HTMLElement).style.color = 'white';
+            (input as HTMLElement).style.borderColor = '#4B5563';
+          }
+        }
+      });
+    };
+
+    // Check immediately and then periodically
+    checkAutofill();
+    const interval = setInterval(checkAutofill, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,7 +159,7 @@ const AddDesign = () => {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={`w-full px-3 py-2 border ${fieldErrors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white`}
+              className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${fieldErrors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white`}
               placeholder="Enter design name"
             />
             {fieldErrors.name && (
@@ -155,7 +184,7 @@ const AddDesign = () => {
             <textarea
               value={html}
               onChange={(e) => setHtml(e.target.value)}
-              className={`w-full px-3 py-2 border ${fieldErrors.html ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white h-64 mb-2`}
+              className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${fieldErrors.html ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white h-64 mb-2`}
               placeholder="Enter HTML content"
             />
             {fieldErrors.html && (
@@ -179,7 +208,7 @@ const AddDesign = () => {
             <select
               value={sectionId || ''}
               onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : undefined)}
-              className={`w-full px-3 py-2 border ${fieldErrors.section ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white`}
+              className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${fieldErrors.section ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white`}
             >
               <option value="">Select a section</option>
               {sections.map((section) => (

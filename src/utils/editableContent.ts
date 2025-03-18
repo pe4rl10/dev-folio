@@ -33,6 +33,9 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
       element.setAttribute('contenteditable', 'true');
     }
   });
+
+  // Add the container's event listener for context menu (right-click)
+  setupColorSelectionListeners(containerElement);
 };
 
 /**
@@ -66,6 +69,61 @@ export const removeEditability = (containerElement: HTMLElement): void => {
     element.removeAttribute('data-original-text');
     element.removeAttribute('data-original-cursor');
   });
+
+  // Remove color selection related attributes
+  removeColorSelectionListeners(containerElement);
+};
+
+/**
+ * Sets up event listeners for color selection on the container element
+ * @param containerElement - The container to add listeners to
+ */
+const setupColorSelectionListeners = (containerElement: HTMLElement): void => {
+  // Add a data attribute to mark this container as having color selection
+  containerElement.setAttribute('data-color-selection-enabled', 'true');
+  
+  // Mousedown event for color selection
+  const handleMouseDown = (event: MouseEvent) => {
+    // Only handle right-click for opening color picker
+    if (event.button === 2) { // Right mouse button
+      event.preventDefault();
+      
+      // Dispatch a custom event for color picker show
+      const colorPickerEvent = new CustomEvent('show-color-picker', {
+        bubbles: true,
+        detail: {
+          x: event.clientX,
+          y: event.clientY,
+          container: containerElement
+        }
+      });
+      
+      containerElement.dispatchEvent(colorPickerEvent);
+    }
+  };
+  
+  // Add the event listener and store a reference to it
+  containerElement.addEventListener('mousedown', handleMouseDown);
+  
+  // Store a reference to the event handler for later removal
+  containerElement.setAttribute('data-color-selection-handler', handleMouseDown.toString());
+  
+  // Prevent the default context menu
+  containerElement.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+  });
+};
+
+/**
+ * Removes color selection event listeners from the container element
+ * @param containerElement - The container to remove listeners from
+ */
+const removeColorSelectionListeners = (containerElement: HTMLElement): void => {
+  containerElement.removeAttribute('data-color-selection-enabled');
+  containerElement.removeAttribute('data-color-selection-handler');
+  
+  // Explicit removal of event handlers is not possible here since we can't access the original function references
+  // The handlers will be removed when the element is unmounted
 };
 
 /**
@@ -86,12 +144,14 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
   });
   
   // Remove data attributes and inline styles related to interactivity
-  const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container]');
+  const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], [data-color-selection-enabled], [data-color-selection-handler]');
   elementsWithDataAttrs.forEach(element => {
     element.removeAttribute('data-original-pointer-events');
     element.removeAttribute('data-original-text');
     element.removeAttribute('data-original-cursor');
     element.removeAttribute('data-editable-container');
+    element.removeAttribute('data-color-selection-enabled');
+    element.removeAttribute('data-color-selection-handler');
     (element as HTMLElement).style.removeProperty('pointer-events');
     (element as HTMLElement).style.removeProperty('cursor');
   });

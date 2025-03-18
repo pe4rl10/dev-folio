@@ -10,7 +10,7 @@ const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_, setTemplatesLoading] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -20,20 +20,26 @@ const Dashboard = () => {
 
   useEffect(() => {
     const loadTemplates = async () => {
+      if (authLoading) return; // Don't load templates while auth is loading
+      
       try {
+        setTemplatesLoading(true);
         const allTemplates = await getAllTemplates();
         setTemplates(allTemplates);
       } catch (error) {
         console.error("Error loading templates:", error);
       } finally {
-        setLoading(false);
+        setTemplatesLoading(false);
       }
     };
 
-    loadTemplates();
-  }, []);
+    if (currentUser) { // Only load templates if user is authenticated
+      loadTemplates();
+    }
+  }, [currentUser, authLoading]);
 
-  if (loading || authLoading) {
+  // Only show loading when authentication is loading
+  if (authLoading) {
     return <Loading />;
   }
 
@@ -64,7 +70,7 @@ const Dashboard = () => {
                 use a template.
               </p>
               <button
-                onClick={() => navigate("/builder")}
+                onClick={() => navigate("/builder?new=true")}
                 className="inline-flex items-center gap-2 bg-purple-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-purple-700 transition-all duration-200 hover:scale-105"
               >
                 Create New Portfolio

@@ -272,7 +272,7 @@ const Builder = () => {
     }
   }, [notification]);
 
-  const loading = authLoading || sectionsLoading || designsLoading;
+  const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
   if (loading) {
     return <Loading />;
@@ -286,7 +286,7 @@ const Builder = () => {
         }`}
       >
         {/* Notification */}
-        {notification && (
+        {!loading && notification && (
           <div 
             className={`fixed top-4 right-4  z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
               notification.type === 'success' 
@@ -329,36 +329,36 @@ const Builder = () => {
             isMobile={isMobile}
           />
 
-          
-
           {/* Action Buttons */}
-          <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-            <button
-              type="button"
-              onClick={handleSaveDesigns}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-              </svg>
-              <span className="hidden md:inline">Save</span>
-            </button>
-            
-            <button
-              type="button"
-              onClick={handleGenerateHTML}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span className="hidden md:inline">Preview Portfolio</span>
-            </button>
-          </div>
+          {!loading && (
+            <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
+              <button
+                type="button"
+                onClick={handleSaveDesigns}
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span className="hidden md:inline">Save</span>
+              </button>
+              
+              <button
+                type="button"
+                onClick={handleGenerateHTML}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span className="hidden md:inline">Preview Portfolio</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Template Name Input Modal */}
-        {showTemplateNameInput && (
+        {!loading && showTemplateNameInput && (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[60] p-4">
             <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
               <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Save as Template</h3>
@@ -392,7 +392,7 @@ const Builder = () => {
         )}
 
         {/* Preview Modal */}
-        {isPreview && (
+        {!loading && isPreview && (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in">
             {/* Floating action buttons - Horizontal for mobile and tablet */}
             <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards ">

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns } from '../../types';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { FaGripVertical } from 'react-icons/fa';
@@ -20,26 +20,33 @@ const DesignCanvas = ({
   removeDesignFromCanvas,
   setCanvasDesigns 
 }: DesignCanvasProps) => {
-  const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadSavedDesigns = async () => {
       if (!currentUser) return;
       
-      try {
-        const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
-        if (savedDesigns) {
-          setCanvasDesigns(savedDesigns); // No conversion needed as types already match
+      // Only load saved designs if we're not creating a new portfolio or loading a template
+      const templateId = searchParams.get('template');
+      const isNewPortfolio = searchParams.get('new') === 'true';
+      
+      if (!templateId && !isNewPortfolio) {
+        try {
+          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
+          if (savedDesigns) {
+            setCanvasDesigns(savedDesigns);
+          }
+        } catch (error) {
+          console.error('Error loading saved designs:', error);
         }
-      } catch (error) {
-        console.error('Error loading saved designs:', error);
       }
     };
 
     loadSavedDesigns();
-  }, [currentUser, designs, setCanvasDesigns]);
+  }, [currentUser, designs, setCanvasDesigns, searchParams]);
 
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">

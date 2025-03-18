@@ -71,7 +71,10 @@ const DesignCanvas = ({
       const sectionName = Object.keys(currentRefs).find(key => currentRefs[key] === container);
       
       if (sectionName) {
-        updateDesignHtml(sectionName);
+        // Add a small delay to ensure all DOM updates are complete
+        setTimeout(() => {
+          updateDesignHtml(sectionName);
+        }, 100);
       }
     };
 
@@ -79,6 +82,9 @@ const DesignCanvas = ({
     Object.keys(currentRefs).forEach(key => {
       const container = currentRefs[key];
       if (container) {
+        // Remove any existing listeners to prevent duplicates
+        container.removeEventListener('color-update', handleColorUpdate);
+        // Add new listener
         container.addEventListener('color-update', handleColorUpdate);
       }
     });
@@ -126,15 +132,24 @@ const DesignCanvas = ({
     });
     
     // Remove data attributes and inline styles related to interactivity
-    const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler]');
+    const elementsWithDataAttrs = tempDiv.querySelectorAll(
+      '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], [data-original-outline], [data-original-outline-offset]'
+    );
+    
     elementsWithDataAttrs.forEach(element => {
       element.removeAttribute('data-original-pointer-events');
       element.removeAttribute('data-original-text');
       element.removeAttribute('data-original-cursor');
       element.removeAttribute('data-color-selection-enabled');
       element.removeAttribute('data-color-selection-handler');
+      element.removeAttribute('data-color-editing');
+      element.removeAttribute('data-original-outline');
+      element.removeAttribute('data-original-outline-offset');
+      
       (element as HTMLElement).style.pointerEvents = '';
       (element as HTMLElement).style.cursor = '';
+      (element as HTMLElement).style.outline = '';
+      (element as HTMLElement).style.outlineOffset = '';
     });
     
     return tempDiv.innerHTML;

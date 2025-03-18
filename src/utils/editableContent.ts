@@ -144,7 +144,12 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
   });
   
   // Remove data attributes and inline styles related to interactivity
-  const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], [data-color-selection-enabled], [data-color-selection-handler]');
+  const elementsWithDataAttrs = tempDiv.querySelectorAll(
+    '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], ' +
+    '[data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], ' +
+    '[data-original-outline], [data-original-outline-offset]'
+  );
+  
   elementsWithDataAttrs.forEach(element => {
     element.removeAttribute('data-original-pointer-events');
     element.removeAttribute('data-original-text');
@@ -152,8 +157,14 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
     element.removeAttribute('data-editable-container');
     element.removeAttribute('data-color-selection-enabled');
     element.removeAttribute('data-color-selection-handler');
+    element.removeAttribute('data-color-editing');
+    element.removeAttribute('data-original-outline');
+    element.removeAttribute('data-original-outline-offset');
+    
     (element as HTMLElement).style.removeProperty('pointer-events');
     (element as HTMLElement).style.removeProperty('cursor');
+    (element as HTMLElement).style.removeProperty('outline');
+    (element as HTMLElement).style.removeProperty('outline-offset');
   });
   
   return tempDiv.innerHTML;

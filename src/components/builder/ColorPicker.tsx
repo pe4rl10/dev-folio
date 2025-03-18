@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './colorPickerAnimation.css';
+import { ColorType } from '../../utils/colorSelector';
 
 interface ColorPickerProps {
   isOpen: boolean;
@@ -7,6 +8,7 @@ interface ColorPickerProps {
   onColorSelect: (colorClass: string, type: 'text' | 'bg' | 'border') => void;
   position: { x: number; y: number };
   currentElement: HTMLElement | null;
+  currentColors: Record<ColorType, string | null>;
 }
 
 // Tailwind v4 color palette
@@ -35,21 +37,26 @@ const tailwindColors = {
   stone: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'],
 };
 
+const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
 const ColorPicker: React.FC<ColorPickerProps> = ({ 
   isOpen, 
   onClose, 
   onColorSelect, 
   position,
-  currentElement
+  currentElement,
+  currentColors
 }) => {
   const [activeTab, setActiveTab] = useState<'text' | 'bg' | 'border'>('text');
   const pickerRef = useRef<HTMLDivElement>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedOpacity, setSelectedOpacity] = useState<number>(100);
   
   // Reset selected color when color picker closes
   useEffect(() => {
     if (!isOpen) {
       setSelectedColor(null);
+      setSelectedOpacity(100);
     }
   }, [isOpen]);
   
@@ -69,6 +76,25 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen, onClose]);
+
+  // Extract current opacity from color class
+  const extractCurrentOpacity = (): number => {
+    const currentColor = currentColors[activeTab] || '';
+    if (!currentColor || currentColor === 'none') return 100;
+    
+    const parts = currentColor.split('/');
+    if (parts.length > 1) {
+      const opacityValue = parseInt(parts[1], 10);
+      return !isNaN(opacityValue) ? opacityValue : 100;
+    }
+    
+    return 100;
+  };
+  
+  // Set opacity based on current color when tab changes
+  useEffect(() => {
+    setSelectedOpacity(extractCurrentOpacity());
+  }, [activeTab, currentColors]);
   
   if (!isOpen) return null;
   
@@ -111,13 +137,34 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
   
   // Handle color selection with animation
   const handleColorSelection = (colorClass: string, type: 'text' | 'bg' | 'border') => {
+    // Apply opacity if less than 100% and not "none"
+    const colorWithOpacity = colorClass === 'none' 
+      ? 'none' 
+      : selectedOpacity < 100 
+        ? `${colorClass}/${selectedOpacity}`
+        : colorClass;
+    
     setSelectedColor(colorClass);
-    onColorSelect(colorClass, type);
+    onColorSelect(colorWithOpacity, type);
+    
+    // Close the color picker after selection
+    onClose();
     
     // Reset selected color after animation completes
     setTimeout(() => {
       setSelectedColor(null);
     }, 400); // Match animation duration
+  };
+
+  // Check if a color is currently applied to the element
+  const isColorSelected = (colorClass: string, type: ColorType): boolean => {
+    if (!currentColors[type]) return false;
+    
+    // Handle opacity in class names like "bg-red-500/50"
+    const currentColor = currentColors[type] || '';
+    const basePart = currentColor.split('/')[0];
+    
+    return basePart === colorClass;
   };
   
   return (
@@ -177,20 +224,65 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
         </button>
       </div>
       
-      <div className="max-h-60 overflow-y-auto">
+      {/* Opacity selector */}
+      <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-xs text-gray-600 dark:text-gray-400">Opacity: {selectedOpacity}%</span>
+        </div>
+        <div className="flex flex-wrap gap-1 mt-1">
+          {opacityValues.map(opacity => (
+            <button
+              key={opacity}
+              type="button"
+              onClick={() => setSelectedOpacity(opacity)}
+              className={`text-xs px-1.5 py-0.5 rounded 
+                ${selectedOpacity === opacity 
+                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' 
+                  : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'
+                }`}
+            >
+              {opacity}
+            </button>
+          ))}
+        </div>
+      </div>
+      
+      <div className="max-h-50 overflow-x-hidden p-1 overflow-y-auto">
+        {/* Option to remove color */}
+        <div className="mb-4 border-b border-gray-200 dark:border-gray-700 pb-1">
+          <button
+            type="button"
+            onClick={() => handleColorSelection('none', activeTab)}
+            className="text-xs font-medium text-gray-600 dark:text-gray-300 flex items-center hover:bg-gray-100 dark:hover:bg-gray-700 rounded px-2 py-1 w-full"
+          >
+            <span className="w-4 h-4 rounded border border-gray-300 dark:border-gray-600 mr-2 bg-transparent"></span>
+            Remove {activeTab} color
+          </button>
+        </div>
+        
         {Object.entries(tailwindColors).map(([colorName, shades]) => (
-          <div key={colorName} className="mb-4">
-            <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 capitalize">{colorName}</h4>
+          <div key={colorName} className="mb-2">
             <div className="grid grid-cols-11 gap-1">
               {shades.map(shade => {
                 const colorClass = `${activeTab === 'text' ? 'text' : activeTab === 'bg' ? 'bg' : 'border'}-${colorName}-${shade}`;
+                const isActive = isColorSelected(colorClass, activeTab);
+                
+                // Preview with selected opacity for background
+                const previewClass = activeTab === 'bg' 
+                  ? selectedOpacity < 100 
+                    ? `${colorClass}/${selectedOpacity}` 
+                    : colorClass 
+                  : `bg-${colorName}-${shade}${selectedOpacity < 100 ? `/${selectedOpacity}` : ''}`;
+                
                 return (
                   <button
                     key={shade}
                     type="button"
                     onClick={() => handleColorSelection(colorClass, activeTab)}
-                    className={`w-4 h-4 rounded ${activeTab === 'bg' ? colorClass : `bg-${colorName}-${shade}`} hover:ring-2 hover:ring-offset-1 hover:ring-gray-400 transition-all duration-150 ${selectedColor === colorClass ? 'color-selected' : ''}`}
-                    title={`${colorName}-${shade}`}
+                    className={`w-4 h-4 rounded ${previewClass} 
+                      ${isActive ? 'ring-2 ring-offset-1 ring-blue-500' : 'hover:ring-2 hover:ring-offset-1 hover:ring-gray-400'}
+                      transition-all duration-150 ${selectedColor === colorClass ? 'color-selected' : ''}`}
+                    title={`${colorName}-${shade}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`}
                   />
                 );
               })}

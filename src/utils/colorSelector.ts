@@ -12,22 +12,32 @@ export const applyColorClass = (
   colorClass: string,
   colorType: ColorType
 ): void => {
-  // Remove any existing color classes of the same type
-  const classesToRemove: string[] = [];
-  element.classList.forEach(className => {
-    // Match the color type prefix (text-, bg-, border-) followed by a color name and shade
-    if (className.match(new RegExp(`^${colorType}-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\\d+$`))) {
-      classesToRemove.push(className);
+  // Get a regex pattern for matching color classes of the given type
+  const colorPattern = new RegExp(`^${colorType}-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\\d+$`);
+  
+  // Get all the classes as an array to work with
+  const classes = Array.from(element.classList);
+  
+  // Find and remove existing color classes of the same type
+  classes.forEach(className => {
+    if (colorPattern.test(className)) {
+      element.classList.remove(className);
     }
   });
 
-  // Remove existing classes
-  classesToRemove.forEach(className => {
-    element.classList.remove(className);
-  });
+  // Special case for removing the class
+  if (colorClass === 'none') {
+    return; // Don't add a new class, just remove the existing ones
+  }
 
   // Add the new color class
   element.classList.add(colorClass);
+  
+  // If it's a border color, ensure the element has a border width
+  if (colorType === 'border' && !element.classList.contains('border') && 
+      !classes.some(cls => /^border(-\d+)?$/.test(cls))) {
+    element.classList.add('border');
+  }
 };
 
 /**
@@ -42,22 +52,33 @@ export const getCurrentColors = (element: HTMLElement): Record<ColorType, string
     border: null
   };
 
-  // Check all classes on the element
-  element.classList.forEach(className => {
-    // Text color
-    if (className.match(/^text-[\w]+-\d+$/)) {
-      colors.text = className;
-    }
-    // Background color
-    else if (className.match(/^bg-[\w]+-\d+$/)) {
-      colors.bg = className;
-    }
-    // Border color
-    else if (className.match(/^border-[\w]+-\d+$/)) {
-      colors.border = className;
-    }
-  });
-
+  // Get all the classes as an array to work with
+  const classes = Array.from(element.classList);
+  
+  // Check for text color classes
+  const textColorClass = classes.find(cls => 
+    /^text-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+$/.test(cls)
+  );
+  if (textColorClass) {
+    colors.text = textColorClass;
+  }
+  
+  // Check for background color classes
+  const bgColorClass = classes.find(cls => 
+    /^bg-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+$/.test(cls)
+  );
+  if (bgColorClass) {
+    colors.bg = bgColorClass;
+  }
+  
+  // Check for border color classes
+  const borderColorClass = classes.find(cls => 
+    /^border-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+$/.test(cls)
+  );
+  if (borderColorClass) {
+    colors.border = borderColorClass;
+  }
+  
   return colors;
 };
 

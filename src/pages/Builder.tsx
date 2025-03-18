@@ -12,6 +12,7 @@ import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
 import { FaImage } from "react-icons/fa";
+import { DesignCard } from "../components";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -219,7 +220,7 @@ const Builder = () => {
         {/* Notification */}
         {notification && (
           <div 
-            className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
+            className={`fixed top-4 right-4  z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
               notification.type === 'success' 
                 ? 'bg-green-500 text-white' 
                 : 'bg-red-500 text-white'
@@ -259,6 +260,8 @@ const Builder = () => {
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
             isMobile={isMobile}
           />
+
+          
 
           {/* Action Buttons */}
           <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
@@ -378,6 +381,7 @@ const Builder = () => {
               >
                 <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
               </button>
+
             </div>
 
             {/* Full-size iframe without header padding */}

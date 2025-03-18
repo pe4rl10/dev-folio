@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, collection, getDocs, query, orderBy, Timestamp, deleteDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { Collections } from './collections';
 import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
@@ -82,6 +82,17 @@ export const getUserTemplates = async (userId: string): Promise<Template[]> => {
     return templates;
   } catch (error) {
     console.error('Error getting templates:', error);
+    throw error;
+  }
+};
+
+// Delete a template
+export const deleteTemplate = async (templateId: string): Promise<void> => {
+  try {
+    const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+    await deleteDoc(templateRef);
+  } catch (error) {
+    console.error('Error deleting template:', error);
     throw error;
   }
 }; 

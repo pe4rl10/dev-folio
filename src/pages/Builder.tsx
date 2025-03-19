@@ -242,7 +242,7 @@ const Builder = () => {
 
     try {
       //save the templates
-      await saveTemplate(currentUser.id, templateName, canvasDesigns);
+      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
       setShowTemplateNameInput(false);
       setTemplateName("");
       toast.success('Template saved successfully!', toastStyles.success);

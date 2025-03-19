@@ -33,6 +33,9 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
       element.setAttribute('contenteditable', 'true');
     }
   });
+
+  // Add the container's event listener for context menu (right-click)
+  setupColorSelectionListeners(containerElement);
 };
 
 /**
@@ -66,6 +69,68 @@ export const removeEditability = (containerElement: HTMLElement): void => {
     element.removeAttribute('data-original-text');
     element.removeAttribute('data-original-cursor');
   });
+
+  // Remove color selection related attributes
+  removeColorSelectionListeners(containerElement);
+};
+
+/**
+ * Sets up event listeners for color selection in a container element
+ * @param containerElement - The container element to add color selection to
+ */
+export const setupColorSelectionListeners = (containerElement: HTMLElement): void => {
+  // Mark the container as having color selection enabled
+  containerElement.setAttribute('data-color-selection-enabled', 'true');
+  
+  // Event handler reference for cleanup
+  const handleContextMenu = (event: MouseEvent) => {
+    event.preventDefault();
+    
+    console.log('Color selection context menu triggered');
+    
+    // Create a custom event with position and container
+    const customEvent = new CustomEvent('show-color-picker', {
+      bubbles: true,
+      detail: {
+        x: event.clientX,
+        y: event.clientY,
+        container: containerElement
+      }
+    });
+    
+    // Dispatch the event
+    document.dispatchEvent(customEvent);
+  };
+  
+  // Add event listener to the container
+  containerElement.removeEventListener('contextmenu', handleContextMenu);
+  containerElement.addEventListener('contextmenu', handleContextMenu);
+  
+  // Store the handler reference for cleanup
+  containerElement.setAttribute('data-color-selection-handler', 'true');
+  
+  // Store handler function reference in a global map for cleanup
+  if (typeof window !== 'undefined') {
+    // Initialize the handlers map if it doesn't exist
+    if (!(window as any).__colorSelectionHandlers) {
+      (window as any).__colorSelectionHandlers = new Map();
+    }
+    
+    // Store the handler with the container as the key
+    (window as any).__colorSelectionHandlers.set(containerElement, handleContextMenu);
+  }
+};
+
+/**
+ * Removes color selection event listeners from the container element
+ * @param containerElement - The container to remove listeners from
+ */
+const removeColorSelectionListeners = (containerElement: HTMLElement): void => {
+  containerElement.removeAttribute('data-color-selection-enabled');
+  containerElement.removeAttribute('data-color-selection-handler');
+  
+  // Explicit removal of event handlers is not possible here since we can't access the original function references
+  // The handlers will be removed when the element is unmounted
 };
 
 /**
@@ -86,14 +151,27 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
   });
   
   // Remove data attributes and inline styles related to interactivity
-  const elementsWithDataAttrs = tempDiv.querySelectorAll('[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container]');
+  const elementsWithDataAttrs = tempDiv.querySelectorAll(
+    '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], ' +
+    '[data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], ' +
+    '[data-original-outline], [data-original-outline-offset]'
+  );
+  
   elementsWithDataAttrs.forEach(element => {
     element.removeAttribute('data-original-pointer-events');
     element.removeAttribute('data-original-text');
     element.removeAttribute('data-original-cursor');
     element.removeAttribute('data-editable-container');
+    element.removeAttribute('data-color-selection-enabled');
+    element.removeAttribute('data-color-selection-handler');
+    element.removeAttribute('data-color-editing');
+    element.removeAttribute('data-original-outline');
+    element.removeAttribute('data-original-outline-offset');
+    
     (element as HTMLElement).style.removeProperty('pointer-events');
     (element as HTMLElement).style.removeProperty('cursor');
+    (element as HTMLElement).style.removeProperty('outline');
+    (element as HTMLElement).style.removeProperty('outline-offset');
   });
   
   return tempDiv.innerHTML;

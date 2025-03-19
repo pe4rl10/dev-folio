@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SectionProvider } from './context/SectionContext';
 import { DesignProvider } from './context/DesignContext';
+import { CanvasProvider } from './context/CanvasContext';
 import { Home, Login, Register, Dashboard, Sections, Designs, AddDesign, EditDesign, Builder, NotFound } from './pages';
 import { Navbar, ProtectedRoute } from './components';
 import AOS from 'aos';
@@ -23,24 +24,26 @@ const App = () => {
         <AuthProvider>
           <SectionProvider>
             <DesignProvider>
-              <Navbar/>
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                {/* Protected Routes */}
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/sections" element={<Sections />} />
-                  <Route path="/designs" element={<Designs />} />
-                  <Route path="/designs/add" element={<AddDesign />} />
-                  <Route path="/designs/edit/:designId" element={<EditDesign />} />
-                  <Route path="/builder" element={<Builder />} />
-                </Route>
-                {/* 404 Route */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <CanvasProvider>
+                <Navbar/>
+                <Routes>
+                  {/* Public Routes */}
+                  <Route path="/" element={<Home />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  {/* Protected Routes */}
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/sections" element={<Sections />} />
+                    <Route path="/designs" element={<Designs />} />
+                    <Route path="/designs/add" element={<AddDesign />} />
+                    <Route path="/designs/edit/:designId" element={<EditDesign />} />
+                    <Route path="/builder" element={<Builder />} />
+                  </Route>
+                  {/* 404 Route */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </CanvasProvider>
             </DesignProvider>
           </SectionProvider>
         </AuthProvider>

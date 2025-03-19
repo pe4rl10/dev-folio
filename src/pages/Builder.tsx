@@ -3,14 +3,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSections } from "../context/SectionContext";
 import { useDesigns } from "../context/DesignContext";
-import { useCanvas } from "../context/CanvasContext";
 import { Section, Design, CanvasDesigns } from "../types";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { DesignSidebar, DesignCanvas } from "../components/builder";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
-
+import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
 import { FaImage } from "react-icons/fa";
 // import { DesignCard } from "../components";
@@ -22,12 +21,12 @@ const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading } = useDesigns();
-  const { canvasDesigns, setCanvasDesigns } = useCanvas();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
+  const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
@@ -166,10 +165,10 @@ const Builder = () => {
         if (sectionName === canvasSectionName) {
           const designToAdd = sectionDesigns[designIndex];
 
-          setCanvasDesigns({
-            ...canvasDesigns,
+          setCanvasDesigns((prev) => ({
+            ...prev,
             [canvasSectionName]: designToAdd
-          });
+          }));
         }
       }
     }
@@ -185,21 +184,21 @@ const Builder = () => {
         if (sourceSectionName !== destSectionName) {
           const movedDesign = canvasDesigns[sourceSectionName];
           
-          setCanvasDesigns({
-            ...canvasDesigns,
+          setCanvasDesigns((prev) => ({
+            ...prev,
             [sourceSectionName]: null,
             [destSectionName]: movedDesign
-          });
+          }));
         }
       }
     }
   };
 
   const removeDesignFromCanvas = (sectionName: string) => {
-    setCanvasDesigns({
-      ...canvasDesigns,
+    setCanvasDesigns((prev) => ({
+      ...prev,
       [sectionName]: null
-    });
+    }));
   };
 
   const handleGenerateHTML = () => {
@@ -231,6 +230,16 @@ const Builder = () => {
     // Clean up
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleSaveDesigns = async () => {
+    if (!currentUser) return;
+    
+    try {
+      await saveCanvasDesigns(currentUser.id, canvasDesigns);
+    } catch (error) {
+      console.error('Error saving designs:', error);
+    }
   };
 
   const handleSaveTemplate = async () => {
@@ -279,7 +288,7 @@ const Builder = () => {
         {/* Notification */}
         {!loading && notification && (
           <div 
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
+            className={`fixed top-4 right-4  z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
               notification.type === 'success' 
                 ? 'bg-green-500 text-white' 
                 : 'bg-red-500 text-white'
@@ -287,7 +296,6 @@ const Builder = () => {
           >
             {notification.message}
           </div>
-          
         )}
 
         <div className="flex-1 flex overflow-hidden relative">
@@ -324,6 +332,17 @@ const Builder = () => {
           {/* Action Buttons */}
           {!loading && (
             <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
+              <button
+                type="button"
+                onClick={handleSaveDesigns}
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span className="hidden md:inline">Save</span>
+              </button>
+              
               <button
                 type="button"
                 onClick={handleGenerateHTML}

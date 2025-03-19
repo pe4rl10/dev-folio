@@ -5,7 +5,9 @@ import { FaGripVertical } from 'react-icons/fa';
 import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
+import { useSections } from '../../context/SectionContext';
 import { getCanvasDesigns } from '../../services/canvasService';
+import Loading from '../Loading';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -22,6 +24,7 @@ const DesignCanvas = ({
 }: DesignCanvasProps) => {
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
+  const { isLoading: sectionsLoading } = useSections();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -51,7 +54,11 @@ const DesignCanvas = ({
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
       <div className="max-w-5xl mx-auto min-h-full">
-        {activeSections.length === 0 ? (
+        {sectionsLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <Loading />
+          </div>
+        ) : activeSections.length === 0 ? (
           <div className="p-8 text-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
             <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>
             <p className="text-lg mb-4">No active sections found</p>

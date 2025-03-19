@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './colorPickerAnimation.css';
 import { ColorType } from '../../utils/colorSelector';
+import { useColorSelection } from './ColorSelectionProvider';
 
 interface ColorPickerProps {
   isOpen: boolean;
   onClose: () => void;
-  onColorSelect: (colorClass: string, type: 'text' | 'bg' | 'border') => void;
   position: { x: number; y: number };
-  currentElement: HTMLElement | null;
-  currentColors: Record<ColorType, string | null>;
 }
 
 // Tailwind v4 color palette
@@ -42,11 +39,11 @@ const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const ColorPicker: React.FC<ColorPickerProps> = ({ 
   isOpen, 
   onClose, 
-  onColorSelect, 
-  position,
-  currentElement,
-  currentColors
+  position
 }) => {
+  // Get context directly - this is the key change, we're using context for everything
+  const { currentElement, currentColors, updateColor } = useColorSelection();
+  
   const [activeTab, setActiveTab] = useState<'text' | 'bg' | 'border'>('text');
   const pickerRef = useRef<HTMLDivElement>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
@@ -57,8 +54,16 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     if (!isOpen) {
       setSelectedColor(null);
       setSelectedOpacity(100);
+    } else if (currentElement) {
+      // Check if there's a preferred color type in the dataset
+      const preferredType = currentElement.dataset.preferredColorType as ColorType;
+      if (preferredType && (preferredType === 'text' || preferredType === 'bg' || preferredType === 'border')) {
+        setActiveTab(preferredType);
+        // Clean up after use
+        delete currentElement.dataset.preferredColorType;
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, currentElement]);
   
   // Handle clicking outside the color picker
   useEffect(() => {
@@ -135,7 +140,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
   
   const elementType = getElementType();
   
-  // Handle color selection with animation
+  // Direct color application using context - SIMPLIFIED
   const handleColorSelection = (colorClass: string, type: 'text' | 'bg' | 'border') => {
     // Apply opacity if less than 100% and not "none"
     const colorWithOpacity = colorClass === 'none' 
@@ -144,8 +149,18 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
         ? `${colorClass}/${selectedOpacity}`
         : colorClass;
     
+    console.log('Directly applying color via picker:', {
+      colorWithOpacity,
+      type,
+      element: currentElement
+    });
+    
+    // Apply the color using context - just like quick color buttons
+    if (currentElement) {
+      updateColor(colorWithOpacity, type);
+    }
+    
     setSelectedColor(colorClass);
-    onColorSelect(colorWithOpacity, type);
     
     // Close the color picker after selection
     onClose();
@@ -281,7 +296,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
                     onClick={() => handleColorSelection(colorClass, activeTab)}
                     className={`w-4 h-4 rounded ${previewClass} 
                       ${isActive ? 'ring-2 ring-offset-1 ring-blue-500' : 'hover:ring-2 hover:ring-offset-1 hover:ring-gray-400'}
-                      transition-all duration-150 ${selectedColor === colorClass ? 'color-selected' : ''}`}
+                      transition-all duration-150 ${selectedColor === colorClass ? 'animate-color-pulse' : ''}`}
                     title={`${colorName}-${shade}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`}
                   />
                 );

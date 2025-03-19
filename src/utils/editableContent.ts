@@ -75,43 +75,50 @@ export const removeEditability = (containerElement: HTMLElement): void => {
 };
 
 /**
- * Sets up event listeners for color selection on the container element
- * @param containerElement - The container to add listeners to
+ * Sets up event listeners for color selection in a container element
+ * @param containerElement - The container element to add color selection to
  */
-const setupColorSelectionListeners = (containerElement: HTMLElement): void => {
-  // Add a data attribute to mark this container as having color selection
+export const setupColorSelectionListeners = (containerElement: HTMLElement): void => {
+  // Mark the container as having color selection enabled
   containerElement.setAttribute('data-color-selection-enabled', 'true');
   
-  // Mousedown event for color selection
-  const handleMouseDown = (event: MouseEvent) => {
-    // Only handle right-click for opening color picker
-    if (event.button === 2) { // Right mouse button
-      event.preventDefault();
-      
-      // Dispatch a custom event for color picker show
-      const colorPickerEvent = new CustomEvent('show-color-picker', {
-        bubbles: true,
-        detail: {
-          x: event.clientX,
-          y: event.clientY,
-          container: containerElement
-        }
-      });
-      
-      containerElement.dispatchEvent(colorPickerEvent);
-    }
+  // Event handler reference for cleanup
+  const handleContextMenu = (event: MouseEvent) => {
+    event.preventDefault();
+    
+    console.log('Color selection context menu triggered');
+    
+    // Create a custom event with position and container
+    const customEvent = new CustomEvent('show-color-picker', {
+      bubbles: true,
+      detail: {
+        x: event.clientX,
+        y: event.clientY,
+        container: containerElement
+      }
+    });
+    
+    // Dispatch the event
+    document.dispatchEvent(customEvent);
   };
   
-  // Add the event listener and store a reference to it
-  containerElement.addEventListener('mousedown', handleMouseDown);
+  // Add event listener to the container
+  containerElement.removeEventListener('contextmenu', handleContextMenu);
+  containerElement.addEventListener('contextmenu', handleContextMenu);
   
-  // Store a reference to the event handler for later removal
-  containerElement.setAttribute('data-color-selection-handler', handleMouseDown.toString());
+  // Store the handler reference for cleanup
+  containerElement.setAttribute('data-color-selection-handler', 'true');
   
-  // Prevent the default context menu
-  containerElement.addEventListener('contextmenu', (event) => {
-    event.preventDefault();
-  });
+  // Store handler function reference in a global map for cleanup
+  if (typeof window !== 'undefined') {
+    // Initialize the handlers map if it doesn't exist
+    if (!(window as any).__colorSelectionHandlers) {
+      (window as any).__colorSelectionHandlers = new Map();
+    }
+    
+    // Store the handler with the container as the key
+    (window as any).__colorSelectionHandlers.set(containerElement, handleContextMenu);
+  }
 };
 
 /**

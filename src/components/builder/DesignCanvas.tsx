@@ -7,6 +7,7 @@ import { useDesigns } from '../../context/DesignContext';
 import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
 import ColorSelectionProvider from './ColorSelectionProvider';
+import EditableToolbar from './EditableToolbar';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -171,9 +172,33 @@ const DesignCanvas = ({
     });
   };
 
+  // When design HTML is injected, add data-design-container attribute
+  useEffect(() => {
+    // Wait for designs to be rendered
+    const timer = setTimeout(() => {
+      // Find all design containers and add the data-design-container attribute
+      const designContainers = document.querySelectorAll('.design-content') as NodeListOf<HTMLElement>;
+      designContainers.forEach(container => {
+        console.log('Adding data-design-container to:', container);
+        container.setAttribute('data-design-container', 'true');
+        
+        // Also make sure all contenteditable elements inside are properly marked
+        const editableElements = container.querySelectorAll('[contenteditable]') as NodeListOf<HTMLElement>;
+        editableElements.forEach(element => {
+          console.log('Found contenteditable element:', element);
+          // Ensure it has the correct attribute value
+          element.setAttribute('contenteditable', 'true');
+        });
+      });
+    }, 500);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <ColorSelectionProvider>
-      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
+      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full relative">
+        <EditableToolbar />
         <div className="max-w-5xl mx-auto min-h-full">
           {activeSections.length === 0 ? (
             <div className="p-8 text-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
@@ -210,7 +235,10 @@ const DesignCanvas = ({
                       >
                         {canvasDesigns[section.name] ? (
                           <div className="space-y-3">
-                            <div className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative">
+                            <div 
+                              className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
+                              data-design-container="true"
+                            >
                               <button
                                 type="button"
                                 onClick={() => {
@@ -235,10 +263,9 @@ const DesignCanvas = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-center h-full">
-                            <p className="text-gray-500 dark:text-gray-400">
-                              Drag and drop a {section.name} design here
-                            </p>
+                          <div className="flex flex-col items-center justify-center h-full py-8 text-center text-gray-500 dark:text-gray-400">
+                            <p>Drag and drop a design for the {section.name} section</p>
+                            {provided.placeholder}
                           </div>
                         )}
                         {provided.placeholder}

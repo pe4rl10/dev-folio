@@ -43,15 +43,16 @@ export interface CanvasData {
 
 export interface StoredTemplateDesign {
   id: number;
-  docId?: string;  // Make docId optional since it might not always be available
   name: string;
   active: boolean;
+  html: string;
   pageSection: {
     id: number;
     name: string;
     active: boolean;
     order: number;
   };
+  docId?: string;
 }
 
 export interface Template {

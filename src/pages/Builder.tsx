@@ -88,6 +88,7 @@ const Builder = () => {
               if (fullDesign) {
                 loadedDesigns[sectionName] = {
                   ...fullDesign,
+                  html: storedDesign.html || fullDesign.html, 
                   pageSection: storedDesign.pageSection
                 };
               }

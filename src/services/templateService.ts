@@ -19,6 +19,7 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
           id: design.id,
           name: design.name,
           active: design.active,
+          html: design.html,
           pageSection: {
             id: design.pageSection.id,
             name: design.pageSection.name,

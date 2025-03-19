@@ -32,6 +32,7 @@ export interface StoredDesign {
   docId?: string;
   name: string;
   active: boolean;
+  html: string;
 }
 
 export interface CanvasData {

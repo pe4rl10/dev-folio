@@ -14,7 +14,8 @@ export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDes
         id: design.id,
         docId: design.docId,
         name: design.name,
-        active: design.active
+        active: design.active,
+        html: design.html
       } : null;
     });
 
@@ -65,7 +66,8 @@ export const getCanvasDesigns = async (userId: string, designs: Design[]): Promi
         const design: Design = {
           ...fullDesign,
           name: storedDesign.name,
-          active: storedDesign.active
+          active: storedDesign.active,
+          html: storedDesign.html || fullDesign.html
         };
         if (storedDesign.docId) {
           design.docId = storedDesign.docId;

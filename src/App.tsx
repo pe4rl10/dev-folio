@@ -7,8 +7,14 @@ import { Navbar, ProtectedRoute } from './components';
 import AOS from 'aos';
 import { useEffect } from 'react';
 import 'aos/dist/aos.css';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import './styles/toast/toast.css';
+import { useToastConfig } from './hooks';
 
 const App = () => {
+  const toastConfig = useToastConfig();
+  
   useEffect(() => {
     AOS.init({
       duration: 500, // Animation duration (in ms)
@@ -41,6 +47,7 @@ const App = () => {
                 {/* 404 Route */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <ToastContainer {...toastConfig} />
             </DesignProvider>
           </SectionProvider>
         </AuthProvider>

@@ -60,6 +60,8 @@ export const getCanvasDesigns = async (userId: string, designs: Design[]): Promi
           fullDesigns[sectionName] = null;
           return;
         }
+
+       
         
         const design: Design = {
           ...fullDesign,
@@ -71,6 +73,7 @@ export const getCanvasDesigns = async (userId: string, designs: Design[]): Promi
           design.docId = storedDesign.docId;
         }
         fullDesigns[sectionName] = design;
+
       });
       
       return fullDesigns;

@@ -4,6 +4,7 @@ import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
+import { useSections } from '../../context/SectionContext';
 import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
 
@@ -26,7 +27,6 @@ const DesignCanvas = ({
   setCanvasDesigns,
   ref
 }: DesignCanvasProps) => {
-  const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
   const designRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -35,18 +35,24 @@ const DesignCanvas = ({
     const loadSavedDesigns = async () => {
       if (!currentUser) return;
       
-      try {
-        const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
-        if (savedDesigns) {
-          setCanvasDesigns(savedDesigns); // No conversion needed as types already match
+      // Only load saved designs if we're not creating a new portfolio or loading a template
+      const templateId = searchParams.get('template');
+      const isNewPortfolio = searchParams.get('new') === 'true';
+      
+      if (!templateId && !isNewPortfolio) {
+        try {
+          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
+          if (savedDesigns) {
+            setCanvasDesigns(savedDesigns);
+          }
+        } catch (error) {
+          console.error('Error loading saved designs:', error);
         }
-      } catch (error) {
-        console.error('Error loading saved designs:', error);
       }
     };
 
     loadSavedDesigns();
-  }, [currentUser, designs, setCanvasDesigns]);
+  }, [currentUser, designs, setCanvasDesigns, searchParams]);
 
   // Apply editability to designs when they're rendered
   useEffect(() => {
@@ -134,7 +140,11 @@ const DesignCanvas = ({
   return (
     <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full">
       <div className="max-w-5xl mx-auto min-h-full">
-        {activeSections.length === 0 ? (
+        {sectionsLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <Loading />
+          </div>
+        ) : activeSections.length === 0 ? (
           <div className="p-8 text-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
             <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>
             <p className="text-lg mb-4">No active sections found</p>

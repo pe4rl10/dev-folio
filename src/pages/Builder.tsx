@@ -11,14 +11,19 @@ import { useMediaQuery } from "../hooks";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
-import { toast } from "react-toastify";
-import { toastStyles } from "../styles/toast/toastStyles";
+import { saveTemplate } from "../services/templateService";
+import { FaImage } from "react-icons/fa";
+// import { DesignCard } from "../components";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import { Collections } from '../services/collections';
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading } = useDesigns();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const canvasRef = useRef<DesignCanvasRef>(null);
 
@@ -27,6 +32,10 @@ const Builder = () => {
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
+  const [templateName, setTemplateName] = useState("");
+  const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
+  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null);
+  const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -45,21 +54,85 @@ const Builder = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
-  // Filter active sections and sort by order
+  // Load template if template ID is in URL
   useEffect(() => {
-    const filtered = sections
-      .filter((section) => section.active)
-      .sort((a, b) => a.order - b.order);
+    const loadTemplate = async () => {
+      const templateId = searchParams.get('template');
+      if (!templateId || isLoadingTemplate) return;
 
-    setActiveSections(filtered);
+      try {
+        setIsLoadingTemplate(true);
+        const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+        const templateDoc = await getDoc(templateRef);
+        
+        if (templateDoc.exists()) {
+          const templateData = templateDoc.data();
+          
+          // Start with all active sections from the sections context
+          const allSections = sections
+            .filter(section => section.active)
+            .sort((a, b) => a.order - b.order);
 
-    // Initialize canvas designs with null for each section
-    const initialCanvasDesigns: CanvasDesigns = {};
-    filtered.forEach((section) => {
-      initialCanvasDesigns[section.name] = null;
-    });
-    setCanvasDesigns(initialCanvasDesigns);
-  }, [sections]);
+          // Set all sections as active sections
+          setActiveSections(allSections);
+
+          // Initialize canvas designs with null for all sections
+          const loadedDesigns: CanvasDesigns = {};
+          allSections.forEach(section => {
+            loadedDesigns[section.name] = null;
+          });
+          
+          // Then overlay the template designs where they exist
+          Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, any]) => {
+            if (storedDesign) {
+              // Find the full design from designs array
+              const fullDesign = designs.find(d => d.id === storedDesign.id);
+              if (fullDesign) {
+                loadedDesigns[sectionName] = {
+                  ...fullDesign,
+                  html: storedDesign.html || fullDesign.html, 
+                  pageSection: storedDesign.pageSection
+                };
+              }
+            }
+          });
+          
+          setCanvasDesigns(loadedDesigns);
+          setTemplateName(templateData.name);
+        }
+      } catch (error) {
+        console.error('Error loading template:', error);
+        setNotification({
+          type: 'error',
+          message: 'Failed to load template. Please try again.'
+        });
+      } finally {
+        setIsLoadingTemplate(false);
+      }
+    };
+
+    if (sections.length > 0 && designs.length > 0) {
+      loadTemplate();
+    }
+  }, [searchParams, sections, designs]);
+
+  // Only initialize empty canvas if no template is being loaded
+  useEffect(() => {
+    if (!searchParams.get('template') && sections.length > 0) {
+      const filtered = sections
+        .filter((section) => section.active)
+        .sort((a, b) => a.order - b.order);
+
+      setActiveSections(filtered);
+
+      // Initialize canvas designs with null for each section
+      const initialCanvasDesigns: CanvasDesigns = {};
+      filtered.forEach((section) => {
+        initialCanvasDesigns[section.name] = null;
+      });
+      setCanvasDesigns(initialCanvasDesigns);
+    }
+  }, [sections, searchParams]);
 
   const getDesignsBySectionId = (sectionId: number): Design[] => {
     return designs.filter(
@@ -166,7 +239,37 @@ const Builder = () => {
     }
   };
 
-  const loading = authLoading || sectionsLoading || designsLoading;
+  const handleSaveTemplate = async () => {
+    if (!currentUser) return;
+    
+    try {
+      await saveTemplate(currentUser.id, templateName, canvasDesigns);
+      setShowTemplateNameInput(false);
+      setTemplateName("");
+      setNotification({
+        type: 'success',
+        message: 'Template saved successfully!'
+      });
+    } catch (error) {
+      console.error('Error saving template:', error);
+      setNotification({
+        type: 'error',
+        message: 'Failed to save template. Please try again.'
+      });
+    }
+  };
+
+  // Auto-hide notification after 3 seconds
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [notification]);
+
+  const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
   if (loading) {
     return <Loading />;
@@ -179,6 +282,19 @@ const Builder = () => {
           isMobile ? "pt-16 pb-14" : "pt-16"
         }`}
       >
+        {/* Notification */}
+        {!loading && notification && (
+          <div 
+            className={`fixed top-4 right-4  z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
+              notification.type === 'success' 
+                ? 'bg-green-500 text-white' 
+                : 'bg-red-500 text-white'
+            }`}
+          >
+            {notification.message}
+          </div>
+        )}
+
         <div className="flex-1 flex overflow-hidden relative">
           {/* Canvas Component */}
           <div
@@ -212,33 +328,69 @@ const Builder = () => {
           />
 
           {/* Action Buttons */}
-          <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-            <button
-              type="button"
-              onClick={handleSaveDesigns}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-              </svg>
-              <span className="hidden md:inline">Save</span>
-            </button>
-            
-            <button
-              type="button"
-              onClick={handleGenerateHTML}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span className="hidden md:inline">Preview Portfolio</span>
-            </button>
-          </div>
+          {!loading && (
+            <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
+              <button
+                type="button"
+                onClick={handleSaveDesigns}
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span className="hidden md:inline">Save</span>
+              </button>
+              
+              <button
+                type="button"
+                onClick={handleGenerateHTML}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span className="hidden md:inline">Preview Portfolio</span>
+              </button>
+            </div>
+          )}
         </div>
 
+        {/* Template Name Input Modal */}
+        {!loading && showTemplateNameInput && (
+          <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[60] p-4">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Save as Template</h3>
+              <input
+                type="text"
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
+                placeholder="Enter template name"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white mb-4"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setShowTemplateNameInput(false);
+                    setTemplateName("");
+                  }}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveTemplate}
+                  disabled={!templateName.trim()}
+                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                >
+                  Save Template
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Preview Modal */}
-        {isPreview && (
+        {!loading && isPreview && (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in">
             {/* Floating action buttons - Horizontal for mobile and tablet */}
             <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards ">
@@ -286,6 +438,16 @@ const Builder = () => {
                   />
                 </svg>
               </button>
+              <button
+                type="button"
+                onClick={() => setShowTemplateNameInput(true)}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                aria-label="Save as Template"
+                title="Save as Template"
+              >
+                <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
+              </button>
+
             </div>
 
             {/* Full-size iframe without header padding */}

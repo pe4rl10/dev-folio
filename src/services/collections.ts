@@ -3,6 +3,7 @@ export enum Collections {
   DESIGNS_COLLECTION = 'sectionDesigns',
   USERS_COLLECTION = 'users',
   CANVAS_DESIGNS_COLLECTION = 'userCanvasDesigns',
+  TEMPLATES_COLLECTION = 'portfolioTemplates',
 }
 
 export enum CounterCollections {

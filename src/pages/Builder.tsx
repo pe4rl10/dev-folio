@@ -245,7 +245,7 @@ const Builder = () => {
     if (!currentUser) return;
     
     try {
-      await saveTemplate(currentUser.id, templateName, canvasDesigns);
+      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
       setShowTemplateNameInput(false);
       setTemplateName("");
       setNotification({

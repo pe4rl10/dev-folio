@@ -8,12 +8,14 @@ interface AuthContextType {
   currentUser: User | null;
   loading: boolean;
   signOut: () => Promise<void>;
+  setCurrentUser: (user: User | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
   currentUser: null,
   loading: true,
-  signOut: async () => {}
+  signOut: async () => {},
+  setCurrentUser: () => {}
 });
 
 export const useAuth = () => use(AuthContext);
@@ -30,7 +32,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         const user = await getCurrentUser();
-        setCurrentUser(user);
+        if (user) {
+          setCurrentUser(user);
+        }
       } else {
         setCurrentUser(null);
       }
@@ -48,12 +52,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const value = useMemo(() => ({
     currentUser,
     loading,
-    signOut
+    signOut,
+    setCurrentUser
   }), [currentUser, loading]);
 
+  // Expose the AuthContext instance to the window object
+  useEffect(() => {
+    (window as any).__AUTH_CONTEXT__ = value;
+    return () => {
+      delete (window as any).__AUTH_CONTEXT__;
+    };
+  }, [value]);
+
   return (
-    <AuthContext value={value}>
+    <AuthContext.Provider value={value}>
       {!loading && children}
-    </AuthContext>
+    </AuthContext.Provider>
   );
 }; 

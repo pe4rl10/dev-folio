@@ -5,11 +5,15 @@ import { getAllTemplates } from "../services/templateService";
 import { Template } from "../types";
 import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
 import Loading from "../components/Loading";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import { Collections } from '../services/collections';
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [userDisplayNames, setUserDisplayNames] = useState<{ [key: string]: string | null }>({});
   const [_, setTemplatesLoading] = useState(false);
 
   useEffect(() => {
@@ -20,12 +24,25 @@ const Dashboard = () => {
 
   useEffect(() => {
     const loadTemplates = async () => {
-      if (authLoading) return; // Don't load templates while auth is loading
+      if (authLoading) return;
       
       try {
         setTemplatesLoading(true);
         const allTemplates = await getAllTemplates();
         setTemplates(allTemplates);
+
+        // Fetch display names for all unique users
+        const uniqueUserIds = [...new Set(allTemplates.map(template => template.userId))];
+        const displayNames: { [key: string]: string | null } = {};
+        
+        for (const userId of uniqueUserIds) {
+          const userDoc = await getDoc(doc(db, Collections.USERS_COLLECTION, userId));
+          if (userDoc.exists()) {
+            displayNames[userId] = userDoc.data().displayName;
+          }
+        }
+        
+        setUserDisplayNames(displayNames);
       } catch (error) {
         console.error("Error loading templates:", error);
       } finally {
@@ -33,7 +50,7 @@ const Dashboard = () => {
       }
     };
 
-    if (currentUser) { // Only load templates if user is authenticated
+    if (currentUser) {
       loadTemplates();
     }
   }, [currentUser, authLoading]);
@@ -63,7 +80,7 @@ const Dashboard = () => {
             {/* Banner Content */}
             <div className="flex-1">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-                Welcome , {currentUser?.displayName || "Creator"}!
+                Welcome{currentUser?.displayName ? `, ${currentUser.displayName}` : ""}!
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
                 Create beautiful portfolios in minutes. Start from scratch or
@@ -121,8 +138,6 @@ const Dashboard = () => {
             </h2>
           </div>
           
-
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {templates
               .filter((template) => template.userId === currentUser?.id)
@@ -132,7 +147,6 @@ const Dashboard = () => {
                   className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
                 >
                   <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-                    {/* Template Preview Image would go here */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div className="p-4">
@@ -142,10 +156,13 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                       Created: {template.createdAt.toLocaleDateString()}
                     </p>
+                    {userDisplayNames[template.userId] && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                        By: {userDisplayNames[template.userId]}
+                      </p>
+                    )}
                     <button
-                      onClick={() =>
-                        navigate(`/builder?template=${template.id}`)
-                      }
+                      onClick={() => navigate(`/builder?template=${template.id}`)}
                       className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"
                     >
                       Use Template
@@ -160,7 +177,7 @@ const Dashboard = () => {
         <div>
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaUsers className="text-blue-500" />
+              <FaUsers className="text-purple-500" />
               Other Templates
             </h2>
           </div>
@@ -174,7 +191,6 @@ const Dashboard = () => {
                   className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
                 >
                   <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-                    {/* Template Preview Image would go here */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div className="p-4">
@@ -184,10 +200,13 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                       Created: {template.createdAt.toLocaleDateString()}
                     </p>
+                    {userDisplayNames[template.userId] && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                        By: {userDisplayNames[template.userId]}
+                      </p>
+                    )}
                     <button
-                      onClick={() =>
-                        navigate(`/builder?template=${template.id}`)
-                      }
+                      onClick={() => navigate(`/builder?template=${template.id}`)}
                       className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"
                     >
                       Use Template

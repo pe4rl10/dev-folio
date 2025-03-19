@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle } from 'react';
@@ -7,6 +7,7 @@ import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
 import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
+import Loading from '../Loading';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -30,6 +31,9 @@ const DesignCanvas = ({
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
   const designRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { isLoading: sectionsLoading } = useSections();
 
   useEffect(() => {
     const loadSavedDesigns = async () => {

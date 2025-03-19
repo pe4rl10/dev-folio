@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSections } from "../context/SectionContext";
 import { useDesigns } from "../context/DesignContext";
@@ -17,6 +17,8 @@ import { FaImage } from "react-icons/fa";
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Collections } from '../services/collections';
+import { toast } from 'react-toastify';
+import { toastStyles } from "../styles/toast/toastStyles";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();

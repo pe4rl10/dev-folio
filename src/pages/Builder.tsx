@@ -13,7 +13,6 @@ import Loading from "../components/Loading";
 import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
 import { FaImage } from "react-icons/fa";
-// import { DesignCard } from "../components";
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Collections } from '../services/collections';
@@ -252,6 +251,11 @@ const Builder = () => {
     }
   };
 
+  // Add this function to check if canvas is blank
+  const isCanvasBlank = () => {
+    return Object.values(canvasDesigns).every(design => design === null);
+  };
+
   const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
   if (loading) {
@@ -312,7 +316,10 @@ const Builder = () => {
               <button
                 type="button"
                 onClick={handleGenerateHTML}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+                disabled={isCanvasBlank()}
+                className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                  isCanvasBlank() ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

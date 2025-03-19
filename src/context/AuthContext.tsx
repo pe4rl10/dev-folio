@@ -65,8 +65,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [value]);
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext value={value}>
       {!loading && children}
-    </AuthContext.Provider>
+    </AuthContext>
   );
 }; 

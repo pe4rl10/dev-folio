@@ -5,16 +5,12 @@ import { getAllTemplates } from "../services/templateService";
 import { Template } from "../types";
 import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
 import Loading from "../components/Loading";
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../services/firebase';
-import { Collections } from '../services/collections';
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [userDisplayNames, setUserDisplayNames] = useState<{ [key: string]: string | null }>({});
-  const [_, setTemplatesLoading] = useState(false);
+  const [templatesLoading, setTemplatesLoading] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -30,19 +26,6 @@ const Dashboard = () => {
         setTemplatesLoading(true);
         const allTemplates = await getAllTemplates();
         setTemplates(allTemplates);
-
-        // Fetch display names for all unique users
-        const uniqueUserIds = [...new Set(allTemplates.map(template => template.userId))];
-        const displayNames: { [key: string]: string | null } = {};
-        
-        for (const userId of uniqueUserIds) {
-          const userDoc = await getDoc(doc(db, Collections.USERS_COLLECTION, userId));
-          if (userDoc.exists()) {
-            displayNames[userId] = userDoc.data().displayName;
-          }
-        }
-        
-        setUserDisplayNames(displayNames);
       } catch (error) {
         console.error("Error loading templates:", error);
       } finally {
@@ -55,8 +38,8 @@ const Dashboard = () => {
     }
   }, [currentUser, authLoading]);
 
-  // Only show loading when authentication is loading
-  if (authLoading) {
+  // Show loading when either authentication or templates are loading
+  if (authLoading || templatesLoading) {
     return <Loading />;
   }
 
@@ -156,9 +139,9 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                       Created: {template.createdAt.toLocaleDateString()}
                     </p>
-                    {userDisplayNames[template.userId] && (
+                    {template.displayName && (
                       <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        By: {userDisplayNames[template.userId]}
+                        By: {template.displayName}
                       </p>
                     )}
                     <button
@@ -200,9 +183,9 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                       Created: {template.createdAt.toLocaleDateString()}
                     </p>
-                    {userDisplayNames[template.userId] && (
+                    {template.displayName && (
                       <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        By: {userDisplayNames[template.userId]}
+                        By: {template.displayName}
                       </p>
                     )}
                     <button

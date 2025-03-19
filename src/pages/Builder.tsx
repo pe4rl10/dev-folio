@@ -36,9 +36,8 @@ const Builder = () => {
   const [previewHTML, setPreviewHTML] = useState("");
   const [templateName, setTemplateName] = useState("");
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
-  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
-  
+
   // Toggle sidebar when mobile state changes
   useEffect(() => {
     setSidebarOpen(!isMobile);
@@ -66,10 +65,10 @@ const Builder = () => {
         setIsLoadingTemplate(true);
         const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
         const templateDoc = await getDoc(templateRef);
-        
+
         if (templateDoc.exists()) {
           const templateData = templateDoc.data();
-          
+
           // Start with all active sections from the sections context
           const allSections = sections
             .filter(section => section.active)
@@ -83,7 +82,7 @@ const Builder = () => {
           allSections.forEach(section => {
             loadedDesigns[section.name] = null;
           });
-          
+
           // Then overlay the template designs where they exist
           Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, any]) => {
             if (storedDesign) {
@@ -92,22 +91,19 @@ const Builder = () => {
               if (fullDesign) {
                 loadedDesigns[sectionName] = {
                   ...fullDesign,
-                  html: storedDesign.html || fullDesign.html, 
+                  html: storedDesign.html || fullDesign.html,
                   pageSection: storedDesign.pageSection
                 };
               }
             }
           });
-          
+
           setCanvasDesigns(loadedDesigns);
           setTemplateName(templateData.name);
         }
       } catch (error) {
         console.error('Error loading template:', error);
-        setNotification({
-          type: 'error',
-          message: 'Failed to load template. Please try again.'
-        });
+        toast.error('Failed to load template. Please try again.', toastStyles.error);
       } finally {
         setIsLoadingTemplate(false);
       }
@@ -227,11 +223,10 @@ const Builder = () => {
 
   const handleSaveDesigns = async () => {
     if (!currentUser) return;
-    
+
     try {
       // Make sure we're saving the latest edited content
       const designsToSave = { ...canvasDesigns };
-      
       // Save the designs
       await saveCanvasDesigns(currentUser.id, designsToSave);
       toast.success('Designs saved successfully!', toastStyles.success);
@@ -241,35 +236,21 @@ const Builder = () => {
     }
   };
 
-  const handleSaveTemplate = async () => {
+  const handleSaveTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (!currentUser) return;
-    
+
     try {
-      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
+      //save the templates
+      await saveTemplate(currentUser.id, templateName, canvasDesigns);
       setShowTemplateNameInput(false);
       setTemplateName("");
-      setNotification({
-        type: 'success',
-        message: 'Template saved successfully!'
-      });
+      toast.success('Template saved successfully!', toastStyles.success);
     } catch (error) {
       console.error('Error saving template:', error);
-      setNotification({
-        type: 'error',
-        message: 'Failed to save template. Please try again.'
-      });
+      toast.error('Failed to save template. Please try again.', toastStyles.error);
     }
   };
-
-  // Auto-hide notification after 3 seconds
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => {
-        setNotification(null);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
 
   const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
@@ -280,36 +261,21 @@ const Builder = () => {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div
-        className={`flex flex-col h-screen ${
-          isMobile ? "pt-16 pb-14" : "pt-16"
-        }`}
+        className={`flex flex-col h-screen ${isMobile ? "pt-16 pb-14" : "pt-16"
+          }`}
       >
-        {/* Notification */}
-        {!loading && notification && (
-          <div 
-            className={`fixed top-4 right-4  z-[60] p-4 rounded-lg shadow-lg transition-all duration-300 transform animate-fade-in ${
-              notification.type === 'success' 
-                ? 'bg-green-500 text-white' 
-                : 'bg-red-500 text-white'
-            }`}
-          >
-            {notification.message}
-          </div>
-        )}
-
         <div className="flex-1 flex overflow-hidden relative">
           {/* Canvas Component */}
           <div
             onClick={handleCanvasClick}
-            className={`flex-1 transition-all duration-300 ${
-              sidebarOpen
+            className={`flex-1 transition-all duration-300 ${sidebarOpen
                 ? isMobile
                   ? "h-[55vh]"
                   : "ml-[25rem]"
                 : isMobile
-                ? "h-full"
-                : "ml-14"
-            }`}
+                  ? "h-full"
+                  : "ml-14"
+              }`}
           >
             <DesignCanvas
               ref={canvasRef}
@@ -342,7 +308,7 @@ const Builder = () => {
                 </svg>
                 <span className="hidden md:inline">Save</span>
               </button>
-              
+
               <button
                 type="button"
                 onClick={handleGenerateHTML}
@@ -362,31 +328,32 @@ const Builder = () => {
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[60] p-4">
             <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
               <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Save as Template</h3>
-              <input
-                type="text"
-                value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="Enter template name"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white mb-4"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => {
-                    setShowTemplateNameInput(false);
-                    setTemplateName("");
-                  }}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveTemplate}
-                  disabled={!templateName.trim()}
-                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                >
-                  Save Template
-                </button>
-              </div>
+              <form onSubmit={handleSaveTemplate}>
+                <input
+                  type="text"
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  placeholder="Enter template name"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white mb-4"
+                />
+                <div className="flex justify-end gap-2">
+                  <button type="button"
+                    onClick={() => {
+                      setShowTemplateNameInput(false);
+                      setTemplateName("");
+                    }}
+                    className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit"
+                    disabled={!templateName.trim()}
+                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    Save Template
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

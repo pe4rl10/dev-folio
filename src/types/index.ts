@@ -41,3 +41,26 @@ export interface CanvasData {
     [sectionName: string]: StoredDesign | null;
   };
 }
+
+export interface StoredTemplateDesign {
+  id: number;
+  name: string;
+  active: boolean;
+  html: string;
+  pageSection: {
+    id: number;
+    name: string;
+    active: boolean;
+    order: number;
+  };
+  docId?: string;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  canvasDesigns: { [key: string]: StoredTemplateDesign | null };
+  createdAt: Date;
+  userId: string;
+  displayName: string | null;
+}

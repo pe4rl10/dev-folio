@@ -42,13 +42,22 @@ export const registerUser = async (email: string, password: string, displayName?
   
   await setDoc(userDoc, userData);
   
-  return {
+  // Create and return the user object with the updated display name
+  const user = {
     id: firebaseUser.uid,
     email: firebaseUser.email || '',
-    displayName,
+    displayName: displayName || null,
     photoURL: firebaseUser.photoURL || undefined,
     createdAt: new Date()
   };
+
+  // Get the AuthContext instance and update the current user
+  const authContext = (window as any).__AUTH_CONTEXT__;
+  if (authContext) {
+    authContext.setCurrentUser(user);
+  }
+  
+  return user;
 };
 
 // Sign in a user

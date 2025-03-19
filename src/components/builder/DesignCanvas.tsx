@@ -1,9 +1,10 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
+import { useSections } from '../../context/SectionContext';
 import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
 import ColorSelectionProvider from './ColorSelectionProvider';
@@ -28,27 +29,35 @@ const DesignCanvas = ({
   setCanvasDesigns,
   ref
 }: DesignCanvasProps) => {
-  const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
   const designRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { isLoading: sectionsLoading } = useSections();
 
   useEffect(() => {
     const loadSavedDesigns = async () => {
       if (!currentUser) return;
       
-      try {
-        const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
-        if (savedDesigns) {
-          setCanvasDesigns(savedDesigns); // No conversion needed as types already match
+      // Only load saved designs if we're not creating a new portfolio or loading a template
+      const templateId = searchParams.get('template');
+      const isNewPortfolio = searchParams.get('new') === 'true';
+      
+      if (!templateId && !isNewPortfolio) {
+        try {
+          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
+          if (savedDesigns) {
+            setCanvasDesigns(savedDesigns);
+          }
+        } catch (error) {
+          console.error('Error loading saved designs:', error);
         }
-      } catch (error) {
-        console.error('Error loading saved designs:', error);
       }
     };
 
     loadSavedDesigns();
-  }, [currentUser, designs, setCanvasDesigns]);
+  }, [currentUser, designs, setCanvasDesigns, searchParams]);
 
   // Apply editability to designs when they're rendered
   useEffect(() => {

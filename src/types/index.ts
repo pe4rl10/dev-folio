@@ -62,4 +62,5 @@ export interface Template {
   canvasDesigns: { [key: string]: StoredTemplateDesign | null };
   createdAt: Date;
   userId: string;
+  displayName: string | null;
 }

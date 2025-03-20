@@ -265,7 +265,7 @@ const Builder = () => {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div
-        className={`flex flex-col h-screen ${isMobile ? "pt-16 pb-14" : "pt-16"
+        className={`flex flex-col h-[91dvh] ${isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
           }`}
       >
         <div className="flex-1 flex overflow-hidden relative">

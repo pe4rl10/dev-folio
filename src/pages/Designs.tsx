@@ -78,8 +78,8 @@ const Designs = () => {
   }
 
   return (
-    <div className='overflow-y-auto max-h-[88vh] mt-16'>
-      <div className="max-container p-6 padding-x">
+    <div className='overflow-y-auto max-h-[91dvh] mt-14'>
+      <div className="max-container p-8 padding-x">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Designs</h1>
           <button

@@ -1,11 +1,10 @@
 export interface User {
   id: string;
   email: string;
-  displayName?: string;
-  photoURL?: string;
+  displayName?: string | null;
+  photoURL?: string | null;
   createdAt: Date;
 } 
-
 export interface Section {
   id: number;
   name: string;
@@ -64,3 +63,4 @@ export interface Template {
   userId: string;
   displayName: string | null;
 }
+

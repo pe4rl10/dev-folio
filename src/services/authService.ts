@@ -4,19 +4,23 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged,
   User as FirebaseUser,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail
 } from 'firebase/auth';
+import { User } from '../types';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { User } from '../types';
 import { Collections } from './collections';
 
+// User type definition
+
+
 // Convert Firebase user to our User type
-const convertToUser = (firebaseUser: FirebaseUser): User => {
+export const convertToUser = (firebaseUser: FirebaseUser): User => {
   return {
     id: firebaseUser.uid,
-    email: firebaseUser.email || '',
-    displayName: firebaseUser.displayName || undefined,
+    email: firebaseUser.email!,
+    displayName: firebaseUser.displayName || null,
     photoURL: firebaseUser.photoURL || undefined,
     createdAt: new Date()
   };
@@ -102,4 +106,20 @@ export const getUserById = async (userId: string): Promise<User | null> => {
     photoURL: userData.photoURL || undefined,
     createdAt: userData.createdAt?.toDate() || new Date()
   };
+};
+
+// Send password reset email
+export const resetPassword = async (email: string): Promise<void> => {
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error: any) {
+    // Firebase specific error handling
+    if (error.code === 'auth/user-not-found') {
+      throw new Error('No account found with this email address');
+    } else if (error.code === 'auth/invalid-email') {
+      throw new Error('Invalid email address');
+    } else {
+      throw new Error('Failed to send reset email. Please try again.');
+    }
+  }
 }; 

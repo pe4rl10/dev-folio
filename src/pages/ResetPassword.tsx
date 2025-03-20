@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { resetPassword } from '../services/authService';
 import { FaEnvelope, FaArrowRight } from 'react-icons/fa';
-import '../styles/animations.css';
+import AnimatedBackground from '../components/auth/AnimatedBackground';
+
 
 const ResetPassword = () => {
   const [email, setEmail] = useState('');
@@ -60,20 +61,8 @@ const ResetPassword = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900 relative overflow-hidden">
-      {/* Enhanced animated shapes */}
-      <div className="absolute top-0 left-0 w-32 h-32 bg-purple-100/50 dark:bg-purple-900/10 rounded-full -translate-x-1/2 -translate-y-1/2" 
-        style={{ animation: 'pulse 3s infinite, float 6s ease-in-out infinite' }}></div>
-      <div className="absolute bottom-0 right-0 w-40 h-40 bg-indigo-100/50 dark:bg-indigo-900/10 rounded-full translate-x-1/4 translate-y-1/4" 
-        style={{ animation: 'pulse 3s infinite 1s, float 6s ease-in-out infinite 1s' }}></div>
-      <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-pink-100/50 dark:bg-pink-900/10 rounded-full"
-        style={{ animation: 'ping 3s infinite, float 6s ease-in-out infinite 2s' }}></div>
+      <AnimatedBackground />
       
-      {/* Additional decorative elements */}
-      <div className="absolute top-1/4 left-1/4 w-16 h-16 bg-purple-200/30 dark:bg-purple-800/10 rounded-full"
-        style={{ animation: 'bounce 6s infinite, float 8s ease-in-out infinite 1s' }}></div>
-      <div className="absolute bottom-1/4 right-1/3 w-20 h-20 bg-indigo-200/30 dark:bg-indigo-800/10 rounded-full"
-        style={{ animation: 'bounce 7s infinite 2s, float 7s ease-in-out infinite' }}></div>
-
       <div className="max-w-md w-full space-y-8 relative z-10 animate-fade-in">
         <div className="animate-slide-down">
           <h2 className="mt-6 text-center text-4xl font-bold text-gray-900 dark:text-white">
@@ -129,7 +118,7 @@ const ResetPassword = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between animate-fade-in" style={{ animationDelay: '0.4s' }}>
+          <div className="flex items-center justify-between animate-fade-in opacity-0 [animation-fill-mode:forwards] [animation-delay:0.4s]" >
             <div className="text-sm">
               <Link
                 to="/login"
@@ -140,7 +129,7 @@ const ResetPassword = () => {
             </div>
           </div>
 
-          <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
+          <div className="animate-fade-in [animation-delay:0.6s] opacity-0 [animation-fill-mode:forwards]" >
             <button
               type="submit"
               disabled={isSubmitting}

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import { FaEnvelope, FaLock, FaUser, FaArrowRight } from 'react-icons/fa';
-import '../styles/animations.css';
+import AnimatedBackground from '../components/auth/AnimatedBackground';
+
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -85,19 +86,8 @@ const Register = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900 relative overflow-hidden">
-      {/* Enhanced animated shapes */}
-      <div className="absolute top-0 left-0 w-32 h-32 bg-purple-100/50 dark:bg-purple-900/10 rounded-full -translate-x-1/2 -translate-y-1/2 animate-pulse" 
-        style={{ animation: 'pulse 3s infinite, float 6s ease-in-out infinite' }}></div>
-      <div className="absolute bottom-0 right-0 w-40 h-40 bg-indigo-100/50 dark:bg-indigo-900/10 rounded-full translate-x-1/4 translate-y-1/4" 
-        style={{ animation: 'pulse 3s infinite 1s, float 6s ease-in-out infinite 1s' }}></div>
-      <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-pink-100/50 dark:bg-pink-900/10 rounded-full"
-        style={{ animation: 'ping 3s infinite, float 6s ease-in-out infinite 2s' }}></div>
-      <div className="absolute top-1/4 left-1/4 w-16 h-16 bg-purple-200/30 dark:bg-purple-800/10 rounded-full"
-        style={{ animation: 'bounce 6s infinite, float 8s ease-in-out infinite 1s' }}></div>
-      <div className="absolute bottom-1/4 right-1/3 w-20 h-20 bg-indigo-200/30 dark:bg-indigo-800/10 rounded-full"
-        style={{ animation: 'bounce 7s infinite 2s, float 7s ease-in-out infinite' }}></div>
-
-      {/* Register form */}
+      <AnimatedBackground />
+      
       <div className="max-w-md w-full space-y-8 relative z-10 animate-fade-in">
         <div className="animate-slide-down">
           <h2 className="mt-6 text-center text-4xl font-bold text-gray-900 dark:text-white">
@@ -118,7 +108,7 @@ const Register = () => {
           </div>
         )}
       
-        <form className="mt-8 space-y-6 animate-fade-in-up" onSubmit={handleSubmit}>
+        <form className="mt-8 space-y-6 animate-fade-in-up-login" onSubmit={handleSubmit}>
           <div className="rounded-xl shadow-sm bg-white dark:bg-gray-800 overflow-hidden border border-gray-200 dark:border-gray-700">
             <div className="flex items-center border-b border-gray-200 dark:border-gray-700">
               <div className="px-3 py-3">
@@ -205,7 +195,7 @@ const Register = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end animate-fade-in" style={{ animationDelay: '0.4s' }}>
+          <div className="flex items-center justify-end animate-fade-in opacity-0 [animation-fill-mode:forwards] [animation-delay:0.4s]" >
             <div className="text-sm">
               <Link to="/login" 
                 className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block">
@@ -214,7 +204,7 @@ const Register = () => {
             </div>
           </div>
 
-          <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
+          <div className="animate-fade-in opacity-0 [animation-fill-mode:forwards] [animation-delay:0.6s]" >
             <button
               type="submit"
               disabled={isSubmitting}

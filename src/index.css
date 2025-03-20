@@ -15,6 +15,7 @@
   --animate-float-in: float-in 0.4s ease-in-out forwards;
   --animate-fade-in-fast: fade-in-fast 0.15s ease-out forwards;
   --animate-color-pulse: colorPulse 0.4s ease-out;
+  --animate-float: float 3s ease-in-out infinite;
 
   @keyframes fade-in-up {
     0% {
@@ -81,6 +82,18 @@
     100% {
       transform: scale(1);
       box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+  }
+
+  @keyframes float {
+    0% { 
+      transform: translateY(0px);
+    }
+    50% { 
+      transform: translateY(-10px); 
+    }
+    100% { 
+      transform: translateY(0px);
     }
   }
 }

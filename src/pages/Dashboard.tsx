@@ -3,9 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getAllTemplates, deleteTemplate } from "../services/templateService";
 import { Template } from "../types";
-import { FaLayerGroup, FaArrowRight, FaUsers, FaTrash } from "react-icons/fa";
+import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
 import Loading from "../components/Loading";
+import TemplateCard, { EmptyTemplateState } from "../components/template/TemplateCard";
+import Modal from "../components/Modal";
 import AOS from 'aos';
+
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -13,6 +16,7 @@ const Dashboard = () => {
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
+
   useEffect(() => {
     // Initialize AOS
     AOS.init({
@@ -75,6 +79,10 @@ const Dashboard = () => {
       console.error('Error deleting template:', error);
       alert('Failed to delete template. Please try again.');
     }
+  };
+
+  const handleUseTemplate = (templateId: string) => {
+    navigate(`/builder?template=${templateId}`);
   };
 
   return (
@@ -142,57 +150,21 @@ const Dashboard = () => {
           </div>
           
           {getUserTemplates().length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700">
-              <div className="text-gray-500 dark:text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-                </svg>
-                <p className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">No Templates Found</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Start creating your portfolio templates</p>
-              </div>
-            </div>
+            <EmptyTemplateState 
+              message="No Templates Found" 
+              subMessage="Start creating your portfolio templates" 
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {getUserTemplates().map((template, index) => (
-                <div
+                <TemplateCard
                   key={template.id}
-                  data-aos="fade-up"
-                  data-aos-delay={100 * index}
-                  className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
-                >
-                  <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-gray-900 dark:text-white">
-                        {template.name}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteClick(template)}
-                        className="text-red-500 hover:text-red-600 transition-colors duration-200 cursor-pointer"
-                      >
-                        <FaTrash className="h-4 w-4" />
-                      </button>
-                    </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                      Created: {template.createdAt.toLocaleDateString('en-GB')}
-                    </p>
-                    {template.displayName && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        By: {template.displayName}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/builder?template=${template.id}`)}
-                      className="w-full bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
-                    >
-                      Use Template
-                    </button>
-                  </div>
-                </div>
+                  template={template}
+                  index={index}
+                  isUserTemplate={true}
+                  onDelete={handleDeleteClick}
+                  onUseTemplate={handleUseTemplate}
+                />
               ))}
             </div>
           )}
@@ -208,86 +180,56 @@ const Dashboard = () => {
           </div>
 
           {templates.filter((template) => template.userId !== currentUser?.id).length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700">
-              <div className="text-gray-500 dark:text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-                </svg>
-                <p className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">No Other Templates Found</p>
-              </div>
-            </div>
+            <EmptyTemplateState message="No Other Templates Found" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {templates
                 .filter((template) => template.userId !== currentUser?.id)
                 .map((template, index) => (
-                  <div
+                  <TemplateCard
                     key={template.id}
-                    data-aos="fade-up"
-                    data-aos-delay={100 * index}
-                    className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
-                  >
-                    <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
-                        {template.name}
-                      </h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        Created: {template.createdAt.toLocaleDateString('en-GB')}
-                      </p>
-                      {template.displayName && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                          By: {template.displayName}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/builder?template=${template.id}`)}
-                        className="w-full bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
-                      >
-                        Use Template
-                      </button>
-                    </div>
-                  </div>
+                    template={template}
+                    index={index}
+                    onUseTemplate={handleUseTemplate}
+                  />
                 ))}
             </div>
           )}
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
-      {deleteModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full m-4">
-            <h3 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Confirm Delete</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Are you sure you want to delete the template "{templateToDelete?.name}"? 
-            </p>
-            
-            <div className="flex justify-end space-x-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteModalOpen(false);
-                  setTemplateToDelete(null);
-                }}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                className="px-4 py-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => {
+          setDeleteModalOpen(false);
+          setTemplateToDelete(null);
+        }}
+        title="Confirm Delete"
+      >
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
+          Are you sure you want to delete the template "{templateToDelete?.name}"? 
+        </p>
+        
+        <div className="flex justify-end space-x-2">
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteModalOpen(false);
+              setTemplateToDelete(null);
+            }}
+            className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleDeleteConfirm}
+            className="px-4 py-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+          >
+            Delete
+          </button>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

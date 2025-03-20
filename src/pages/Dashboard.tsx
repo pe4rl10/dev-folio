@@ -5,7 +5,7 @@ import { getAllTemplates, deleteTemplate } from "../services/templateService";
 import { Template } from "../types";
 import { FaLayerGroup, FaArrowRight, FaUsers, FaTrash } from "react-icons/fa";
 import Loading from "../components/Loading";
-
+import AOS from 'aos';
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -13,6 +13,14 @@ const Dashboard = () => {
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
+  useEffect(() => {
+    // Initialize AOS
+    AOS.init({
+      duration: 800,
+      once: true,
+      easing: 'ease-out-cubic'
+    });
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -70,8 +78,8 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] bg-gray-50 dark:bg-gray-900 pt-16 pb-8">
+      <div className="max-container mx-auto padding-x">
         {/* Integrated Banner */}
         <div className="relative mb-12">
           {/* Animated shapes with more subtle colors */}
@@ -96,8 +104,9 @@ const Dashboard = () => {
                 use a template.
               </p>
               <button
+                type="button"
                 onClick={() => navigate("/builder?new=true")}
-                className="inline-flex items-center gap-2 bg-purple-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-purple-700 transition-all duration-200 hover:scale-105"
+                className="inline-flex items-center gap-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 cursor-pointer"
               >
                 Create New Portfolio
                 <FaArrowRight className="h-4 w-4" />
@@ -118,21 +127,6 @@ const Dashboard = () => {
                     <div className="w-full h-8 bg-gray-200 dark:bg-gray-600 rounded"></div>
                   </div>
                 </div>
-
-                <style
-                  dangerouslySetInnerHTML={{
-                    __html: `
-                  @keyframes float {
-                    0% { transform: translateY(0px); }
-                    50% { transform: translateY(-10px); }
-                    100% { transform: translateY(0px); }
-                  }
-                  .animate-float {
-                    animation: float 3s ease-in-out infinite;
-                  }
-                  `,
-                  }}
-                />
               </div>
             </div>
           </div>
@@ -142,7 +136,7 @@ const Dashboard = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaLayerGroup className="text-purple-500" />
+              <FaLayerGroup className="text-indigo-500" />
               Your Templates
             </h2>
           </div>
@@ -159,9 +153,11 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {getUserTemplates().map((template) => (
+              {getUserTemplates().map((template, index) => (
                 <div
                   key={template.id}
+                  data-aos="fade-up"
+                  data-aos-delay={100 * index}
                   className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
                 >
                   <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
@@ -173,8 +169,9 @@ const Dashboard = () => {
                         {template.name}
                       </h3>
                       <button
+                        type="button"
                         onClick={() => handleDeleteClick(template)}
-                        className="text-red-500 hover:text-red-600 transition-colors duration-200"
+                        className="text-red-500 hover:text-red-600 transition-colors duration-200 cursor-pointer"
                       >
                         <FaTrash className="h-4 w-4" />
                       </button>
@@ -188,8 +185,9 @@ const Dashboard = () => {
                       </p>
                     )}
                     <button
+                      type="button"
                       onClick={() => navigate(`/builder?template=${template.id}`)}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"
+                      className="w-full bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
                     >
                       Use Template
                     </button>
@@ -204,7 +202,7 @@ const Dashboard = () => {
         <div>
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaUsers className="text-purple-500" />
+              <FaUsers className="text-indigo-500" />
               Other Templates
             </h2>
           </div>
@@ -222,9 +220,11 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {templates
                 .filter((template) => template.userId !== currentUser?.id)
-                .map((template) => (
+                .map((template, index) => (
                   <div
                     key={template.id}
+                    data-aos="fade-up"
+                    data-aos-delay={100 * index}
                     className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
                   >
                     <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
@@ -243,8 +243,9 @@ const Dashboard = () => {
                         </p>
                       )}
                       <button
+                        type="button"
                         onClick={() => navigate(`/builder?template=${template.id}`)}
-                        className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors duration-300"
+                        className="w-full bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
                       >
                         Use Template
                       </button>
@@ -267,17 +268,19 @@ const Dashboard = () => {
             
             <div className="flex justify-end space-x-2">
               <button
+                type="button"
                 onClick={() => {
                   setDeleteModalOpen(false);
                   setTemplateToDelete(null);
                 }}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleDeleteConfirm}
-                className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="px-4 py-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
               >
                 Delete
               </button>

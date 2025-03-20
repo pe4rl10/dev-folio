@@ -3,13 +3,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSections } from "../context/SectionContext";
 import { useDesigns } from "../context/DesignContext";
-import { Section, Design, CanvasDesigns } from "../types";
+import { Section, Design, CanvasDesigns, StoredTemplateDesign, Template } from "../types";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { DesignSidebar, DesignCanvas } from "../components/builder";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
 import { useMediaQuery } from "../hooks";
 import { generateHTML } from "../utils/generator";
 import Loading from "../components/Loading";
+import Modal from "../components/Modal";
 import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
 import { FaImage } from "react-icons/fa";
@@ -36,6 +37,7 @@ const Builder = () => {
   const [templateName, setTemplateName] = useState("");
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
+  const [templateNameError, setTemplateNameError] = useState("");
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -66,7 +68,7 @@ const Builder = () => {
         const templateDoc = await getDoc(templateRef);
 
         if (templateDoc.exists()) {
-          const templateData = templateDoc.data();
+          const templateData = templateDoc.data() as Template;
 
           // Start with all active sections from the sections context
           const allSections = sections
@@ -81,21 +83,21 @@ const Builder = () => {
           allSections.forEach(section => {
             loadedDesigns[section.name] = null;
           });
-
-          // Then overlay the template designs where they exist
-          Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, any]) => {
-            if (storedDesign) {
-              // Find the full design from designs array
-              const fullDesign = designs.find(d => d.id === storedDesign.id);
-              if (fullDesign) {
-                loadedDesigns[sectionName] = {
-                  ...fullDesign,
-                  html: storedDesign.html || fullDesign.html,
-                  pageSection: storedDesign.pageSection
-                };
+          if (templateData.canvasDesigns as Template['canvasDesigns']) {
+            Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, StoredTemplateDesign | null]) => {
+              if (storedDesign) {
+                // Find the full design from designs array
+                const fullDesign = designs.find(d => d.id === storedDesign.id);
+                if (fullDesign) {
+                  loadedDesigns[sectionName] = {
+                    ...fullDesign,
+                    html: storedDesign.html || fullDesign.html,
+                    pageSection: storedDesign.pageSection
+                  };
+                }
               }
-            }
-          });
+            });
+          }
 
           setCanvasDesigns(loadedDesigns);
           setTemplateName(templateData.name);
@@ -239,16 +241,28 @@ const Builder = () => {
     e.preventDefault();
     if (!currentUser) return;
 
+    // Validate template name
+    if (!templateName.trim()) {
+      setTemplateNameError("Please enter a template name");
+      return;
+    }
+
     try {
       //save the templates
       await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
       setShowTemplateNameInput(false);
       setTemplateName("");
+      setTemplateNameError("");
       toast.success('Template saved successfully!', toastStyles.success);
     } catch (error) {
       console.error('Error saving template:', error);
       toast.error('Failed to save template. Please try again.', toastStyles.error);
     }
+  };
+
+  // Add this function to check if all sections are inactive
+  const areAllSectionsInactive = () => {
+    return sections.length > 0 && sections.every(section => !section.active);
   };
 
   // Add this function to check if canvas is blank
@@ -305,7 +319,10 @@ const Builder = () => {
               <button
                 type="button"
                 onClick={handleSaveDesigns}
-                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 cursor-pointer"
+                disabled={areAllSectionsInactive() || isCanvasBlank()}
+                className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                  (areAllSectionsInactive() || isCanvasBlank()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -316,9 +333,9 @@ const Builder = () => {
               <button
                 type="button"
                 onClick={handleGenerateHTML}
-                disabled={isCanvasBlank()}
+                disabled={isCanvasBlank() || areAllSectionsInactive()}
                 className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                  isCanvasBlank() ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                  (isCanvasBlank() || areAllSectionsInactive()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -331,39 +348,56 @@ const Builder = () => {
         </div>
 
         {/* Template Name Input Modal */}
-        {!loading && showTemplateNameInput && (
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[60] p-4">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full">
-              <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Save as Template</h3>
-              <form onSubmit={handleSaveTemplate}>
-                <input
-                  type="text"
-                  value={templateName}
-                  onChange={(e) => setTemplateName(e.target.value)}
-                  placeholder="Enter template name"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white mb-4"
-                />
-                <div className="flex justify-end gap-2">
-                  <button type="button"
-                    onClick={() => {
-                      setShowTemplateNameInput(false);
-                      setTemplateName("");
-                    }}
-                    className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit"
-                    disabled={!templateName.trim()}
-                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                  >
-                    Save Template
-                  </button>
-                </div>
-              </form>
+        <Modal
+          isOpen={showTemplateNameInput}
+          onClose={() => {
+            setShowTemplateNameInput(false);
+            setTemplateName("");
+            setTemplateNameError("");
+          }}
+          title="Save as Template"
+        >
+          <form onSubmit={handleSaveTemplate}>
+            <div className="mb-4">
+              <input
+                type="text"
+                value={templateName}
+                onChange={(e) => {
+                  setTemplateName(e.target.value);
+                  setTemplateNameError("");
+                }}
+                placeholder="Enter template name"
+                className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+                  templateNameError 
+                    ? 'border-red-500 dark:border-red-500' 
+                    : 'border-gray-300 dark:border-gray-600'
+                } rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white`}
+              />
+              {templateNameError && (
+                <p className="mt-1 text-sm text-red-500 dark:text-red-400">
+                  {templateNameError}
+                </p>
+              )}
             </div>
-          </div>
-        )}
+            <div className="flex justify-end gap-2">
+              <button type="button"
+                onClick={() => {
+                  setShowTemplateNameInput(false);
+                  setTemplateName("");
+                  setTemplateNameError("");
+                }}
+                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
+                >
+                Cancel
+              </button>
+              <button type="submit"
+                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md transition-all duration-200 cursor-pointer"
+              >
+                Save Template
+              </button>
+            </div>
+          </form>
+        </Modal>
 
         {/* Preview Modal */}
         {!loading && isPreview && (

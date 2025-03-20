@@ -12,19 +12,35 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
+  const animationTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Handle animation states
   useEffect(() => {
+    // Clear any existing timeouts
+    if (animationTimeoutRef.current) {
+      clearTimeout(animationTimeoutRef.current);
+    }
+
     if (isOpen) {
       setShouldRender(true);
       // Small delay to ensure DOM is ready for animation
-      setTimeout(() => setIsAnimating(true), 10);
+      animationTimeoutRef.current = setTimeout(() => {
+        setIsAnimating(true);
+      }, 50);
     } else {
       setIsAnimating(false);
       // Wait for animation to complete before unmounting
-      const timer = setTimeout(() => setShouldRender(false), 300);
-      return () => clearTimeout(timer);
+      animationTimeoutRef.current = setTimeout(() => {
+        setShouldRender(false);
+      }, 300);
     }
+
+    // Cleanup function
+    return () => {
+      if (animationTimeoutRef.current) {
+        clearTimeout(animationTimeoutRef.current);
+      }
+    };
   }, [isOpen]);
 
   // Close modal when clicking outside

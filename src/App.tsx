@@ -3,7 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { SectionProvider } from './context/SectionContext';
 import { DesignProvider } from './context/DesignContext';
 import { Suspense, lazy, useEffect } from 'react';
-import { Navbar, ProtectedRoute, PageTransition } from './components';
+import { Navbar, ProtectedRoute, PageTransition, Loading } from './components';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { ToastContainer } from 'react-toastify';
@@ -16,6 +16,7 @@ import { AnimatePresence } from 'framer-motion';
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Sections = lazy(() => import('./pages/Sections'));
 const Designs = lazy(() => import('./pages/Designs'));
@@ -42,7 +43,7 @@ const App = () => {
           <SectionProvider>
             <DesignProvider>
               <Navbar/>
-              <Suspense fallback={<div className="loading">Loading...</div>}>
+              <Suspense fallback={<Loading/>}>
                 <AppRoutes />
               </Suspense>
               <ToastContainer {...toastConfig} />
@@ -65,6 +66,7 @@ const AppRoutes = () => {
         <Route path="/" element={<PageTransition><Home /></PageTransition>} />
         <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/register" element={<PageTransition><Register /></PageTransition>} />
+        <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<PageTransition><Dashboard /></PageTransition>} />

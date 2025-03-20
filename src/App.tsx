@@ -1,20 +1,31 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SectionProvider } from './context/SectionContext';
 import { DesignProvider } from './context/DesignContext';
-import { Home, Login, Register, Dashboard, Sections, Designs, AddDesign, EditDesign, Builder, NotFound } from './pages';
-import { Navbar, ProtectedRoute } from './components';
+import { Suspense, lazy, useEffect } from 'react';
+import { Navbar, ProtectedRoute, PageTransition } from './components';
 import AOS from 'aos';
-import { useEffect } from 'react';
 import 'aos/dist/aos.css';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './styles/toast/toast.css';
 import { useToastConfig } from './hooks';
+import { AnimatePresence } from 'framer-motion';
+
+// Lazy load page components
+const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Sections = lazy(() => import('./pages/Sections'));
+const Designs = lazy(() => import('./pages/Designs'));
+const AddDesign = lazy(() => import('./pages/AddDesign'));
+const EditDesign = lazy(() => import('./pages/EditDesign'));
+const Builder = lazy(() => import('./pages/Builder'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 const App = () => {
   const toastConfig = useToastConfig();
-  
   useEffect(() => {
     AOS.init({
       duration: 500, // Animation duration (in ms)
@@ -23,30 +34,17 @@ const App = () => {
       mirror: false, // Whether elements should animate out while scrolling past them
     });
   }, []);
+  
   return (
-    <div >
+    <div>
       <Router>
         <AuthProvider>
           <SectionProvider>
             <DesignProvider>
               <Navbar/>
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                {/* Protected Routes */}
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/sections" element={<Sections />} />
-                  <Route path="/designs" element={<Designs />} />
-                  <Route path="/designs/add" element={<AddDesign />} />
-                  <Route path="/designs/edit/:designId" element={<EditDesign />} />
-                  <Route path="/builder" element={<Builder />} />
-                </Route>
-                {/* 404 Route */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <Suspense fallback={<div className="loading">Loading...</div>}>
+                <AppRoutes />
+              </Suspense>
               <ToastContainer {...toastConfig} />
             </DesignProvider>
           </SectionProvider>
@@ -55,4 +53,32 @@ const App = () => {
     </div>
   );
 };
+
+// Routes component defined inline in the same file
+const AppRoutes = () => {
+  const location = useLocation();
+  
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        {/* Public Routes */}
+        <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+        <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
+        <Route path="/register" element={<PageTransition><Register /></PageTransition>} />
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<PageTransition><Dashboard /></PageTransition>} />
+          <Route path="/sections" element={<PageTransition><Sections /></PageTransition>} />
+          <Route path="/designs" element={<PageTransition><Designs /></PageTransition>} />
+          <Route path="/designs/add" element={<PageTransition><AddDesign /></PageTransition>} />
+          <Route path="/designs/edit/:designId" element={<PageTransition><EditDesign /></PageTransition>} />
+          <Route path="/builder" element={<PageTransition><Builder /></PageTransition>} />
+        </Route>
+        {/* 404 Route */}
+        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
 export default App;

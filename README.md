@@ -7,15 +7,32 @@ A web-based application that enables users to create customized portfolios using
 - **Component-Based Building**: Drag and drop pre-designed components to build your portfolio
 - **Real-Time Preview**: See your changes as you build
 - **Firebase Integration**: Store components and portfolios in Firebase
-- **Admin Panel**: Create, edit, and manage components
-- **HTML Export**: Generate and download the final HTML for your portfolio
+- **Authentication**: User registration, login and password reset
+- **Design Management**: Create, edit, and manage design components
+- **Animated Page Transitions**: Smooth transitions between pages using Framer Motion
+- **Responsive Design**: Built with TailwindCSS
+
+## Current Implementation Status
+
+- ✅ User authentication (Register, Login, Reset Password)
+- ✅ Dashboard interface
+- ✅ Sections management
+- ✅ Design components management
+- ✅ Portfolio builder interface
+- ✅ Toast notifications
+- ✅ Page transitions and animations
+- ✅ Protection for authenticated routes
 
 ## Technologies Used
 
-- React + TypeScript
+- React 19 + TypeScript
 - TailwindCSS for styling
 - Firebase for backend (Firestore, Authentication, Storage)
-- hello-pangea/dnd for drag-and-drop functionality
+- @hello-pangea/dnd for drag-and-drop functionality
+- Framer Motion for animations
+- AOS (Animate On Scroll) for scroll animations
+- React Router v7 for routing
+- React Toastify for notifications
 
 ## Getting Started
 
@@ -61,24 +78,25 @@ npm run dev
 ## Usage
 
 1. Register an account or log in
-2. Create a new portfolio
-3. Drag components from the sidebar to the canvas
-4. Rearrange components as needed
-5. Preview and export your portfolio
+2. Navigate through the dashboard to manage sections and designs
+3. Use the Builder page to create your portfolio
+4. Add, arrange, and customize components as needed
+5. Preview your changes in real-time
 
 ## Project Structure
 
-- `/src/components`: React components
+- `/src/assets`: Static assets like images and icons
+- `/src/components`: Reusable React components
+- `/src/constants`: Application constants
 - `/src/context`: Context providers for state management
-- `/src/pages`: Application pages
+- `/src/hooks`: Custom React hooks
+- `/src/pages`: Application pages (Home, Login, Dashboard, Builder, etc.)
 - `/src/services`: Firebase service functions
+- `/src/styles`: CSS and style-related files
 - `/src/types`: TypeScript type definitions
+- `/src/utils`: Utility functions
 
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Development Setup
+## Development Details
 
 ### Fast Refresh with SWC
 
@@ -110,3 +128,7 @@ To automatically fix some issues:
 ```bash
 npm run lint -- --fix
 ```
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

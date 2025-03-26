@@ -132,13 +132,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     
     // Apply the color using context
     updateColor(colorWithOpacity, type);
-    
-    // Close the expanded palette after selection
-    setTimeout(() => {
-      setExpandedPalette(null);
-    }, 300); // Small delay for better UX
-    
-    // Don't close the picker, just the palette
   };
   
   return (

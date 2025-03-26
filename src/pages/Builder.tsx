@@ -295,6 +295,7 @@ const Builder = () => {
                   : "ml-14"
               }`}
           >
+            {/* Use memoized canvas component to prevent re-renders */}
             <DesignCanvas
               ref={canvasRef}
               activeSections={activeSections}
@@ -309,7 +310,16 @@ const Builder = () => {
             activeSections={activeSections}
             sidebarOpen={sidebarOpen}
             getDesignsBySectionId={getDesignsBySectionId}
-            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            onToggleSidebar={() => {
+              setSidebarOpen(!sidebarOpen);
+              // Use a layout effect to ensure contenteditable is preserved
+              // This runs synchronously after DOM mutations but before browser paint
+              requestAnimationFrame(() => {
+                if (canvasRef.current) {
+                  canvasRef.current.reapplyEditability();
+                }
+              });
+            }}
             isMobile={isMobile}
           />
 

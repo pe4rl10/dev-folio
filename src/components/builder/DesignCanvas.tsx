@@ -256,8 +256,6 @@ const DesignCanvas = ({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  // Update HTML before removing
-                                  updateDesignHtml(section.name);
                                   removeDesignFromCanvas(section.name);
                                 }}
                                 className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"

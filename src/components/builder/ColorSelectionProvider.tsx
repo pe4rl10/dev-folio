@@ -25,7 +25,6 @@ interface ColorSelectionProviderProps {
 
 const ColorSelectionProvider: React.FC<ColorSelectionProviderProps> = ({ children }) => {
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
-  const [colorPickerPosition, setColorPickerPosition] = useState({ x: 0, y: 0 });
   const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(null);
   const [currentContainer, setCurrentContainer] = useState<HTMLElement | null>(null);
   const [currentColors, setCurrentColors] = useState<Record<ColorType, string | null>>({
@@ -110,9 +109,6 @@ const ColorSelectionProvider: React.FC<ColorSelectionProviderProps> = ({ childre
       // Set the selected element
       console.log('Setting selected element:', element);
       setSelectedElement(element);
-      
-      // Set picker position and open it
-      setColorPickerPosition({ x, y });
       setIsColorPickerOpen(true);
       setCurrentContainer(container);
       
@@ -196,20 +192,6 @@ const ColorSelectionProvider: React.FC<ColorSelectionProviderProps> = ({ childre
         ...prevColors,
         [colorType]: colorClass === 'none' ? null : colorClass
       }));
-      
-      // Force focus back to the selected element if it's contenteditable
-      if (selectedElement.hasAttribute('contenteditable')) {
-        selectedElement.focus();
-      }
-      
-      // Trigger update event for parent components
-      if (currentContainer) {
-        // Use a small timeout to ensure the DOM has updated with the new classes
-        setTimeout(() => {
-          console.log('Triggering color update event for container:', currentContainer);
-          triggerUpdate(selectedElement, currentContainer);
-        }, 50);
-      }
     } catch (error) {
       console.error('Error applying color class:', error);
     }
@@ -224,14 +206,13 @@ const ColorSelectionProvider: React.FC<ColorSelectionProviderProps> = ({ childre
   };
 
   return (
-    <ColorSelectionContext.Provider value={contextValue}>
+    <ColorSelectionContext value={contextValue}>
       {children}
       <ColorPicker
         isOpen={isColorPickerOpen}
         onClose={handleCloseColorPicker}
-        position={colorPickerPosition}
       />
-    </ColorSelectionContext.Provider>
+    </ColorSelectionContext>
   );
 };
 

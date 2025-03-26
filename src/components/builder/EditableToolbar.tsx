@@ -166,11 +166,6 @@ const EditableToolbar: React.FC<EditableToolbarProps> = ({ onClose }) => {
     if (elementToUse.hasAttribute('contenteditable')) {
       elementToUse.focus();
     }
-    
-    // Close the expanded palette
-    setTimeout(() => {
-      setExpandedPalette(null);
-    }, 300); // Small delay for better UX
   };
   
   // Toggle color palette visibility - for text and bg only

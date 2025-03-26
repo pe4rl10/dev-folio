@@ -3,6 +3,54 @@
  * @param containerElement - The container element with the HTML content
  */
 export const makeTextElementsEditable = (containerElement: HTMLElement): void => {
+  // Flag to track if right mouse button is pressed
+  let isRightMouseDown = false;
+  
+  // Create a WeakMap to store event handlers for cleanup
+  if (typeof window !== 'undefined') {
+    if (!window.__mouseTrackingHandlers) {
+      window.__mouseTrackingHandlers = new WeakMap();
+    }
+  }
+  
+  // Add container level event listener to track right mouse button state
+  const trackRightMouseDown = (e: Event) => {
+    const mouseEvent = e as MouseEvent;
+    isRightMouseDown = mouseEvent.button === 2;
+  };
+  
+  const trackRightMouseUp = () => {
+    isRightMouseDown = false;
+  };
+  
+  const trackContextMenu = () => {
+    // Ensure right mouse flag is reset after context menu
+    setTimeout(() => {
+      isRightMouseDown = false;
+    }, 0);
+  };
+  
+  // Add listeners to track mouse state at container level
+  document.addEventListener('mousedown', trackRightMouseDown, true);
+  document.addEventListener('mouseup', trackRightMouseUp, true);
+  document.addEventListener('contextmenu', trackContextMenu, true);
+  
+  // Store these listeners for cleanup
+  containerElement.setAttribute('data-mouse-tracking-added', 'true');
+  
+  // Store handlers for cleanup
+  if (typeof window !== 'undefined') {
+    if (!window.__mouseTrackingHandlers) {
+      window.__mouseTrackingHandlers = new WeakMap();
+    }
+    
+    window.__mouseTrackingHandlers.set(containerElement, {
+      mousedown: trackRightMouseDown,
+      mouseup: trackRightMouseUp,
+      contextmenu: trackContextMenu
+    });
+  }
+  
   // Make form elements and buttons uninteractable
   const interactiveElements = containerElement.querySelectorAll('button, input, select, textarea, a');
   interactiveElements.forEach(element => {
@@ -17,6 +65,49 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
       const htmlElement = element as HTMLElement;
       htmlElement.setAttribute('data-original-cursor', htmlElement.style.cursor || '');
       htmlElement.style.cursor = 'text';
+      
+      // Add CSS class to help prevent right-click focus
+      element.classList.add('prevent-right-click-focus');
+      
+      // Prevent default on mousedown for right click
+      const preventRightClickDefault = (e: Event) => {
+        const mouseEvent = e as MouseEvent;
+        if (mouseEvent.button === 2) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      };
+      
+      // Prevent focus on right click
+      const preventFocusOnRightClick = (e: Event) => {
+        if (isRightMouseDown) {
+          e.preventDefault();
+          e.stopPropagation();
+          (e.target as HTMLElement).blur();
+          // Return focus to body or other safe element
+          document.body.focus();
+        }
+      };
+      
+      // Add event listeners with capture
+      element.addEventListener('mousedown', preventRightClickDefault, true);
+      element.addEventListener('focus', preventFocusOnRightClick, true);
+      
+      // Store handlers for cleanup
+      if (typeof window !== 'undefined') {
+        if (!window.__editableHandlers) {
+          window.__editableHandlers = new WeakMap();
+        }
+        
+        // Store the handlers with the element as the key
+        window.__editableHandlers.set(element, {
+          mousedown: preventRightClickDefault,
+          focus: preventFocusOnRightClick
+        });
+      }
+      
+      // Mark element for cleanup
+      element.setAttribute('data-right-click-handlers', 'true');
     }
   });
 
@@ -24,29 +115,132 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
   const textElements = containerElement.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div:not(:has(*))');
   textElements.forEach(element => {
     // Skip elements that are children of buttons, links, or form elements
-    if (element.closest('button, a, input, select, textarea')) {
+    if (element.closest('input, select, textarea')) {
       return;
     }
     
     // Only make elements with text content editable
     if (element.textContent?.trim()) {
       element.setAttribute('contenteditable', 'true');
+      
+      // Add CSS class to help prevent right-click focus
+      element.classList.add('prevent-right-click-focus');
+      
+      // Prevent default on mousedown for right click
+      const preventRightClickDefault = (e: Event) => {
+        const mouseEvent = e as MouseEvent;
+        if (mouseEvent.button === 2) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      };
+      
+      // Prevent focus on right click
+      const preventFocusOnRightClick = (e: Event) => {
+        if (isRightMouseDown) {
+          e.preventDefault();
+          e.stopPropagation();
+          (e.target as HTMLElement).blur();
+          // Return focus to body or other safe element
+          document.body.focus();
+        }
+      };
+      
+      // Add event listeners with capture
+      element.addEventListener('mousedown', preventRightClickDefault, true);
+      element.addEventListener('focus', preventFocusOnRightClick, true);
+      
+      // Store handlers for cleanup
+      if (typeof window !== 'undefined') {
+        if (!window.__editableHandlers) {
+          window.__editableHandlers = new WeakMap();
+        }
+        
+        // Store the handlers with the element as the key
+        window.__editableHandlers.set(element, {
+          mousedown: preventRightClickDefault,
+          focus: preventFocusOnRightClick
+        });
+      }
+      
+      // Mark element for cleanup
+      element.setAttribute('data-right-click-handlers', 'true');
     }
   });
+  
+  // Add style to document to prevent right-click focus via CSS
+  if (!document.getElementById('prevent-right-click-focus-style')) {
+    const style = document.createElement('style');
+    style.id = 'prevent-right-click-focus-style';
+    style.textContent = `
+      .prevent-right-click-focus:focus-visible {
+        outline: none !important;
+      }
+      
+      [contenteditable="true"]:focus {
+        outline: 2px solid #673ab7 !important;
+        outline-offset: 2px !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   // Add the container's event listener for context menu (right-click)
   setupColorSelectionListeners(containerElement);
 };
+
+// Extend the Window interface to include our custom properties
+declare global {
+  interface Window {
+    __editableHandlers?: WeakMap<Element, {
+      mousedown: EventListener;
+      focus: EventListener;
+    }>;
+    __mouseTrackingHandlers?: WeakMap<Element, {
+      mousedown: EventListener;
+      mouseup: EventListener;
+      contextmenu: EventListener;
+    }>;
+  }
+}
 
 /**
  * Removes editability and restores interactivity
  * @param containerElement - The container element with the HTML content
  */
 export const removeEditability = (containerElement: HTMLElement): void => {
+  // Clean up mouse tracking listeners if we added them
+  if (containerElement.hasAttribute('data-mouse-tracking-added')) {
+    if (typeof window !== 'undefined' && window.__mouseTrackingHandlers) {
+      const handlers = window.__mouseTrackingHandlers.get(containerElement);
+      if (handlers) {
+        document.removeEventListener('mousedown', handlers.mousedown, true);
+        document.removeEventListener('mouseup', handlers.mouseup, true);
+        document.removeEventListener('contextmenu', handlers.contextmenu, true);
+        window.__mouseTrackingHandlers.delete(containerElement);
+      }
+    }
+    containerElement.removeAttribute('data-mouse-tracking-added');
+  }
+  
   // Remove contenteditable from text elements
   const editableElements = containerElement.querySelectorAll('[contenteditable="true"]');
   editableElements.forEach(element => {
     element.removeAttribute('contenteditable');
+    element.classList.remove('prevent-right-click-focus');
+    
+    // Remove the event listeners if we added them
+    if (element.hasAttribute('data-right-click-handlers')) {
+      if (typeof window !== 'undefined' && window.__editableHandlers) {
+        const handlers = window.__editableHandlers.get(element);
+        if (handlers) {
+          element.removeEventListener('mousedown', handlers.mousedown, true);
+          element.removeEventListener('focus', handlers.focus, true);
+          window.__editableHandlers.delete(element);
+        }
+      }
+      element.removeAttribute('data-right-click-handlers');
+    }
   });
 
   // Restore interactivity to form elements and buttons
@@ -72,6 +266,15 @@ export const removeEditability = (containerElement: HTMLElement): void => {
 
   // Remove color selection related attributes
   removeColorSelectionListeners(containerElement);
+  
+  // Remove the style tag if it exists and no other editable container exists
+  if (document.getElementById('prevent-right-click-focus-style') && 
+      !document.querySelector('[data-right-click-handlers]')) {
+    const styleElement = document.getElementById('prevent-right-click-focus-style');
+    if (styleElement && styleElement.parentNode) {
+      styleElement.parentNode.removeChild(styleElement);
+    }
+  }
 };
 
 /**
@@ -84,9 +287,19 @@ export const setupColorSelectionListeners = (containerElement: HTMLElement): voi
   
   // Event handler reference for cleanup
   const handleContextMenu = (event: MouseEvent) => {
-    event.preventDefault();
+    // Check if the clicked element or any of its parents is a contenteditable element in focus
+    const target = event.target as HTMLElement;
+    const isContentEditableInFocus = 
+      target.isEqualNode(document.activeElement) || 
+      target.closest('[contenteditable="true"]')?.isEqualNode(document.activeElement);
     
-    console.log('Color selection context menu triggered');
+    // If a contenteditable element is in focus, allow the default context menu
+    if (isContentEditableInFocus) {
+      return;
+    }
+    
+    // Otherwise prevent the default context menu and show the color picker
+    event.preventDefault();
     
     // Create a custom event with position and container
     const customEvent = new CustomEvent('show-color-picker', {
@@ -111,13 +324,18 @@ export const setupColorSelectionListeners = (containerElement: HTMLElement): voi
   
   // Store handler function reference in a global map for cleanup
   if (typeof window !== 'undefined') {
+    // Define interface for the window object with our custom property
+    interface WindowWithHandlers extends Window {
+      __colorSelectionHandlers: Map<HTMLElement, (event: MouseEvent) => void>;
+    }
+    
     // Initialize the handlers map if it doesn't exist
-    if (!(window as any).__colorSelectionHandlers) {
-      (window as any).__colorSelectionHandlers = new Map();
+    if (!((window as unknown) as WindowWithHandlers).__colorSelectionHandlers) {
+      ((window as unknown) as WindowWithHandlers).__colorSelectionHandlers = new Map();
     }
     
     // Store the handler with the container as the key
-    (window as any).__colorSelectionHandlers.set(containerElement, handleContextMenu);
+    ((window as unknown) as WindowWithHandlers).__colorSelectionHandlers.set(containerElement, handleContextMenu);
   }
 };
 

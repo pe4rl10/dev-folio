@@ -107,21 +107,9 @@ const ColorSelectionProvider: React.FC<ColorSelectionProviderProps> = ({ childre
     const element = targetElement || findTargetElement(container, x, y);
     
     if (element) {
-      console.log('Setting selected element for color picker:', {
-        element,
-        tagName: element.tagName,
-        id: element.id,
-        className: element.className,
-        isContentEditable: element.hasAttribute('contenteditable')
-      });
-      
       // Set the selected element
+      console.log('Setting selected element:', element);
       setSelectedElement(element);
-      
-      // If element is contenteditable, ensure it's focused
-      if (element.hasAttribute('contenteditable')) {
-        element.focus();
-      }
       
       // Set picker position and open it
       setColorPickerPosition({ x, y });

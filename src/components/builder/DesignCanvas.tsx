@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
-import { useEffect, useRef, useImperativeHandle } from 'react';
+import { useEffect, useRef, useImperativeHandle, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
@@ -9,6 +9,7 @@ import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
 import ColorSelectionProvider from './ColorSelectionProvider';
 import EditableToolbar from './EditableToolbar';
+import Loading from '../Loading';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -35,6 +36,61 @@ const DesignCanvas = ({
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isLoading: sectionsLoading } = useSections();
+
+  // Function to get clean HTML for saving/exporting
+  const getCleanHtml = useCallback((sectionName: string): string => {
+    const container = designRefs.current[sectionName];
+    if (!container) return canvasDesigns[sectionName]?.html || '';
+    
+    // Clean HTML directly
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = container.innerHTML;
+    
+    // Remove contenteditable attributes
+    const editableElements = tempDiv.querySelectorAll('[contenteditable]');
+    editableElements.forEach(element => {
+      element.removeAttribute('contenteditable');
+    });
+    
+    // Remove data attributes and inline styles related to interactivity
+    const elementsWithDataAttrs = tempDiv.querySelectorAll(
+      '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], [data-original-outline], [data-original-outline-offset]'
+    );
+    
+    elementsWithDataAttrs.forEach(element => {
+      element.removeAttribute('data-original-pointer-events');
+      element.removeAttribute('data-original-text');
+      element.removeAttribute('data-original-cursor');
+      element.removeAttribute('data-color-selection-enabled');
+      element.removeAttribute('data-color-selection-handler');
+      element.removeAttribute('data-color-editing');
+      element.removeAttribute('data-original-outline');
+      element.removeAttribute('data-original-outline-offset');
+      
+      (element as HTMLElement).style.pointerEvents = '';
+      (element as HTMLElement).style.cursor = '';
+      (element as HTMLElement).style.outline = '';
+      (element as HTMLElement).style.outlineOffset = '';
+    });
+    
+    return tempDiv.innerHTML;
+  }, [canvasDesigns]);
+
+  // Update the canvasDesigns with the edited content before saving
+  const updateDesignHtml = useCallback((sectionName: string) => {
+    if (!canvasDesigns[sectionName]) return;
+    
+    const cleanHtml = getCleanHtml(sectionName);
+    const updatedDesign = {
+      ...canvasDesigns[sectionName],
+      html: cleanHtml
+    };
+    
+    setCanvasDesigns({
+      ...canvasDesigns,
+      [sectionName]: updatedDesign as Design
+    });
+  }, [canvasDesigns, setCanvasDesigns, getCleanHtml]);
 
   useEffect(() => {
     const loadSavedDesigns = async () => {
@@ -82,9 +138,10 @@ const DesignCanvas = ({
       
       if (sectionName) {
         // Add a small delay to ensure all DOM updates are complete
-        setTimeout(() => {
+        const timeout = setTimeout(() => {
           updateDesignHtml(sectionName);
         }, 100);
+        return () => clearTimeout(timeout);
       }
     };
 
@@ -101,6 +158,7 @@ const DesignCanvas = ({
 
     // Cleanup function to remove editability when component unmounts
     return () => {
+      console.log('removing editability');
       Object.keys(currentRefs).forEach(key => {
         const container = currentRefs[key];
         if (container) {
@@ -109,7 +167,7 @@ const DesignCanvas = ({
         }
       });
     };
-  }, [canvasDesigns]);
+  }, [canvasDesigns, updateDesignHtml]);
 
   // Function to reapply editability to all designs
   const reapplyEditability = () => {
@@ -126,61 +184,6 @@ const DesignCanvas = ({
     reapplyEditability
   }));
 
-  // Function to get clean HTML for saving/exporting
-  const getCleanHtml = (sectionName: string): string => {
-    const container = designRefs.current[sectionName];
-    if (!container) return canvasDesigns[sectionName]?.html || '';
-    
-    // Clean HTML directly
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = container.innerHTML;
-    
-    // Remove contenteditable attributes
-    const editableElements = tempDiv.querySelectorAll('[contenteditable]');
-    editableElements.forEach(element => {
-      element.removeAttribute('contenteditable');
-    });
-    
-    // Remove data attributes and inline styles related to interactivity
-    const elementsWithDataAttrs = tempDiv.querySelectorAll(
-      '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], [data-original-outline], [data-original-outline-offset]'
-    );
-    
-    elementsWithDataAttrs.forEach(element => {
-      element.removeAttribute('data-original-pointer-events');
-      element.removeAttribute('data-original-text');
-      element.removeAttribute('data-original-cursor');
-      element.removeAttribute('data-color-selection-enabled');
-      element.removeAttribute('data-color-selection-handler');
-      element.removeAttribute('data-color-editing');
-      element.removeAttribute('data-original-outline');
-      element.removeAttribute('data-original-outline-offset');
-      
-      (element as HTMLElement).style.pointerEvents = '';
-      (element as HTMLElement).style.cursor = '';
-      (element as HTMLElement).style.outline = '';
-      (element as HTMLElement).style.outlineOffset = '';
-    });
-    
-    return tempDiv.innerHTML;
-  };
-
-  // Update the canvasDesigns with the edited content before saving
-  const updateDesignHtml = (sectionName: string) => {
-    if (!canvasDesigns[sectionName]) return;
-    
-    const cleanHtml = getCleanHtml(sectionName);
-    const updatedDesign = {
-      ...canvasDesigns[sectionName],
-      html: cleanHtml
-    };
-    
-    setCanvasDesigns({
-      ...canvasDesigns,
-      [sectionName]: updatedDesign as Design
-    });
-  };
-
   // When design HTML is injected, add data-design-container attribute
   useEffect(() => {
     // Wait for designs to be rendered
@@ -188,13 +191,11 @@ const DesignCanvas = ({
       // Find all design containers and add the data-design-container attribute
       const designContainers = document.querySelectorAll('.design-content') as NodeListOf<HTMLElement>;
       designContainers.forEach(container => {
-        console.log('Adding data-design-container to:', container);
         container.setAttribute('data-design-container', 'true');
         
         // Also make sure all contenteditable elements inside are properly marked
         const editableElements = container.querySelectorAll('[contenteditable]') as NodeListOf<HTMLElement>;
         editableElements.forEach(element => {
-          console.log('Found contenteditable element:', element);
           // Ensure it has the correct attribute value
           element.setAttribute('contenteditable', 'true');
         });
@@ -203,6 +204,10 @@ const DesignCanvas = ({
     
     return () => clearTimeout(timer);
   }, []);
+
+  if (sectionsLoading) {
+    return <Loading message='Loading sections...' />
+  }
 
   return (
     <ColorSelectionProvider>

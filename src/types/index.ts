@@ -64,3 +64,7 @@ export interface Template {
   displayName: string | null;
 }
 
+export interface ColorPalette {
+  name: string;
+  values: string[];
+}

@@ -4,43 +4,16 @@ import { IoMdColorFill } from 'react-icons/io';
 import { MdOutlineFormatColorText } from 'react-icons/md';
 import { ColorType } from '../../utils/colorSelector';
 import { useColorSelection } from './ColorSelectionProvider';
+import { colorPalette } from '../../constants';
 
 interface EditableToolbarProps {
   onClose?: () => void;
 }
 
-// Color palette for quick selection - now with complete Tailwind colors
-const colorPalette = [
-  // Grayscale colors
-  { name: 'slate', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'gray', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'zinc', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'neutral', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'stone', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  // Regular colors
-  { name: 'red', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'orange', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'amber', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'yellow', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'lime', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'green', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'emerald', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'teal', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'cyan', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'sky', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'blue', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'indigo', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'violet', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'purple', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'fuchsia', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'pink', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-  { name: 'rose', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
-];
-
 // Available opacity options
 const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
-const EditableToolbar: React.FC<EditableToolbarProps> = () => {
+const EditableToolbar: React.FC<EditableToolbarProps> = ({ onClose }) => {
   const [isVisible, setIsVisible] = useState(false);
   const { selectElement, currentElement, currentColors, updateColor } = useColorSelection();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -52,12 +25,20 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
   // Added state for opacity
   const [selectedOpacity, setSelectedOpacity] = useState<number>(100);
 
+  // Handle manual close
+  const handleClose = () => {
+    setIsVisible(false);
+    setExpandedPalette(null);
+    if (onClose) {
+      onClose();
+    }
+  };
+
   // Monitor focus events on contenteditable elements
   useEffect(() => {
     const handleFocusIn = (e: FocusEvent) => {
       const target = e.target as HTMLElement;
       if (target.hasAttribute('contenteditable') && target.getAttribute('contenteditable') === 'true') {
-        console.log('Focus in on contenteditable element:', target);
         setIsVisible(true);
         selectElement(target);
         // Store the original focused element
@@ -68,25 +49,24 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
     const handleFocusOut = (e: FocusEvent) => {
       // Check if we're focusing another contenteditable element
       const relatedTarget = e.relatedTarget as HTMLElement;
-      console.log('Focus out from contenteditable element, related target:', relatedTarget);
       
       // Don't hide if clicking on the toolbar itself
       if (toolbarRef.current && (toolbarRef.current.contains(relatedTarget) || toolbarRef.current === relatedTarget)) {
-        console.log('Clicked on toolbar, keeping toolbar visible');
         return;
       }
       
       // Don't hide if clicking on any toolbar button
       if (relatedTarget && relatedTarget.closest('[data-toolbar-button]')) {
-        console.log('Clicked on toolbar button, keeping toolbar visible');
         return;
       }
       
       // If we're not focusing another contenteditable, hide the toolbar
       if (!relatedTarget || !relatedTarget.hasAttribute('contenteditable')) {
-        console.log('Focus lost completely, hiding toolbar');
         setIsVisible(false);
         setExpandedPalette(null); // Close any expanded palette
+        if (onClose) {
+          onClose();
+        }
       }
     };
     
@@ -98,13 +78,11 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
       if (toolbarRef.current && 
           (toolbarRef.current.contains(target) || 
            target.closest('[data-toolbar-button]'))) {
-        console.log('Mouse down on toolbar or button, allowing default behavior');
         return;
       }
       
       // If we're clicking outside the toolbar, close the expanded palette
       if (expandedPalette) {
-        console.log('Clicking outside toolbar, closing palette');
         setExpandedPalette(null);
       }
       
@@ -112,7 +90,6 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
       if (target.hasAttribute('contenteditable') && 
           target.getAttribute('contenteditable') === 'true' &&
           originalElementRef.current !== target) {
-        console.log('Mouse down on different contenteditable, switching focus');
         originalElementRef.current = target;
         selectElement(target);
         return;
@@ -128,7 +105,7 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
       document.removeEventListener('focusout', handleFocusOut);
       document.removeEventListener('mousedown', handleMouseDown);
     };
-  }, [selectElement, expandedPalette]);
+  }, [selectElement, expandedPalette, onClose]);
   
   // Extract current opacity from color class when palette changes
   useEffect(() => {
@@ -156,7 +133,6 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
     
     const elementToUse = originalElementRef.current || currentElement;
     if (!elementToUse) {
-      console.log('No element to apply color to');
       return;
     }
     
@@ -235,10 +211,20 @@ const EditableToolbar: React.FC<EditableToolbarProps> = () => {
       className="fixed left-1/2 lg:translate-x-1/12 md:translate-x-3/12 -translate-x-1/2 top-22 z-40 bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit pointer-events-auto animate-fade-in-fast"
       style={{ maxWidth: expandedPalette ? '90%' : 'fit-content' }}
       onMouseDown={(e) => {
-        console.log('Mouse down on toolbar');
         e.preventDefault();
       }}
     >
+      {/* Close button - small x in the corner */}
+      <button
+        type="button"
+        onClick={handleClose}
+        className="absolute right-1 top-1 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+        </svg>
+      </button>
+
       <div className="flex items-center justify-center gap-4 px-2">
         {/* Text color button */}
         <div className="relative">

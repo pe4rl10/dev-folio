@@ -11,3 +11,6 @@ export * from './design';
 
 // Template components
 export * from './template';
+
+// Auth components
+export * from './auth';

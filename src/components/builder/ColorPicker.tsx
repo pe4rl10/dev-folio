@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { IoMdColorFill } from 'react-icons/io';
 import { MdOutlineFormatColorText } from 'react-icons/md';
+import { BsBorder, BsBorderTop, BsBorderBottom, BsBorderLeft, BsBorderRight } from 'react-icons/bs';
+import { HiMinusSm, HiPlusSm } from 'react-icons/hi';
 import { ColorType } from '../../utils/colorSelector';
 import { useColorSelection } from './ColorSelectionProvider';
 import { colorPalette } from '../../constants';
@@ -13,6 +15,13 @@ interface ColorPickerProps {
 
 const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
+// Border width options (in pixels)
+const MAX_BORDER_WIDTH = 12;
+const MIN_BORDER_WIDTH = 0;
+
+// Border direction types
+type BorderDirection = 'all' | 'x' | 'y' | 't' | 'b' | 'l' | 'r';
+
 const ColorPicker: React.FC<ColorPickerProps> = ({ 
   isOpen, 
   onClose
@@ -23,6 +32,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
   const pickerRef = useRef<HTMLDivElement>(null);
   const [expandedPalette, setExpandedPalette] = useState<'text' | 'bg' | 'border' | null>(null);
   const [selectedOpacity, setSelectedOpacity] = useState<number>(100);
+  
+  // Border states
+  const [borderWidth, setBorderWidth] = useState<number>(1);
+  const [borderDirection, setBorderDirection] = useState<BorderDirection>('all');
   
   // Reset selected color when color picker closes
   useEffect(() => {
@@ -76,6 +89,46 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     }
   }, [expandedPalette, currentColors]);
   
+  // Detect current border width when element changes
+  useEffect(() => {
+    if (currentElement) {
+      // Get all classes from the element
+      const elementClasses = Array.from(currentElement.classList);
+      
+      // Find border classes
+      const borderClass = elementClasses.find(cls => {
+        const match = cls.match(/^border(?:-(x|y|t|b|l|r))?-(\d+)$/);
+        return match !== null;
+      });
+      
+      if (borderClass) {
+        // Extract width from class name
+        const match = borderClass.match(/^border(?:-(x|y|t|b|l|r))?-(\d+)$/);
+        if (match) {
+          const direction = match[1] as BorderDirection || 'all';
+          const width = parseInt(match[2], 10);
+          
+          setBorderDirection(direction);
+          setBorderWidth(width);
+        }
+      } else if (elementClasses.some(cls => 
+        /^border(?:-(x|y|t|b|l|r))?$/.test(cls))) {
+        // Element has a default border (width 1)
+        const borderClassMatch = elementClasses.find(cls => 
+          /^border(?:-(x|y|t|b|l|r))?$/.test(cls));
+        
+        if (borderClassMatch) {
+          const dirMatch = borderClassMatch === 'border' ? 'all' : borderClassMatch.replace('border-', '') as BorderDirection;
+          setBorderDirection(dirMatch);
+          setBorderWidth(1);
+        }
+      } else {
+        // No border
+        setBorderWidth(0);
+      }
+    }
+  }, [currentElement]);
+  
   if (!isOpen) return null;
   
   // Toggle color palette visibility
@@ -84,6 +137,52 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     e.stopPropagation();
     
     setExpandedPalette(currentType => currentType === type ? null : type);
+  };
+  
+  // Apply border width changes
+  const applyBorderWidth = (width: number, direction: BorderDirection) => {
+    if (!currentElement) return;
+
+    // First, remove any existing border width classes
+    const classes = Array.from(currentElement.classList);
+    const borderWidthPattern = /^border(?:-(x|y|t|b|l|r))?(?:-\d+)?$/;
+    
+    classes.forEach(cls => {
+      if (borderWidthPattern.test(cls)) {
+        currentElement.classList.remove(cls);
+      }
+    });
+
+    // Don't add border if width is 0
+    if (width === 0) return;
+
+    // Add the new border class with the specified direction and width
+    const borderClass = direction === 'all'
+      ? width === 1 ? 'border' : `border-${width}`
+      : width === 1 ? `border-${direction}` : `border-${direction}-${width}`;
+    
+    currentElement.classList.add(borderClass);
+    
+    // Make sure there's a border color (default to gray-300 if none exists)
+    if (!currentColors.border && width > 0) {
+      updateColor('border-gray-300', 'border');
+    }
+  };
+
+  // Handle border width change
+  const handleBorderWidthChange = (increment: boolean) => {
+    const newWidth = increment 
+      ? Math.min(borderWidth + 1, MAX_BORDER_WIDTH)
+      : Math.max(borderWidth - 1, MIN_BORDER_WIDTH);
+    
+    setBorderWidth(newWidth);
+    applyBorderWidth(newWidth, borderDirection);
+  };
+
+  // Handle border direction change
+  const handleDirectionChange = (direction: BorderDirection) => {
+    setBorderDirection(direction);
+    applyBorderWidth(borderWidth, direction);
   };
   
   // Helper to get proper class for special colors
@@ -132,6 +231,22 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     
     // Apply the color using context
     updateColor(colorWithOpacity, type);
+    
+    // If we're removing border color, also reset border width
+    if (type === 'border' && colorClass === 'none') {
+      if (currentElement) {
+        const classes = Array.from(currentElement.classList);
+        const borderWidthPattern = /^border(?:-(x|y|t|b|l|r))?(?:-\d+)?$/;
+        classes.forEach(cls => {
+          if (borderWidthPattern.test(cls)) {
+            currentElement.classList.remove(cls);
+          }
+        });
+      }
+    } else if (type === 'border' && colorClass !== 'none') {
+      // When applying a border color, ensure the current border width and direction are preserved
+      applyBorderWidth(borderWidth, borderDirection);
+    }
   };
   
   return (
@@ -218,9 +333,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
             className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
             title="Border color"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2" fill="none" />
-            </svg>
+            <BsBorder className="text-lg" />
             {currentColors.border && (
               <span 
                 className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${currentColors.border.split('/')[0] === 'border-white' ? 'bg-white border border-gray-200' : currentColors.border.split('/')[0] === 'border-black' ? 'bg-black' : currentColors.border.replace('border-', 'bg-').split('/')[0]}`}
@@ -279,13 +392,139 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
           className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
           title="Remove color"
         >
-          <span className="text-md">X</span>
+          <span className="text-md text-black">X</span>
         </button>
       </div>
       
       {/* Color palette display - shown when palette is expanded */}
       {expandedPalette && (
         <div className="mt-2 p-2 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200 dark:border-gray-600 w-full max-w-screen-md">
+          {/* Border width controls - only show for border palette */}
+          {expandedPalette === 'border' && (
+            <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+              {/* Border width controls */}
+              <div className="mb-2">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">Border Width: {borderWidth}px</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-toolbar-button="border-minus"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleBorderWidthChange(false)}
+                    className="w-6 h-6 rounded flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600"
+                    title="Decrease border width"
+                    disabled={borderWidth <= MIN_BORDER_WIDTH}
+                  >
+                    <HiMinusSm className={borderWidth <= MIN_BORDER_WIDTH ? "text-gray-300 dark:text-gray-600" : ""} />
+                  </button>
+                  
+                  <div className="w-8 h-6 flex items-center justify-center text-sm bg-gray-50 dark:bg-gray-800 rounded">
+                    {borderWidth}
+                  </div>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-plus"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleBorderWidthChange(true)}
+                    className="w-6 h-6 rounded flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600"
+                    title="Increase border width"
+                    disabled={borderWidth >= MAX_BORDER_WIDTH}
+                  >
+                    <HiPlusSm className={borderWidth >= MAX_BORDER_WIDTH ? "text-gray-300 dark:text-gray-600" : ""} />
+                  </button>
+                </div>
+              </div>
+              
+              {/* Border direction controls */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">Border Position</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    data-toolbar-button="border-all"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('all')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'all' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="All borders"
+                  >
+                    <BsBorder />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-x"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('x')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'x' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Horizontal borders (left and right)"
+                  >
+                    <BsBorderLeft className="mr-[-3px]" /><BsBorderRight className="ml-[-3px]" />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-y"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('y')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'y' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Vertical borders (top and bottom)"
+                  >
+                    <BsBorderTop className="mb-[-3px]" /><BsBorderBottom className="mt-[-3px]" />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-t"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('t')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 't' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Top border"
+                  >
+                    <BsBorderTop />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-b"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('b')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'b' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Bottom border"
+                  >
+                    <BsBorderBottom />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-l"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('l')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'l' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Left border"
+                  >
+                    <BsBorderLeft />
+                  </button>
+                  
+                  <button
+                    type="button"
+                    data-toolbar-button="border-r"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleDirectionChange('r')}
+                    className={`w-6 h-6 rounded flex items-center justify-center ${borderDirection === 'r' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                    title="Right border"
+                  >
+                    <BsBorderRight />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          
           {/* Opacity selector */}
           <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between mb-1">

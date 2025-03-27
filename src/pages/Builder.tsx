@@ -1,24 +1,23 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { useSections } from "../context/SectionContext";
-import { useDesigns } from "../context/DesignContext";
-import { Section, Design, CanvasDesigns, StoredTemplateDesign, Template } from "../types";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { DesignSidebar, DesignCanvas } from "../components/builder";
-import { DesignCanvasRef } from "../components/builder/DesignCanvas";
-import { useMediaQuery } from "../hooks";
-import { generateHTML } from "../utils/generator";
-import Loading from "../components/Loading";
-import Modal from "../components/Modal";
-import { saveCanvasDesigns } from "../services/canvasService";
-import { saveTemplate } from "../services/templateService";
-import { FaImage } from "react-icons/fa";
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../services/firebase';
-import { Collections } from '../services/collections';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaImage } from "react-icons/fa";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from 'react-toastify';
+import { DesignCanvas, DesignSidebar, Loading, Modal } from "../components";
+import { DesignCanvasRef } from "../components/builder/DesignCanvas";
+import { useAuth } from "../context/AuthContext";
+import { useDesigns } from "../context/DesignContext";
+import { useSections } from "../context/SectionContext";
+import { useMediaQuery } from "../hooks";
+import { saveCanvasDesigns } from "../services/canvasService";
+import { Collections } from '../services/collections';
+import { db } from '../services/firebase';
+import { saveTemplate } from "../services/templateService";
 import { toastStyles } from "../styles/toast/toastStyles";
+import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
+import { generateHTML } from "../utils/generator";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -38,6 +37,7 @@ const Builder = () => {
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [templateNameError, setTemplateNameError] = useState("");
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -185,12 +185,23 @@ const Builder = () => {
   };
 
   const handleGenerateHTML = () => {
-    // Generate HTML from canvas designs
-    const html = generateHTML(canvasDesigns, activeSections);
-    setPreviewHTML(html);
+    // Set loading state to true to show empty modal first
+    setIsGeneratingPreview(true);
     setIsPreview(true);
+    
+    // Use requestAnimationFrame to prevent blocking the main thread during animation
+    requestAnimationFrame(() => {
+      // Use setTimeout to allow the modal animation to complete first
+      setTimeout(() => {
+        // Generate HTML from canvas designs in a separate call stack
+        const html = generateHTML(canvasDesigns, activeSections);
+        setPreviewHTML(html);
+        setIsGeneratingPreview(false);
+      }, 300); // 300ms delay to match the modal fade-in animation
+    });
   };
-
+  
+  // Add loading preview UI
   const closePreview = () => {
     setIsPreview(false);
     // Reapply editability after closing preview
@@ -410,76 +421,106 @@ const Builder = () => {
         </Modal>
 
         {/* Preview Modal */}
-        {!loading && isPreview && (
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in">
-            {/* Floating action buttons - Horizontal for mobile and tablet */}
-            <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards ">
-              <button
-                type="button"
-                onClick={closePreview}
-                className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                aria-label="Close Preview"
-                title="Close Preview"
+        {!loading && (
+          <AnimatePresence>
+            {isPreview && (
+              <motion.div 
+                className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ 
+                  duration: 0.2,
+                  ease: "easeInOut"
+                }}
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 lg:h-6 lg:w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={downloadHTML}
-                className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                aria-label="Download HTML"
-                title="Download HTML"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 lg:h-6 lg:w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowTemplateNameInput(true)}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                aria-label="Save as Template"
-                title="Save as Template"
-              >
-                <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
-              </button>
+                {/* Floating action buttons - Horizontal for mobile and tablet */}
+                <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
+                  <button
+                    type="button"
+                    onClick={closePreview}
+                    className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                    aria-label="Close Preview"
+                    title="Close Preview"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5 lg:h-6 lg:w-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={downloadHTML}
+                    className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                    aria-label="Download HTML"
+                    title="Download HTML"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5 lg:h-6 lg:w-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTemplateNameInput(true)}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                    aria-label="Save as Template"
+                    title="Save as Template"
+                  >
+                    <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
+                  </button>
+                </div>
 
-            </div>
-
-            {/* Full-size iframe without header padding */}
-            <div className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700 animate-scale-in">
-              <iframe
-                srcDoc={previewHTML}
-                title="Portfolio Preview"
-                className="w-full h-full border-0 bg-white"
-                sandbox="allow-scripts"
-              />
-            </div>
-          </div>
+                {/* Full-size iframe without header padding */}
+                <motion.div 
+                  className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ 
+                    type: "spring", 
+                    damping: 30, 
+                    stiffness: 250,
+                    duration: 0.4,
+                    delay: 0.1
+                  }}
+                  layoutId="preview-container"
+                >
+                  {isGeneratingPreview ? (
+                    <div className="flex items-center justify-center h-full">
+                      <Loading message="Generating preview..."/>
+                    </div>
+                  ) : (
+                    <iframe
+                      srcDoc={previewHTML}
+                      title="Portfolio Preview"
+                      className="w-full h-full border-0 bg-white"
+                      sandbox="allow-scripts"
+                    />
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
       </div>
     </DragDropContext>

@@ -243,6 +243,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
           }
         });
       }
+    } else if (type === 'border' && colorClass !== 'none') {
+      // When applying a border color, ensure the current border width and direction are preserved
+      applyBorderWidth(borderWidth, borderDirection);
     }
   };
   

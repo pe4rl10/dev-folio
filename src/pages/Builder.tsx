@@ -13,12 +13,13 @@ import Loading from "../components/Loading";
 import Modal from "../components/Modal";
 import { saveCanvasDesigns } from "../services/canvasService";
 import { saveTemplate } from "../services/templateService";
-import { FaImage } from "react-icons/fa";
+import { FaImage, FaDownload } from "react-icons/fa";
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Collections } from '../services/collections';
 import { toast } from 'react-toastify';
 import { toastStyles } from "../styles/toast/toastStyles";
+import html2canvas from 'html2canvas';
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -28,6 +29,7 @@ const Builder = () => {
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const canvasRef = useRef<DesignCanvasRef>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
@@ -222,6 +224,117 @@ const Builder = () => {
     URL.revokeObjectURL(url);
   };
 
+  const downloadImage = async () => {
+    try {
+      if (!iframeRef.current) {
+        toast.error('Preview not found. Please try again.', toastStyles.error);
+        return;
+      }
+
+      const iframe = iframeRef.current;
+      
+      // Wait for iframe to load
+      await new Promise((resolve) => {
+        if (iframe.contentDocument?.readyState === 'complete') {
+          resolve(true);
+        } else {
+          iframe.onload = () => resolve(true);
+        }
+      });
+
+      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!iframeDocument) {
+        toast.error('Cannot access preview content. Please try again.', toastStyles.error);
+        return;
+      }
+
+      // Add necessary styles
+      const style = document.createElement('style');
+      style.textContent = `
+        * {
+          -webkit-print-color-adjust: exact !important;
+          color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color: rgb(0, 0, 0) !important;
+          background-color: rgb(255, 255, 255) !important;
+        }
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          overflow: hidden !important;
+          background-color: rgb(255, 255, 255) !important;
+        }
+        img {
+          max-width: 100% !important;
+          height: auto !important;
+        }
+      `;
+      iframeDocument.head.appendChild(style);
+
+      // Wait for all images to load
+      const images = iframeDocument.getElementsByTagName('img');
+      await Promise.all(Array.from(images).map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+        });
+      }));
+
+      // Add a small delay to ensure everything is rendered
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const options = {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: 'rgb(255, 255, 255)',
+        width: iframe.clientWidth,
+        height: iframe.clientHeight,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: iframe.clientWidth,
+        windowHeight: iframe.clientHeight,
+        x: 0,
+        y: 0,
+        foreignObjectRendering: false,
+        onclone: (clonedDoc: Document) => {
+          Array.from(clonedDoc.getElementsByTagName('*')).forEach((element: Element) => {
+            if (element instanceof HTMLElement) {
+              element.style.opacity = '1';
+              element.style.visibility = 'visible';
+              element.style.color = 'rgb(0, 0, 0)';
+              element.style.backgroundColor = 'rgb(255, 255, 255)';
+            }
+          });
+        }
+      };
+
+      try {
+        const canvas = await html2canvas(iframeDocument.body, options);
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        
+        const link = document.createElement('a');
+        link.download = 'portfolio.png';
+        link.href = dataUrl;
+        link.click();
+      } catch (error) {
+        console.error('Error during canvas creation:', error);
+        toast.error('Failed to create image. Please try again.', toastStyles.error);
+      } finally {
+        // Clean up
+        if (style.parentNode) {
+          style.parentNode.removeChild(style);
+        }
+      }
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      toast.error('Failed to download image. Please try again.', toastStyles.error);
+    }
+  };
+
   const handleSaveDesigns = async () => {
     if (!currentUser) return;
 
@@ -413,7 +526,7 @@ const Builder = () => {
         {!loading && isPreview && (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in">
             {/* Floating action buttons - Horizontal for mobile and tablet */}
-            <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards ">
+            <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
               <button
                 type="button"
                 onClick={closePreview}
@@ -460,6 +573,15 @@ const Builder = () => {
               </button>
               <button
                 type="button"
+                onClick={downloadImage}
+                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                aria-label="Download Image"
+                title="Download Image"
+              >
+                <FaDownload className="h-5 w-5 lg:h-6 lg:w-6" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowTemplateNameInput(true)}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                 aria-label="Save as Template"
@@ -467,16 +589,16 @@ const Builder = () => {
               >
                 <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
               </button>
-
             </div>
 
             {/* Full-size iframe without header padding */}
             <div className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700 animate-scale-in">
               <iframe
+                ref={iframeRef}
                 srcDoc={previewHTML}
                 title="Portfolio Preview"
                 className="w-full h-full border-0 bg-white"
-                sandbox="allow-scripts"
+                sandbox="allow-scripts allow-same-origin"
               />
             </div>
           </div>

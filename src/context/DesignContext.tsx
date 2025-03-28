@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode, use, useEffect, useMemo, useState } from 'react';
+import React, { createContext, ReactNode, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { createDesign, deleteDesign, getDesigns, updateDesign } from '../services/designService';
 import { Design } from '../types';
 
@@ -50,11 +50,11 @@ export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
     fetchDesigns();
   }, []);
 
-  const refreshDesigns = async () => {
+  const refreshDesigns = useCallback(async () => {
     await fetchDesigns();
-  };
+  }, []);
 
-  const addDesign = async (designData: Omit<Design, 'id' | 'docId'>) => {
+  const addDesign = useCallback(async (designData: Omit<Design, 'id' | 'docId'>) => {
     try {
       const newDesign = await createDesign(designData);
       setDesigns(prevDesigns => [...prevDesigns, newDesign]);
@@ -64,9 +64,9 @@ export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
       setError('Failed to create design. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
-  const updateDesignById = async (docId: string, data: Partial<Omit<Design, 'id' | 'docId'>>) => {
+  const updateDesignById = useCallback(async (docId: string, data: Partial<Omit<Design, 'id' | 'docId'>>) => {
     try {
       await updateDesign(docId, data);
       setDesigns(prevDesigns => 
@@ -79,9 +79,9 @@ export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
       setError('Failed to update design. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
-  const deleteDesignById = async (docId: string) => {
+  const deleteDesignById = useCallback(async (docId: string) => {
     try {
       await deleteDesign(docId);
       setDesigns(prevDesigns => prevDesigns.filter(design => design.docId !== docId));
@@ -90,11 +90,11 @@ export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
       setError('Failed to delete design. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
-  const getDesignsBySectionId = (sectionId: number): Design[] => {
+  const getDesignsBySectionId = useCallback((sectionId: number): Design[] => {
     return designs.filter(design => design.pageSection.id === sectionId);
-  };
+  }, [designs]);
 
   const value = useMemo(() => ({
     designs,
@@ -105,11 +105,11 @@ export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
     updateDesignById,
     deleteDesignById,
     getDesignsBySectionId
-  }), [designs, isLoading, error]);
+  }), [designs, isLoading, error, refreshDesigns, addDesign, updateDesignById, deleteDesignById, getDesignsBySectionId]);
 
   return (
-    <DesignContext.Provider value={value}>
+    <DesignContext value={value}>
       {children}
-    </DesignContext.Provider>
+    </DesignContext>
   );
 }; 

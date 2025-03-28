@@ -56,14 +56,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setCurrentUser
   }), [currentUser, loading]);
 
-  // Expose the AuthContext instance to the window object
-  useEffect(() => {
-    (window as any).__AUTH_CONTEXT__ = value;
-    return () => {
-      delete (window as any).__AUTH_CONTEXT__;
-    };
-  }, [value]);
-
   return (
     <AuthContext value={value}>
       {!loading && children}

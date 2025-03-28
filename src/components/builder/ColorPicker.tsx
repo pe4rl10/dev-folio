@@ -5,8 +5,10 @@ import { MdOutlineFormatColorText } from 'react-icons/md';
 import { BsBorder, BsBorderTop, BsBorderBottom, BsBorderLeft, BsBorderRight } from 'react-icons/bs';
 import { HiMinusSm, HiPlusSm } from 'react-icons/hi';
 import { ColorType } from '../../utils/colorSelector';
-import { useColorSelection } from './ColorSelectionProvider';
-import { colorPalette } from '../../constants';
+import { useColorSelection } from '../../context/ColorContext';
+import { colorPalette, quickActions } from '../../constants';
+import { QuickActionId } from '../../types';
+import { FaRemoveFormat } from 'react-icons/fa';
 
 interface ColorPickerProps {
   isOpen: boolean;
@@ -22,16 +24,17 @@ const MIN_BORDER_WIDTH = 0;
 // Border direction types
 type BorderDirection = 'all' | 'x' | 'y' | 't' | 'b' | 'l' | 'r';
 
-const ColorPicker: React.FC<ColorPickerProps> = ({ 
+const ColorPicker = ({ 
   isOpen, 
   onClose
-}) => {
+} : ColorPickerProps) => {
   // Get context directly
   const { currentElement, currentColors, updateColor } = useColorSelection();
   
   const pickerRef = useRef<HTMLDivElement>(null);
   const [expandedPalette, setExpandedPalette] = useState<'text' | 'bg' | 'border' | null>(null);
   const [selectedOpacity, setSelectedOpacity] = useState<number>(100);
+  const [quickTypeDropdown, setQuickTypeDropdown] = useState<QuickActionId | null>(null);
   
   // Border states
   const [borderWidth, setBorderWidth] = useState<number>(1);
@@ -349,51 +352,72 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
         {/* Separator */}
         <div className="h-6 w-px bg-gray-300 dark:bg-gray-600"></div>
         
-        {/* Quick white color button */}
-        <button
-          type="button"
-          data-toolbar-button="quick-white"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            // Apply white to the current color type or text if none expanded
-            const type = expandedPalette || 'text';
-            const colorClass = `${type}-white`;
-            handleDirectColorApply(colorClass, type, e);
-          }}
-          className="w-6 h-6 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:ring-1 hover:ring-gray-300"
-          title="White"
-        />
-        
-        {/* Quick black color button */}
-        <button
-          type="button"
-          data-toolbar-button="quick-black"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            // Apply black to the current color type or text if none expanded
-            const type = expandedPalette || 'text';
-            const colorClass = `${type}-black`;
-            handleDirectColorApply(colorClass, type, e);
-          }}
-          className="w-6 h-6 rounded-full bg-black flex items-center justify-center hover:ring-1 hover:ring-gray-400"
-          title="Black"
-        />
-        
-        {/* Remove button */}
-        <button
-          type="button"
-          data-toolbar-button="quick-reset"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            // Remove color for currently expanded palette or text if none
-            const type = expandedPalette || 'text';
-            handleDirectColorApply('none', type, e);
-          }}
-          className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
-          title="Remove color"
-        >
-          <span className="text-md text-black">X</span>
-        </button>
+        {/* Quick action buttons */}
+        {quickActions.map(action => (
+          <div key={action.id} className="relative">
+            <button
+              type="button"
+              data-toolbar-button={`quick-${action.id}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setQuickTypeDropdown(current => current === action.id ? null : action.id);
+              }}
+              className={`w-6 h-6 rounded-full ${action.className} flex items-center justify-center hover:ring-1 hover:ring-gray-300 relative`}
+              title={action.title}
+            >
+              {action.icon && <FaRemoveFormat size={16} className='text-black'/>}
+              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+            </button>
+            {quickTypeDropdown === action.id && (
+              <div className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-50">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    handleDirectColorApply(`${action.colorClass === 'none' ? 'none' : `text-${action.colorClass}`}`, 'text', e);
+                    setQuickTypeDropdown(null);
+                  }}
+                  className="w-full px-3 py-1 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                >
+                  <MdOutlineFormatColorText className="text-lg" />
+                  Text
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    handleDirectColorApply(`${action.colorClass === 'none' ? 'none' : `bg-${action.colorClass}`}`, 'bg', e);
+                    setQuickTypeDropdown(null);
+                  }}
+                  className="w-full px-3 py-1 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                >
+                  <IoMdColorFill className="text-lg" />
+                  Background
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    handleDirectColorApply(`${action.colorClass === 'none' ? 'none' : `border-${action.colorClass}`}`, 'border', e);
+                    if (action.colorClass === 'none' && currentElement) {
+                      const classes = Array.from(currentElement.classList);
+                      const borderWidthPattern = /^border(?:-(x|y|t|b|l|r))?(?:-\d+)?$/;
+                      classes.forEach(cls => {
+                        if (borderWidthPattern.test(cls)) {
+                          currentElement.classList.remove(cls);
+                        }
+                      });
+                    }
+                    setQuickTypeDropdown(null);
+                  }}
+                  className="w-full px-3 py-1 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                >
+                  <BsBorder className="text-lg" />
+                  Border
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
       
       {/* Color palette display - shown when palette is expanded */}

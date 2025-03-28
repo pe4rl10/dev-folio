@@ -1,4 +1,4 @@
-import { ColorPalette } from "../types";
+import { ColorPalette, QuickAction } from "../types";
 
 // Tailwind v4 color palette
 export const colorPalette : ColorPalette[] = [
@@ -27,3 +27,35 @@ export const colorPalette : ColorPalette[] = [
     { name: 'pink', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
     { name: 'rose', values: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] },
 ];
+
+// Quick action button configuration
+export const quickActions: QuickAction[] = [
+  {
+    id: 'white',
+    title: 'White color',
+    className: 'bg-white border border-gray-200',
+    icon: false,
+    colorClass: 'white'
+  },
+  {
+    id: 'black',
+    title: 'Black color',
+    className: 'bg-black',
+    icon: false,
+    colorClass: 'black'
+  },
+  {
+    id: 'remove',
+    title: 'Remove color',
+    className: 'bg-gray-200',
+    icon: true,
+    colorClass: 'none'
+  }
+];
+
+// Available opacity options
+export const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+// Border width options (in pixels)
+export const MAX_BORDER_WIDTH = 12;
+export const MIN_BORDER_WIDTH = 0;

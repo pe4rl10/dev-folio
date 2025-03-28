@@ -1,4 +1,4 @@
-import React, { ReactNode, createContext, use, useEffect, useMemo, useState } from 'react';
+import React, { ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { createSection, deleteSection, getSections, updateSection } from '../services/sectionService';
 import { Section } from '../types';
 
@@ -49,11 +49,11 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
     fetchSections();
   }, []);
 
-  const refreshSections = async () => {
+  const refreshSections = useCallback(async () => {
     await fetchSections();
-  };
+  }, []);
 
-  const addSection = async (sectionData: Omit<Section, 'id' | 'docId'>) => {
+  const addSection = useCallback(async (sectionData: Omit<Section, 'id' | 'docId'>) => {
     try {
       const newSection = await createSection(sectionData);
       setSections(prevSections => [...prevSections, newSection]);
@@ -63,9 +63,9 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
       setError('Failed to create section. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
-  const updateSectionById = async (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
+  const updateSectionById = useCallback(async (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
     try {
       await updateSection(docId, data);
       setSections(prevSections => 
@@ -78,9 +78,9 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
       setError('Failed to update section. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
-  const deleteSectionById = async (docId: string) => {
+  const deleteSectionById = useCallback(async (docId: string) => {
     try {
       await deleteSection(docId);
       setSections(prevSections => prevSections.filter(section => section.docId !== docId));
@@ -89,7 +89,7 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
       setError('Failed to delete section. Please try again.');
       throw err;
     }
-  };
+  }, []);
 
   const value = useMemo(() => ({
     sections,
@@ -99,7 +99,7 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
     addSection,
     updateSectionById,
     deleteSectionById
-  }), [sections, isLoading, error, refreshSections]);
+  }), [sections, isLoading, error, refreshSections, addSection, updateSectionById, deleteSectionById]);
 
   return (
     <SectionContext value={value}>

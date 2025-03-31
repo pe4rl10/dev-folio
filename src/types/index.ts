@@ -69,6 +69,29 @@ export interface ColorPalette {
   values: string[];
 }
 
+export type QuickActionId = 'white' | 'black' | 'remove';
+
+export interface QuickAction {
+  id: QuickActionId;
+  title: string;
+  className: string;
+  icon: boolean;
+  colorClass: string;
+}
+
+
+// Border direction types
+export type BorderDirection = "all" | "x" | "y" | "t" | "b" | "l" | "r";
+
+// Text transform options
+export type TextTransformOption =
+  | "uppercase"
+  | "lowercase"
+  | "capitalize"
+  | "normal-case";
+
+// Text decoration options
+export type TextDecorationOption = "underline" | "line-through" | "no-underline";
 
 export interface DesignEditorProps {
   name: string;

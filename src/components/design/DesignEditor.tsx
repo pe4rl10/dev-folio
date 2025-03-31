@@ -345,20 +345,9 @@ const DesignEditor = ({
       document.removeEventListener('fullscreenchange', handleFullScreenChange);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isEditorMaximized, isPreviewMaximized, handleToggleEditor, handleTogglePreview, toggleFullScreen]);
+  }, [handleToggleEditor, handleTogglePreview, toggleFullScreen]);
 
-  // Restore navbar before route changes
-  useEffect(() => {
-    return () => {
-      const navBar = document.querySelector('nav');
-      if (navBar) {
-        navBar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-        navBar.style.opacity = '1';
-        navBar.style.transform = 'translateY(0)';
-        navBar.style.pointerEvents = 'auto';
-      }
-    };
-  }, []);
+  
 
   return (
     <div className={`${isFullScreen ? 'mt-3' : 'mt-16'} bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full h-full`}>
@@ -409,7 +398,7 @@ const DesignEditor = ({
                 <div className="flex justify-between bg-gray-100 dark:bg-gray-700 h-10 sticky top-0 z-10">
                   <div className="flex flex-row justify-start items-center">
                     {name && (
-                      <h2 className="p-2 px-4 text-neutral-600 dark:text-gray-200 font-sans italic bg-gray-200 dark:bg-gray-600 border-r-2 rounded-e border-gray-300 dark:border-gray-500 max-lg:hidden">
+                      <h2 className="h-full p-2 px-4 text-neutral-600 dark:text-gray-200 font-sans italic bg-gray-200 dark:bg-gray-600 border-r-2 rounded-e border-gray-300 dark:border-gray-500 max-lg:hidden text-nowrap">
                         {name}.html
                       </h2>
                     )}

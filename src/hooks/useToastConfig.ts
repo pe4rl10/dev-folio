@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { ToastOptions } from 'react-toastify';
-import { useTheme } from './useTheme';
+import { useTheme } from '../context/ThemeContext';
 
 export const useToastConfig = () => {
   const { theme } = useTheme();

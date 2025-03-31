@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import { SectionProvider } from './context/SectionContext';
 import { DesignProvider } from './context/DesignContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Suspense, lazy, useEffect } from 'react';
 import { Navbar, ProtectedRoute, PageTransition, Loading } from './components';
 import AOS from 'aos';
@@ -39,17 +40,19 @@ const App = () => {
   return (
     <div>
       <Router>
-        <AuthProvider>
-          <SectionProvider>
-            <DesignProvider>
-              <Navbar/>
-              <Suspense fallback={<Loading/>}>
-                <AppRoutes />
-              </Suspense>
-              <ToastContainer {...toastConfig} />
-            </DesignProvider>
-          </SectionProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <SectionProvider>
+              <DesignProvider>
+                <Navbar/>
+                <Suspense fallback={<Loading/>}>
+                  <AppRoutes />
+                </Suspense>
+                <ToastContainer {...toastConfig} />
+              </DesignProvider>
+            </SectionProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </Router>
     </div>
   );

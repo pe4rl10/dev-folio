@@ -69,26 +69,27 @@ export interface ColorPalette {
   values: string[];
 }
 
-export type QuickActionId = 'white' | 'black' | 'remove';
 
-export interface QuickAction {
-  id: QuickActionId;
-  title: string;
-  className: string;
-  icon: boolean;
-  colorClass: string;
+export interface DesignEditorProps {
+  name: string;
+  setName: (name: string) => void;
+  html: string;
+  setHtml: (html: string) => void;
+  sectionId: number | undefined;
+  setSectionId: (sectionId: number | undefined) => void;
+  active: boolean;
+  setActive: (active: boolean) => void;
+  sections: Section[];
+  onSubmit: (e: React.FormEvent) => Promise<void>;
+  isSubmitting: boolean;
+  submitButtonText: string;
+  onCancel: () => void;
+  onBackToEditor: () => void;
+  fieldErrors: {
+    name: string;
+    html: string;
+    section: string;
+  };
+  showForm: boolean;
+  setShowForm: (show: boolean) => void;
 }
-
-
-// Border direction types
-export type BorderDirection = "all" | "x" | "y" | "t" | "b" | "l" | "r";
-
-// Text transform options
-export type TextTransformOption =
-  | "uppercase"
-  | "lowercase"
-  | "capitalize"
-  | "normal-case";
-
-// Text decoration options
-export type TextDecorationOption = "underline" | "line-through" | "no-underline";

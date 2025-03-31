@@ -14,3 +14,6 @@ export * from './template';
 
 // Auth components
 export * from './auth';
+
+// Builder components
+export * from './builder';

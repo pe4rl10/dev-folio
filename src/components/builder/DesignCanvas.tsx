@@ -7,7 +7,7 @@ import { useDesigns } from '../../context/DesignContext';
 import { useSections } from '../../context/SectionContext';
 import { getCanvasDesigns } from '../../services/canvasService';
 import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
-import ColorSelectionProvider from './ColorSelectionProvider';
+import ColorProvider from '../../context/ColorContext';
 import EditableToolbar from './EditableToolbar';
 import Loading from '../Loading';
 
@@ -210,7 +210,7 @@ const DesignCanvas = ({
   }
 
   return (
-    <ColorSelectionProvider>
+    <ColorProvider>
       <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full relative">
         <EditableToolbar />
         <div className="max-w-5xl mx-auto min-h-full">
@@ -290,7 +290,7 @@ const DesignCanvas = ({
           )}
         </div>
       </div>
-    </ColorSelectionProvider>
+    </ColorProvider>
   );
 };
 

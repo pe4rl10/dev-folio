@@ -19,7 +19,8 @@ import { db } from '../services/firebase';
 import { Collections } from '../services/collections';
 import { toast } from 'react-toastify';
 import { toastStyles } from "../styles/toast/toastStyles";
-import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas-pro';
+import { uploadCanvasImage } from "../services/supabase";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -40,6 +41,7 @@ const Builder = () => {
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [templateNameError, setTemplateNameError] = useState("");
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -224,7 +226,7 @@ const Builder = () => {
     URL.revokeObjectURL(url);
   };
 
-  const downloadImage = async () => {
+  const generatePreviewImage = async () => {
     try {
       if (!iframeRef.current) {
         toast.error('Preview not found. Please try again.', toastStyles.error);
@@ -251,24 +253,13 @@ const Builder = () => {
       // Add necessary styles
       const style = document.createElement('style');
       style.textContent = `
-        * {
-          -webkit-print-color-adjust: exact !important;
-          color-adjust: exact !important;
-          print-color-adjust: exact !important;
-          color: rgb(0, 0, 0) !important;
-          background-color: rgb(255, 255, 255) !important;
-        }
         body {
           margin: 0 !important;
           padding: 0 !important;
-          width: 100% !important;
-          height: 100% !important;
+          width: 100vw !important;
+          height: 100vh !important;
           overflow: hidden !important;
-          background-color: rgb(255, 255, 255) !important;
-        }
-        img {
-          max-width: 100% !important;
-          height: auto !important;
+          background-color: rgba(255, 255, 255) !important;
         }
       `;
       iframeDocument.head.appendChild(style);
@@ -287,10 +278,10 @@ const Builder = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
 
       const options = {
-        scale: 2,
+        scale: 0.75,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: 'rgb(255, 255, 255)',
+        backgroundColor: null, // Transparent background
         width: iframe.clientWidth,
         height: iframe.clientHeight,
         scrollX: 0,
@@ -301,12 +292,12 @@ const Builder = () => {
         y: 0,
         foreignObjectRendering: false,
         onclone: (clonedDoc: Document) => {
-          Array.from(clonedDoc.getElementsByTagName('*')).forEach((element: Element) => {
+                    Array.from(clonedDoc.getElementsByTagName('*')).forEach((element: Element) => {
             if (element instanceof HTMLElement) {
               element.style.opacity = '1';
               element.style.visibility = 'visible';
-              element.style.color = 'rgb(0, 0, 0)';
-              element.style.backgroundColor = 'rgb(255, 255, 255)';
+              element.style.color = 'rgba(0, 0, 0, 0)';
+              element.style.backgroundColor = 'rgba(0, 0, 0, 0)';
             }
           });
         }
@@ -315,11 +306,8 @@ const Builder = () => {
       try {
         const canvas = await html2canvas(iframeDocument.body, options);
         const dataUrl = canvas.toDataURL('image/png', 1.0);
-        
-        const link = document.createElement('a');
-        link.download = 'portfolio.png';
-        link.href = dataUrl;
-        link.click();
+        console.log('Generated image URL:', dataUrl);
+        setPreviewImage(dataUrl); // Set the preview image state
       } catch (error) {
         console.error('Error during canvas creation:', error);
         toast.error('Failed to create image. Please try again.', toastStyles.error);
@@ -350,6 +338,13 @@ const Builder = () => {
     }
   };
 
+  const handleGenerateTemplate = async () => {
+    if (!currentUser) return;
+    await generatePreviewImage();
+    setShowTemplateNameInput(true);
+    setTemplateNameError("");
+  }
+
   const handleSaveTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!currentUser) return;
@@ -362,7 +357,8 @@ const Builder = () => {
 
     try {
       //save the templates
-      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
+      const previewImageUrl = await uploadCanvasImage(previewImage!, templateName);
+      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null, previewImageUrl);
       setShowTemplateNameInput(false);
       setTemplateName("");
       setTemplateNameError("");
@@ -370,6 +366,7 @@ const Builder = () => {
     } catch (error) {
       console.error('Error saving template:', error);
       toast.error('Failed to save template. Please try again.', toastStyles.error);
+      throw new Error('Upload failed');
     }
   };
 
@@ -502,6 +499,10 @@ const Builder = () => {
                 </p>
               )}
             </div>
+            <div className="mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <p className="text-sm my-2 leading-4">Preview:</p>
+              <img src={previewImage!} alt="preview image" className="object-center object-cover" />
+            </div>
             <div className="flex justify-end gap-2">
               <button type="button"
                 onClick={() => {
@@ -573,16 +574,7 @@ const Builder = () => {
               </button>
               <button
                 type="button"
-                onClick={downloadImage}
-                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                aria-label="Download Image"
-                title="Download Image"
-              >
-                <FaDownload className="h-5 w-5 lg:h-6 lg:w-6" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowTemplateNameInput(true)}
+                onClick={handleGenerateTemplate}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                 aria-label="Save as Template"
                 title="Save as Template"

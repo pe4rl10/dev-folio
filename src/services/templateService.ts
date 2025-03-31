@@ -6,7 +6,7 @@ import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
 
 
 // Save a template
-export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null): Promise<void> => {
+export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null): Promise<void> => {
   try {
     const templateRef = doc(collection(db, Collections.TEMPLATES_COLLECTION));
     
@@ -43,6 +43,7 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
       id: templateRef.id,
       name,
       canvasDesigns: minimalDesigns,
+      previewImageUrl: previewImageUrl || null,
       createdAt: new Date(),
       userId,
       displayName: displayName || null

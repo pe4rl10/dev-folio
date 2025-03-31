@@ -30,11 +30,20 @@ const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate
   <div
     data-aos="fade-up"
     data-aos-delay={100 * index}
-    className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
+    className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group"
   >
-    <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-    </div>
+    {template.previewImageUrl && (
+      <img
+        src={template.previewImageUrl}
+        alt={template.name}
+        className="w-full h-43 object-cover object-center"
+      />
+    )}
+    {!template.previewImageUrl && (
+      <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      </div>
+    )}
     <div className="p-4">
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-semibold text-gray-900 dark:text-white">{template.name}</h3>

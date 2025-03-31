@@ -1,0 +1,56 @@
+import { createClient } from '@supabase/supabase-js';
+import { Buckets } from './buckets';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Missing Supabase credentials');
+}
+
+export const supabase = createClient(supabaseUrl, supabaseKey);
+
+export const uploadImage = async (file: File): Promise<string | null> => {
+  try {
+    const fileName = `${Date.now()}_${file.name}`;
+    
+    const { data, error } = await supabase.storage
+      .from(Buckets.TEMPLATE_BUCKET)
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+    if (error) {
+      console.error('Error uploading image:', error.message);
+      return null;
+    }
+    
+    // Get public URL
+    const { data: urlData } = supabase.storage
+      .from(Buckets.TEMPLATE_BUCKET)
+      .getPublicUrl(data.path);
+    
+    return urlData.publicUrl;
+  } catch (error) {
+    console.error('Error in upload function:', error);
+    return null;
+  }
+}; 
+
+export const uploadCanvasImage = async (dataUrl: string, fileName: string) => {
+    // Convert Base64 to Blob
+    const blob = await (await fetch(dataUrl)).blob();
+
+    // Create File from Blob
+    const file = new File([blob], `${fileName}_${Date.now()}.png`, { type: 'image/png' });
+
+    // Upload to Supabase
+    const imageUrl = await uploadImage(file);
+
+    if (imageUrl) {
+      return imageUrl;
+    } else {
+        console.error('Failed to upload image');
+        throw new Error('Upload failed');
+    }
+};

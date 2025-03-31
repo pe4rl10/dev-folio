@@ -1,23 +1,24 @@
-import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { doc, getDoc } from 'firebase/firestore';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FaImage } from "react-icons/fa";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from 'react-toastify';
-import { DesignCanvas, DesignSidebar, Loading, Modal } from "../components";
-import { DesignCanvasRef } from "../components/builder/DesignCanvas";
-import { useAuth } from "../context/AuthContext";
-import { useDesigns } from "../context/DesignContext";
-import { useSections } from "../context/SectionContext";
+import { useAuth, useDesigns, useSections } from "../context";
 import { useMediaQuery } from "../hooks";
+import DesignCanvas, { DesignCanvasRef } from "../components/builder/DesignCanvas";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
+import { DropResult, DragDropContext } from "@hello-pangea/dnd";
+import { doc, getDoc } from "firebase/firestore";
+import html2canvas from "html2canvas-pro";
+import { FaImage } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { Loading, DesignSidebar, Modal } from "../components";
 import { saveCanvasDesigns } from "../services/canvasService";
-import { Collections } from '../services/collections';
-import { db } from '../services/firebase';
+import { Collections } from "../services/collections";
+import { db } from "../services/firebase";
+import { uploadCanvasImage } from "../services/supabase";
 import { saveTemplate } from "../services/templateService";
 import { toastStyles } from "../styles/toast/toastStyles";
-import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML } from "../utils/generator";
+import { AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -27,6 +28,7 @@ const Builder = () => {
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const canvasRef = useRef<DesignCanvasRef>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
@@ -37,6 +39,7 @@ const Builder = () => {
   const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [templateNameError, setTemplateNameError] = useState("");
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
 
   // Toggle sidebar when mobile state changes
@@ -200,8 +203,8 @@ const Builder = () => {
       }, 300); // 300ms delay to match the modal fade-in animation
     });
   };
-  
-  // Add loading preview UI
+
+
   const closePreview = () => {
     setIsPreview(false);
     // Reapply editability after closing preview
@@ -233,6 +236,103 @@ const Builder = () => {
     URL.revokeObjectURL(url);
   };
 
+  const generatePreviewImage = async () => {
+    try {
+      if (!iframeRef.current) {
+        toast.error('Preview not found. Please try again.', toastStyles.error);
+        return;
+      }
+
+      const iframe = iframeRef.current;
+      
+      // Wait for iframe to load
+      await new Promise((resolve) => {
+        if (iframe.contentDocument?.readyState === 'complete') {
+          resolve(true);
+        } else {
+          iframe.onload = () => resolve(true);
+        }
+      });
+
+      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!iframeDocument) {
+        toast.error('Cannot access preview content. Please try again.', toastStyles.error);
+        return;
+      }
+
+      // Add necessary styles
+      const style = document.createElement('style');
+      style.textContent = `
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          overflow: hidden !important;
+          background-color: rgba(255, 255, 255) !important;
+        }
+      `;
+      iframeDocument.head.appendChild(style);
+
+      // Wait for all images to load
+      const images = iframeDocument.getElementsByTagName('img');
+      await Promise.all(Array.from(images).map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+        });
+      }));
+
+      // Add a small delay to ensure everything is rendered
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const options = {
+        scale: 0.75,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null, // Transparent background
+        width: iframe.clientWidth,
+        height: iframe.clientHeight,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: iframe.clientWidth,
+        windowHeight: iframe.clientHeight,
+        x: 0,
+        y: 0,
+        foreignObjectRendering: false,
+        onclone: (clonedDoc: Document) => {
+                    Array.from(clonedDoc.getElementsByTagName('*')).forEach((element: Element) => {
+            if (element instanceof HTMLElement) {
+              element.style.opacity = '1';
+              element.style.visibility = 'visible';
+              element.style.color = 'rgba(0, 0, 0, 0)';
+              element.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+            }
+          });
+        }
+      };
+
+      try {
+        const canvas = await html2canvas(iframeDocument.body, options);
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        console.log('Generated image URL:', dataUrl);
+        setPreviewImage(dataUrl); // Set the preview image state
+      } catch (error) {
+        console.error('Error during canvas creation:', error);
+        toast.error('Failed to create image. Please try again.', toastStyles.error);
+      } finally {
+        // Clean up
+        if (style.parentNode) {
+          style.parentNode.removeChild(style);
+        }
+      }
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      toast.error('Failed to download image. Please try again.', toastStyles.error);
+    }
+  };
+
   const handleSaveDesigns = async () => {
     if (!currentUser) return;
 
@@ -248,6 +348,13 @@ const Builder = () => {
     }
   };
 
+  const handleGenerateTemplate = async () => {
+    if (!currentUser) return;
+    await generatePreviewImage();
+    setShowTemplateNameInput(true);
+    setTemplateNameError("");
+  }
+
   const handleSaveTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!currentUser) return;
@@ -260,7 +367,8 @@ const Builder = () => {
 
     try {
       //save the templates
-      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null);
+      const previewImageUrl = await uploadCanvasImage(previewImage!, templateName);
+      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null, previewImageUrl);
       setShowTemplateNameInput(false);
       setTemplateName("");
       setTemplateNameError("");
@@ -268,6 +376,7 @@ const Builder = () => {
     } catch (error) {
       console.error('Error saving template:', error);
       toast.error('Failed to save template. Please try again.', toastStyles.error);
+      throw new Error('Upload failed');
     }
   };
 
@@ -400,6 +509,10 @@ const Builder = () => {
                 </p>
               )}
             </div>
+            <div className="mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <p className="text-sm my-2 leading-4">Preview:</p>
+              <img src={previewImage!} alt="preview image" className="object-center object-cover" />
+            </div>
             <div className="flex justify-end gap-2">
               <button type="button"
                 onClick={() => {
@@ -482,7 +595,7 @@ const Builder = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowTemplateNameInput(true)}
+                    onClick={handleGenerateTemplate}
                     className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                     aria-label="Save as Template"
                     title="Save as Template"
@@ -511,10 +624,11 @@ const Builder = () => {
                     </div>
                   ) : (
                     <iframe
+                      ref={iframeRef}
                       srcDoc={previewHTML}
                       title="Portfolio Preview"
                       className="w-full h-full border-0 bg-white"
-                      sandbox="allow-scripts"
+                      sandbox="allow-scripts allow-same-origin"
                     />
                   )}
                 </motion.div>
@@ -522,6 +636,7 @@ const Builder = () => {
             )}
           </AnimatePresence>
         )}
+
       </div>
     </DragDropContext>
   );

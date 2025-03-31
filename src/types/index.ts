@@ -59,6 +59,7 @@ export interface Template {
   id: string;
   name: string;
   canvasDesigns: { [key: string]: StoredTemplateDesign | null };
+  previewImageUrl?: string | null;
   createdAt: Date;
   userId: string;
   displayName: string | null;

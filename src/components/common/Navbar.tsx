@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useAuth, useTheme } from '../../context';
 import { FiSun, FiMoon } from 'react-icons/fi';
 
 const Navbar = () => {

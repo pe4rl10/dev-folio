@@ -1,8 +1,7 @@
 import { createContext, useState, useEffect, ReactNode, useMemo, use } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../services/firebase';
 import { User } from '../types';
-import { getCurrentUser, signOut as authSignOut } from '../services/authService';
+import { auth, getCurrentUser, signOut as authSignOut } from '../services';
 
 interface AuthContextType {
   currentUser: User | null;

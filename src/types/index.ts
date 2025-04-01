@@ -94,6 +94,8 @@ export type TextTransformOption =
 // Text decoration options
 export type TextDecorationOption = "underline" | "line-through" | "no-underline";
 
+export type ThemeType = 'light' | 'dark';
+
 export interface DesignEditorProps {
   name: string;
   setName: (name: string) => void;

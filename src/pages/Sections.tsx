@@ -1,15 +1,11 @@
 import { useEffect } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
-import Modal from '../components/Modal';
-import SectionCard from '../components/SectionCard';
-import SectionForm from '../components/SectionForm';
-import { useAuth } from '../context/AuthContext';
-import { useSections } from '../context/SectionContext';
+import { Modal, SectionCard, SectionForm, Loading } from '../components';
+import { useAuth, useSections } from '../context';
 import { Section } from '../types';
 import { useState } from 'react';
 import AOS from 'aos';
-import { Loading } from '../components';
 
 // Extend Window interface to include AOS
 declare global {

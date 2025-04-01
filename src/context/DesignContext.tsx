@@ -1,5 +1,5 @@
 import React, { createContext, ReactNode, use, useCallback, useEffect, useMemo, useState } from 'react';
-import { createDesign, deleteDesign, getDesigns, updateDesign } from '../services/designService';
+import { createDesign, deleteDesign, getDesigns, updateDesign } from '../services';
 import { Design } from '../types';
 
 interface DesignContextType {
@@ -27,7 +27,7 @@ interface DesignProviderProps {
   children: ReactNode;
 }
 
-export const DesignProvider: React.FC<DesignProviderProps> = ({ children }) => {
+export const DesignProvider = ({ children }: DesignProviderProps) => {
   const [designs, setDesigns] = useState<Design[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

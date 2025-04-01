@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Design } from '../../types';
-import { useDesigns } from '../../context/DesignContext';
+import { useDesigns } from '../../context';
 import { FaEye, FaPencilAlt, FaTrash, FaCode, FaExpand } from 'react-icons/fa';
-import Modal from '../Modal';
+import { Modal } from '../common';
 
 interface DesignCardProps {
   design: Design;
   animationDelay?: number;
 }
 
-const DesignCard: React.FC<DesignCardProps> = ({ design, animationDelay = 0 }) => {
+const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
   const navigate = useNavigate();
   const { deleteDesignById, updateDesignById } = useDesigns();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);

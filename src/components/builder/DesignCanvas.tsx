@@ -2,14 +2,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle, useCallback } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { useDesigns } from '../../context/DesignContext';
-import { useSections } from '../../context/SectionContext';
-import { getCanvasDesigns } from '../../services/canvasService';
-import { makeTextElementsEditable, removeEditability } from '../../utils/editableContent';
-import ColorProvider from '../../context/ColorContext';
+import { useAuth, useDesigns, useSections } from '../../context';
+import { getCanvasDesigns } from '../../services';
+import { makeTextElementsEditable, removeEditability } from '../../utils';
 import EditableToolbar from './EditableToolbar';
-import Loading from '../Loading';
+import { Loading } from '../common';
+import { ColorProvider } from '../../context';
 
 interface DesignCanvasProps {
   activeSections: Section[];

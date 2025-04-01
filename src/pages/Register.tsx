@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { registerUser } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
+import { registerUser } from '../services';
+import { useAuth } from '../context';
 import { FaEnvelope, FaLock, FaUser, FaArrowRight } from 'react-icons/fa';
-import AnimatedBackground from '../components/auth/AnimatedBackground';
+import { AnimatedBackground } from '../components';
 
 
 const Register = () => {

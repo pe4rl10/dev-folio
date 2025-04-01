@@ -1,7 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth, useDesigns, useSections } from "../context";
 import { useMediaQuery } from "../hooks";
-import DesignCanvas, { DesignCanvasRef } from "../components/builder/DesignCanvas";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
 import { DropResult, DragDropContext } from "@hello-pangea/dnd";
@@ -9,16 +8,12 @@ import { doc, getDoc } from "firebase/firestore";
 import html2canvas from "html2canvas-pro";
 import { FaImage } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { Loading, DesignSidebar, Modal } from "../components";
-import { saveCanvasDesigns } from "../services/canvasService";
-import { Collections } from "../services/collections";
-import { db } from "../services/firebase";
-import { uploadCanvasImage } from "../services/supabase";
-import { saveTemplate } from "../services/templateService";
-import { toastStyles } from "../styles/toast/toastStyles";
-import { generateHTML } from "../utils/generator";
-import { AnimatePresence } from "framer-motion";
-import { motion } from "framer-motion";
+import { Loading, DesignSidebar, Modal, DesignCanvas } from "../components";
+import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
+import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
+import { toastStyles } from "../styles";
+import { generateHTML } from "../utils";
+import { motion, AnimatePresence } from "framer-motion";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();

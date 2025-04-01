@@ -3,8 +3,6 @@ import { db } from './firebase';
 import { Collections } from './collections';
 import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
 
-
-
 // Save a template
 export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null): Promise<void> => {
   try {

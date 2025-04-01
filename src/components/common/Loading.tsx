@@ -1,12 +1,10 @@
-import React from 'react';
-
 interface LoadingProps {
   message?: string;
 }
 
-const Loading: React.FC<LoadingProps> = ({ 
+const Loading = ({ 
   message = 'Loading...'
-}) => {
+} : LoadingProps) => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen">
       <div className="animate-spin text-blue-600 mb-4">

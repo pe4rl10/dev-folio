@@ -1,8 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { SectionProvider } from './context/SectionContext';
-import { DesignProvider } from './context/DesignContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider, ThemeProvider, SectionProvider, DesignProvider } from './context';
 import { Suspense, lazy, useEffect } from 'react';
 import { Navbar, ProtectedRoute, PageTransition, Loading } from './components';
 import AOS from 'aos';

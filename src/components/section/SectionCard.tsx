@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { updateSection, deleteSection } from '../services/sectionService';
+import { updateSection, deleteSection } from '../../services';
 import { FiTrash2, FiEdit, FiCheck, FiX } from 'react-icons/fi';
-import { Section } from '../types';
-import Modal from './Modal';
+import { Section } from '../../types';
+import { Modal } from '../common';
 
 interface SectionCardProps {
   section: Section;

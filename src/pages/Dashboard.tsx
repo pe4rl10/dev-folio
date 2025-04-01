@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { getAllTemplates, deleteTemplate } from "../services/templateService";
+import { useAuth } from "../context";
+import { getAllTemplates, deleteTemplate } from "../services";
 import { Template } from "../types";
 import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
-import Loading from "../components/Loading";
-import TemplateCard, { EmptyTemplateState } from "../components/template/TemplateCard";
-import Modal from "../components/Modal";
+import { EmptyTemplateState, Loading, Modal, TemplateCard } from "../components";
 import AOS from 'aos';
 
 const Dashboard = () => {

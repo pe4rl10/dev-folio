@@ -13,15 +13,15 @@ import { IoMdColorFill } from "react-icons/io";
 import { IoText } from "react-icons/io5";
 import { MdOutlineFormatColorText } from "react-icons/md";
 import { colorPalette, MAX_BORDER_WIDTH, MIN_BORDER_WIDTH, opacityValues, quickActions } from "../../constants";
+import { useColorSelection } from "../../context";
 import { BorderDirection, QuickActionId, TextDecorationOption, TextTransformOption } from "../../types";
-import { getColorClass, getPreviewClass } from "../../utils/toolbarHelper";
-import { useColorSelection } from "../../context/ColorContext";
+import { getColorClass, getPreviewClass } from "../../utils";
 
 interface EditableToolbarProps {
   onClose?: () => void;
 }
 
-const EditableToolbar: React.FC<EditableToolbarProps> = ({ onClose }) => {
+const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const { selectElement, currentElement, currentColors, applyBorderWidth, handleDirectColorApply } = useColorSelection();
   const toolbarRef = useRef<HTMLDivElement>(null);

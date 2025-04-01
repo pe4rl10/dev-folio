@@ -11,11 +11,10 @@ import {
   PanelGroup,
   PanelResizeHandle,
 } from "react-resizable-panels";
-import { useTheme } from "../../context/ThemeContext";
-import { useScrollPosition } from "../../hooks/useScrollPosition";
+import { useTheme } from "../../context";
+import { useScrollPosition, useMediaQuery } from "../../hooks";
 import { DesignEditorProps } from "../../types";
-import Modal from "../Modal";
-import { useMediaQuery } from "../../hooks";
+import { Modal } from "../common";
 
 // Extend Window interface for Monaco
 declare global {

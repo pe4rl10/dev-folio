@@ -12,7 +12,7 @@ import {
   ColorType,
   findTargetElement,
   getCurrentColors,
-} from "../utils/colorSelector";
+} from "../utils";
 import { ColorPicker } from "../components";
 
 interface ColorContextType {
@@ -47,9 +47,9 @@ interface ColorSelectionProviderProps {
   children: React.ReactNode;
 }
 
-const ColorProvider: React.FC<ColorSelectionProviderProps> = ({
+export const ColorProvider = ({
   children,
-}) => {
+}: ColorSelectionProviderProps) => {
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(null);
   const [currentContainer, setCurrentContainer] = useState<HTMLElement | null>(null);
@@ -326,5 +326,3 @@ const ColorProvider: React.FC<ColorSelectionProviderProps> = ({
     </ColorContext>
   );
 };
-
-export default ColorProvider;

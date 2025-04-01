@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { useDesigns } from '../context/DesignContext';
-import { useSections } from '../context/SectionContext';
-import { useAuth } from '../context/AuthContext';
+import { useDesigns, useSections, useAuth } from '../context';
 import { Design } from '../types';
-import DesignEditor from '../components/design/DesignEditor';
+import { DesignEditor } from '../components';
 
 const EditDesign = () => {
   const navigate = useNavigate();

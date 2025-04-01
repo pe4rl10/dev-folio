@@ -54,8 +54,8 @@ export const quickActions: QuickAction[] = [
 ];
 
 // Available opacity options
-export const opacityValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+export const opacityValues : number[] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
 // Border width options (in pixels)
-export const MAX_BORDER_WIDTH = 12;
-export const MIN_BORDER_WIDTH = 0;
+export const MAX_BORDER_WIDTH: number = 12;
+export const MIN_BORDER_WIDTH: number = 0;

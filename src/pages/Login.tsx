@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { signIn } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
+import { signIn } from '../services';
+import { useAuth } from '../context';
 import { FaEnvelope, FaLock, FaArrowRight } from 'react-icons/fa';
-import AnimatedBackground from '../components/auth/AnimatedBackground';
-
-
+import { AnimatedBackground } from '../components';
 
 const Login = () => {
   const [email, setEmail] = useState('');

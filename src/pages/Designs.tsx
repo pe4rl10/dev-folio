@@ -1,8 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useSections } from '../context/SectionContext';
-import { useDesigns } from '../context/DesignContext';
+import { useAuth, useSections, useDesigns } from '../context';
 import { DesignCard, Loading } from '../components';
 import { Design } from '../types';
 import { FiPlus, FiChevronDown, FiFilter } from 'react-icons/fi';

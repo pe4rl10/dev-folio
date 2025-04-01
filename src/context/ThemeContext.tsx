@@ -1,6 +1,5 @@
-import { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-
-type ThemeType = 'light' | 'dark';
+import { createContext, useState, use, useEffect, ReactNode, useMemo, useCallback } from 'react';
+import { ThemeType } from '../types';
 
 interface ThemeContextType {
   theme: ThemeType;
@@ -27,20 +26,22 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(prevTheme => prevTheme === "dark" ? "light" : "dark");
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext value={contextValue}>
       {children}
-    </ThemeContext.Provider>
+    </ThemeContext>
   );
 };
 
 // Custom hook to use the theme context
 export const useTheme = () => {
-  const context = useContext(ThemeContext);
+  const context = use(ThemeContext);
   if (context === undefined) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }

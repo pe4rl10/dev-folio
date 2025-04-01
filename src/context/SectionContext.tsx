@@ -1,5 +1,5 @@
 import React, { ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
-import { createSection, deleteSection, getSections, updateSection } from '../services/sectionService';
+import { createSection, deleteSection, getSections, updateSection } from '../services';
 import { Section } from '../types';
 
 interface SectionContextType {
@@ -26,7 +26,7 @@ interface SectionProviderProps {
   children: ReactNode;
 }
 
-export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) => {
+export const SectionProvider = ({ children }: SectionProviderProps) => {
   const [sections, setSections] = useState<Section[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,9 +107,3 @@ export const SectionProvider: React.FC<SectionProviderProps> = ({ children }) =>
     </SectionContext>
   );
 };
-
-
-
-
-
-

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { resetPassword } from '../services/authService';
+import { resetPassword } from '../services';
 import { FaEnvelope, FaArrowRight } from 'react-icons/fa';
-import AnimatedBackground from '../components/auth/AnimatedBackground';
+import { AnimatedBackground } from '../components';
 
 
 const ResetPassword = () => {

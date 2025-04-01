@@ -8,7 +8,7 @@ import { doc, getDoc } from "firebase/firestore";
 import html2canvas from "html2canvas-pro";
 import { FaImage } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { Loading, DesignSidebar, Modal, DesignCanvas } from "../components";
+import { Loading, BuilderSidebar, Modal, DesignCanvas } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
 import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
 import { toastStyles } from "../styles";
@@ -28,6 +28,7 @@ const Builder = () => {
   const [activeSections, setActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
+  const [imagesSidebarOpen, setImagesSidebarOpen] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
   const [templateName, setTemplateName] = useState("");
@@ -401,10 +402,10 @@ const Builder = () => {
           {/* Canvas Component */}
           <div
             onClick={handleCanvasClick}
-            className={`flex-1 transition-all duration-300 ${sidebarOpen
+            className={`flex-1 transition-all duration-300 ${sidebarOpen || imagesSidebarOpen
                 ? isMobile
                   ? "h-[55vh]"
-                  : "ml-[25rem]"
+                  : (imagesSidebarOpen ? "max-ultra-wide:ml-[30rem]" : "max-ultra-wide:ml-[25rem]")
                 : isMobile
                   ? "h-full"
                   : "ml-14"
@@ -421,10 +422,21 @@ const Builder = () => {
           </div>
 
           {/* Sidebar Component */}
-          <DesignSidebar
+          <BuilderSidebar
             activeSections={activeSections}
             sidebarOpen={sidebarOpen}
+            imagesSidebarOpen={imagesSidebarOpen}
             getDesignsBySectionId={getDesignsBySectionId}
+            onToggleImagesSidebar={() => { 
+              setImagesSidebarOpen(!imagesSidebarOpen);
+              // Use a layout effect to ensure contenteditable is preserved
+              // This runs synchronously after DOM mutations but before browser paint
+              requestAnimationFrame(() => {
+                if (canvasRef.current) {
+                  canvasRef.current.reapplyEditability();
+                }
+              });
+            }}
             onToggleSidebar={() => {
               setSidebarOpen(!sidebarOpen);
               // Use a layout effect to ensure contenteditable is preserved

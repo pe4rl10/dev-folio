@@ -21,7 +21,7 @@ const PermanentSidebar = ({
         ${
           isMobile
             ? "h-20 w-full bg-gray-800 dark:bg-gray-950 flex justify-center items-center gap-10 shadow-lg z-50"
-            : "w-16 bg-gray-800 dark:bg-gray-950 flex flex-col items-center py-4 shadow-lg z-50"
+            : "w-16 bg-gray-800 dark:bg-gray-950 flex flex-col gap-4 items-center py-4 shadow-lg z-50"
         }
       `}
     >

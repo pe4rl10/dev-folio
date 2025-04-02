@@ -32,6 +32,7 @@ const BuilderSidebar = ({
       `}
       style={{ zIndex: 50 }}
     >
+      {/* main permanent sidebar */}
       <PermanentSidebar
         sidebarOpen={sidebarOpen}
         imagesSidebarOpen={imagesSidebarOpen}
@@ -40,6 +41,7 @@ const BuilderSidebar = ({
         isMobile={isMobile}
       />
 
+      {/* expandable sidebars */}
       <ImagesSidebar
         isOpen={imagesSidebarOpen}
         onClose={onToggleImagesSidebar}

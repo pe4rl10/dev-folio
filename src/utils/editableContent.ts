@@ -89,9 +89,24 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
         }
       };
       
+      // Prevent dragged items from being dropped into contenteditable elements
+      const preventDragOver = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      };
+      
+      const preventDrop = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      };
+      
       // Add event listeners with capture
       element.addEventListener('mousedown', preventRightClickDefault, true);
       element.addEventListener('focus', preventFocusOnRightClick, true);
+      element.addEventListener('dragover', preventDragOver, true);
+      element.addEventListener('drop', preventDrop, true);
       
       // Store handlers for cleanup
       if (typeof window !== 'undefined') {
@@ -102,7 +117,9 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
         // Store the handlers with the element as the key
         window.__editableHandlers.set(element, {
           mousedown: preventRightClickDefault,
-          focus: preventFocusOnRightClick
+          focus: preventFocusOnRightClick,
+          dragover: preventDragOver,
+          drop: preventDrop
         });
       }
       
@@ -146,9 +163,24 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
         }
       };
       
+      // Prevent dragged items from being dropped into contenteditable elements
+      const preventDragOver = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      };
+      
+      const preventDrop = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      };
+      
       // Add event listeners with capture
       element.addEventListener('mousedown', preventRightClickDefault, true);
       element.addEventListener('focus', preventFocusOnRightClick, true);
+      element.addEventListener('dragover', preventDragOver, true);
+      element.addEventListener('drop', preventDrop, true);
       
       // Store handlers for cleanup
       if (typeof window !== 'undefined') {
@@ -159,7 +191,9 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
         // Store the handlers with the element as the key
         window.__editableHandlers.set(element, {
           mousedown: preventRightClickDefault,
-          focus: preventFocusOnRightClick
+          focus: preventFocusOnRightClick,
+          dragover: preventDragOver,
+          drop: preventDrop
         });
       }
       
@@ -195,6 +229,8 @@ declare global {
     __editableHandlers?: WeakMap<Element, {
       mousedown: EventListener;
       focus: EventListener;
+      dragover: EventListener;
+      drop: EventListener;
     }>;
     __mouseTrackingHandlers?: WeakMap<Element, {
       mousedown: EventListener;
@@ -236,6 +272,8 @@ export const removeEditability = (containerElement: HTMLElement): void => {
         if (handlers) {
           element.removeEventListener('mousedown', handlers.mousedown, true);
           element.removeEventListener('focus', handlers.focus, true);
+          element.removeEventListener('dragover', handlers.dragover, true);
+          element.removeEventListener('drop', handlers.drop, true);
           window.__editableHandlers.delete(element);
         }
       }
@@ -372,7 +410,8 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
   const elementsWithDataAttrs = tempDiv.querySelectorAll(
     '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], ' +
     '[data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], ' +
-    '[data-original-outline], [data-original-outline-offset], [data-right-click-handlers]'
+    '[data-original-outline], [data-original-outline-offset], [data-right-click-handlers], ' +
+    '[data-mouse-tracking-added]'
   );
   
   elementsWithDataAttrs.forEach(element => {
@@ -386,6 +425,7 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
     element.removeAttribute('data-original-outline');
     element.removeAttribute('data-original-outline-offset');
     element.removeAttribute('data-right-click-handlers');
+    element.removeAttribute('data-mouse-tracking-added');
     
     element.classList.remove('prevent-right-click-focus');
 

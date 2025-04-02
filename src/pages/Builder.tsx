@@ -173,7 +173,6 @@ const Builder = () => {
         }
       }
     }
-    // We've removed the canvas-to-canvas drag functionality
   };
 
   const removeDesignFromCanvas = (sectionName: string) => {

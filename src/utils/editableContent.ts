@@ -372,7 +372,7 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
   const elementsWithDataAttrs = tempDiv.querySelectorAll(
     '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], ' +
     '[data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], ' +
-    '[data-original-outline], [data-original-outline-offset]'
+    '[data-original-outline], [data-original-outline-offset], [data-right-click-handlers]'
   );
   
   elementsWithDataAttrs.forEach(element => {
@@ -385,7 +385,10 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
     element.removeAttribute('data-color-editing');
     element.removeAttribute('data-original-outline');
     element.removeAttribute('data-original-outline-offset');
+    element.removeAttribute('data-right-click-handlers');
     
+    element.classList.remove('prevent-right-click-focus');
+
     (element as HTMLElement).style.removeProperty('pointer-events');
     (element as HTMLElement).style.removeProperty('cursor');
     (element as HTMLElement).style.removeProperty('outline');

@@ -51,6 +51,28 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
     }
   };
 
+  // Handle native drag start
+  const handleDragStart = (event: React.DragEvent<HTMLImageElement>, image: UploadedImage) => {
+    // Set the drag image (optional, uses the default otherwise)
+    if (event.dataTransfer && event.target instanceof HTMLImageElement) {
+      // Create a clone of the image for drag ghost
+      const img = event.target;
+      event.dataTransfer.setDragImage(img, 10, 10);
+      
+      // Set the data to be transferred
+      event.dataTransfer.setData('text/plain', image.src);
+      event.dataTransfer.effectAllowed = 'copyMove';
+      
+      // Add a class to the element being dragged
+      event.currentTarget.classList.add('dragging');
+    }
+  };
+
+  // Handle drag end
+  const handleDragEnd = (event: React.DragEvent<HTMLImageElement>) => {
+    event.currentTarget.classList.remove('dragging');
+  };
+
   return (
     <div
       className={`
@@ -103,12 +125,15 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             {uploadedImages.map((image) => (
               <div
                 key={image.id}
-                className="relative rounded-sm overflow-hidden bg-checkered flex-1 min-w-[100px] max-w-[300px]"
+                className="image-item bg-checkered"
               >
                 <img
                   src={image.src}
                   alt={image.name}
-                  className="w-full h-full object-cover"
+                  className="rounded-md"
+                  draggable="true"
+                  onDragStart={(e) => handleDragStart(e, image)}
+                  onDragEnd={handleDragEnd}
                 />
               </div>
             ))}

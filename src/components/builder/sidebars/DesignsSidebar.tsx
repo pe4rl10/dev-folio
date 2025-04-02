@@ -48,7 +48,7 @@ const DesignsSidebar = ({
   return (
     <div
       className={`
-        bg-gray-100 dark:bg-gray-800 overflow-hidden shadow-lg z-40 flex-nowrap text-nowrap transform transition-transform duration-300 ease-in-out
+        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 flex-nowrap text-nowrap transform transition-transform duration-300 ease-in-out
         ${
           isMobile
             ? `fixed bottom-16 w-full h-[35vh] shadow-black shadow-sidebar ${

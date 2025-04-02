@@ -12,7 +12,7 @@ export const supabase = createClient(supabaseUrl, supabaseKey);
 
 export const uploadImage = async (file: File): Promise<string | null> => {
   try {
-    const fileName = `${Date.now()}_${file.name}`;
+    const fileName = `${file.name}_${Date.now()}`;
     
     const { data, error } = await supabase.storage
       .from(Buckets.TEMPLATE_BUCKET)
@@ -53,4 +53,31 @@ export const uploadCanvasImage = async (dataUrl: string, fileName: string) => {
         console.error('Failed to upload image');
         throw new Error('Upload failed');
     }
+};
+
+export const uploadUserImage = async (file: File): Promise<string | null> => {
+  try {
+    const fileName = `${file.name}_${Date.now()}`;
+    
+    const { data, error } = await supabase.storage
+      .from(Buckets.UPLOADED_IMAGES_BUCKET)
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+    if (error) {
+      console.error('Error uploading image:', error.message);
+      return null;
+    }
+    
+    // Get public URL
+    const { data: urlData } = supabase.storage
+      .from(Buckets.UPLOADED_IMAGES_BUCKET)
+      .getPublicUrl(data.path);
+    
+    return urlData.publicUrl;
+  } catch (error) {
+    console.error('Error in upload function:', error);
+    return null;
+  }
 };

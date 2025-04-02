@@ -1,0 +1,171 @@
+import { useNavigate } from "react-router-dom";
+import { Section, Design } from "../../../types";
+import { Droppable, Draggable } from "@hello-pangea/dnd";
+import { FaGripVertical, FaChevronDown } from "react-icons/fa";
+import { RxCross1 } from "react-icons/rx";
+import { useState, useRef } from "react";
+
+interface DesignsSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isMobile: boolean;
+  activeSections: Section[];
+  getDesignsBySectionId: (sectionId: number) => Design[];
+}
+
+const DesignsSidebar = ({
+  isOpen,
+  onClose,
+  isMobile,
+  activeSections,
+  getDesignsBySectionId,
+}: DesignsSidebarProps) => {
+  const navigate = useNavigate();
+  const initializedRef = useRef<Record<number, boolean>>({});
+  const [collapsedSections, setCollapsedSections] = useState<Record<number, boolean>>({});
+
+  const isCollapsed = (sectionId: number): boolean => {
+    if (initializedRef.current[sectionId] === undefined) {
+      initializedRef.current[sectionId] = true;
+      setCollapsedSections((prev) => ({
+        ...prev,
+        [sectionId]: true,
+      }));
+      return true;
+    }
+    return collapsedSections[sectionId] !== false;
+  };
+
+  const toggleSection = (sectionId: number) => {
+    const newValue = !isCollapsed(sectionId);
+    initializedRef.current[sectionId] = true;
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [sectionId]: newValue,
+    }));
+  };
+
+  return (
+    <div
+      className={`
+        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 flex-nowrap text-nowrap transform transition-transform duration-300 ease-in-out
+        ${
+          isMobile
+            ? `fixed bottom-16 w-full h-[35vh] shadow-black shadow-sidebar ${
+                isOpen ? "translate-y-0" : "translate-y-full"
+              }`
+            : `fixed left-16 w-84 h-screen ${
+                isOpen ? "translate-x-0" : "-translate-x-full"
+              }`
+        }
+      `}
+    >
+      <div className="flex items-center justify-between sticky top-0 bg-gray-100 dark:bg-gray-800 px-4 py-3 z-10 shadow-3xl">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-white">
+          Design Elements
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
+          aria-label="Close sidebar"
+        >
+          <RxCross1 size={20} />
+        </button>
+      </div>
+      <div className="p-4 h-full overflow-y-auto pb-23 lg:pb-35">
+        {activeSections.length === 0 ? (
+          <div className="p-4 text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+            <p>No active sections found</p>
+            <button
+              type="button"
+              onClick={() => navigate("/sections")}
+              className="mt-2 px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+            >
+              Go to Sections
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {activeSections.map((section) => {
+              const sectionDesigns = getDesignsBySectionId(section.id);
+              const collapsed = isCollapsed(section.id);
+
+              return (
+                <div
+                  key={section.docId}
+                  className={`bg-white dark:bg-gray-700 rounded-lg shadow transition-all duration-300 ease-in-out ${
+                    collapsed ? "p-3 pb-1.5" : "p-4"
+                  }`}
+                >
+                  <div
+                    className="flex items-center justify-between cursor-pointer mb-2 p-2 rounded-md group transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-600"
+                    onClick={() => toggleSection(section.id)}
+                  >
+                    <h3 className="font-medium text-gray-800 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">
+                      {section.name}
+                    </h3>
+                    <div
+                      className={`transform transition-transform duration-200 ${
+                        !collapsed ? "rotate-180" : ""
+                      }`}
+                    >
+                      <FaChevronDown className="text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300" />
+                    </div>
+                  </div>
+
+                  <div
+                    className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                      collapsed ? "max-h-0 opacity-0" : "max-h-[1500px] opacity-100"
+                    }`}
+                  >
+                    {sectionDesigns.length === 0 ? (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 p-2">
+                        No designs available
+                      </p>
+                    ) : (
+                      <Droppable droppableId={`sidebar-${section.name}`} isDropDisabled={true}>
+                        {(provided) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.droppableProps}
+                            className="space-y-2"
+                          >
+                            {sectionDesigns.map((design, index) => (
+                              <Draggable
+                                key={design.docId}
+                                draggableId={design.docId || `design-${design.id}`}
+                                index={index}
+                              >
+                                {(provided) => (
+                                  <div
+                                    ref={provided.innerRef}
+                                    {...provided.draggableProps}
+                                    {...provided.dragHandleProps}
+                                    className="bg-gray-50 dark:bg-gray-600 p-2 rounded border border-gray-200 dark:border-gray-500 flex items-center"
+                                  >
+                                    <FaGripVertical className="text-gray-400 mr-2" />
+                                    <span className="text-gray-700 dark:text-gray-200">
+                                      {design.name}
+                                    </span>
+                                  </div>
+                                )}
+                              </Draggable>
+                            ))}
+                            {provided.placeholder}
+                          </div>
+                        )}
+                      </Droppable>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DesignsSidebar; 

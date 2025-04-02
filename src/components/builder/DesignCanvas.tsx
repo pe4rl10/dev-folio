@@ -4,7 +4,7 @@ import { Droppable } from '@hello-pangea/dnd';
 import { useEffect, useRef, useImperativeHandle, useCallback } from 'react';
 import { useAuth, useDesigns, useSections } from '../../context';
 import { getCanvasDesigns } from '../../services';
-import { makeTextElementsEditable, removeEditability } from '../../utils';
+import { makeTextElementsEditable, removeEditability, makeImagesDroppable, updateImageSrc } from '../../utils';
 import EditableToolbar from './EditableToolbar';
 import { Loading } from '../common';
 import { ColorProvider } from '../../context';
@@ -19,6 +19,7 @@ interface DesignCanvasProps {
 
 export interface DesignCanvasRef {
   reapplyEditability: () => void;
+  updateImageSrc: (imgId: string, imageUrl: string) => void;
 }
 
 const DesignCanvas = ({ 
@@ -52,7 +53,7 @@ const DesignCanvas = ({
     
     // Remove data attributes and inline styles related to interactivity
     const elementsWithDataAttrs = tempDiv.querySelectorAll(
-      '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], [data-original-outline], [data-original-outline-offset]'
+      '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], [data-original-outline], [data-original-outline-offset], [data-droppable-id], [data-dropzone-active]'
     );
     
     elementsWithDataAttrs.forEach(element => {
@@ -64,6 +65,8 @@ const DesignCanvas = ({
       element.removeAttribute('data-color-editing');
       element.removeAttribute('data-original-outline');
       element.removeAttribute('data-original-outline-offset');
+      element.removeAttribute('data-droppable-id');
+      element.removeAttribute('data-dropzone-active');
       
       (element as HTMLElement).style.pointerEvents = '';
       (element as HTMLElement).style.cursor = '';
@@ -90,28 +93,10 @@ const DesignCanvas = ({
     });
   }, [canvasDesigns, setCanvasDesigns, getCleanHtml]);
 
-  useEffect(() => {
-    const loadSavedDesigns = async () => {
-      if (!currentUser) return;
-      
-      // Only load saved designs if we're not creating a new portfolio or loading a template
-      const templateId = searchParams.get('template');
-      const isNewPortfolio = searchParams.get('new') === 'true';
-      
-      if (!templateId && !isNewPortfolio) {
-        try {
-          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
-          if (savedDesigns) {
-            setCanvasDesigns(savedDesigns);
-          }
-        } catch (error) {
-          console.error('Error loading saved designs:', error);
-        }
-      }
-    };
-
-    loadSavedDesigns();
-  }, [currentUser, designs, setCanvasDesigns, searchParams]);
+  // Function to update an image's src
+  const handleUpdateImageSrc = useCallback((imgId: string, imageUrl: string) => {
+    updateImageSrc(imgId, imageUrl, designRefs.current, updateDesignHtml);
+  }, [updateDesignHtml]);
 
   // Apply editability to designs when they're rendered
   useEffect(() => {
@@ -123,6 +108,7 @@ const DesignCanvas = ({
       const container = currentRefs[key];
       if (container) {
         makeTextElementsEditable(container);
+        makeImagesDroppable(container, handleUpdateImageSrc);
       }
     });
 
@@ -165,21 +151,23 @@ const DesignCanvas = ({
         }
       });
     };
-  }, [canvasDesigns, updateDesignHtml]);
+  }, [canvasDesigns, updateDesignHtml, handleUpdateImageSrc]);
 
   // Function to reapply editability to all designs
-  const reapplyEditability = () => {
+  const reapplyEditability = useCallback(() => {
     Object.keys(designRefs.current).forEach(key => {
       const container = designRefs.current[key];
       if (container) {
         makeTextElementsEditable(container);
+        makeImagesDroppable(container, handleUpdateImageSrc);
       }
     });
-  };
+  }, [handleUpdateImageSrc]);
 
   // Expose the reapplyEditability function through the ref
   useImperativeHandle(ref, () => ({
-    reapplyEditability
+    reapplyEditability,
+    updateImageSrc: handleUpdateImageSrc
   }));
 
   // When design HTML is injected, add data-design-container attribute
@@ -202,6 +190,29 @@ const DesignCanvas = ({
     
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const loadSavedDesigns = async () => {
+      if (!currentUser) return;
+      
+      // Only load saved designs if we're not creating a new portfolio or loading a template
+      const templateId = searchParams.get('template');
+      const isNewPortfolio = searchParams.get('new') === 'true';
+      
+      if (!templateId && !isNewPortfolio) {
+        try {
+          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
+          if (savedDesigns) {
+            setCanvasDesigns(savedDesigns);
+          }
+        } catch (error) {
+          console.error('Error loading saved designs:', error);
+        }
+      }
+    };
+
+    loadSavedDesigns();
+  }, [currentUser, designs, setCanvasDesigns, searchParams]);
 
   if (sectionsLoading) {
     return <Loading message='Loading sections...' />

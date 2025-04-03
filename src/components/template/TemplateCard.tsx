@@ -49,7 +49,7 @@ const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate
       <button
         type="button"
         onClick={() => onUseTemplate(template.id)}
-        className="w-full bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
+        className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
       >
         Use Template
       </button>

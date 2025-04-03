@@ -1,11 +1,20 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BiCopy } from "react-icons/bi";
+import { BsThreeDots } from "react-icons/bs";
+import { FiDownload } from "react-icons/fi";
+import { IoTrashOutline } from "react-icons/io5";
 import { RxCross1 } from "react-icons/rx";
+import { toast } from "react-toastify";
 import { useAuth } from "../../../context";
 import {
+  deleteImage,
   getUserImages,
-  uploadImage,
   UploadedImage,
+  uploadImage,
 } from "../../../services/uploadedImages";
+import { toastStyles } from "../../../styles";
+import { ImagesLoading } from "../../common";
+import { FaSearch } from "react-icons/fa";
 
 interface ImagesSidebarProps {
   isOpen: boolean;
@@ -16,27 +25,55 @@ interface ImagesSidebarProps {
 const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
   const { currentUser: user } = useAuth();
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
+  const [filteredImages, setFilteredImages] = useState<UploadedImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const [loadingImages, setLoadingImages] = useState(true);
+  const [searchImage, setSearchImage] = useState("");
+  const buttonRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
 
   const loadUserImages = useCallback(async () => {
     if (user) {
+      setLoadingImages(true);
       const images = await getUserImages(user.id);
       setUploadedImages(images);
+      setTimeout(() => {
+        setLoadingImages(false);
+      }, 1500);
     }
   }, [user]);
 
   useEffect(() => {
-    if (user && isOpen) {
+    if (user) {
       loadUserImages();
     }
-  }, [user, isOpen, loadUserImages]);
+  }, [user, loadUserImages]);
+
+  useEffect(() => {
+    if (searchImage) {
+      const filtered = uploadedImages.filter((image) =>
+        image.name.toLowerCase().includes(searchImage.toLowerCase())
+      );
+      setFilteredImages(filtered);
+    } else {
+      setFilteredImages(uploadedImages);
+    }
+  }, [searchImage, uploadedImages]);
 
   const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size exceeds 5MB", toastStyles.error);
+      return;
+    }
 
     setIsUploading(true);
     try {
@@ -52,26 +89,79 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
   };
 
   // Handle native drag start
-  const handleDragStart = (event: React.DragEvent<HTMLImageElement>, image: UploadedImage) => {
+  const handleDragStart = (
+    event: React.DragEvent<HTMLImageElement>,
+    image: UploadedImage
+  ) => {
+    setIsDragging(true);
     // Set the drag image (optional, uses the default otherwise)
     if (event.dataTransfer && event.target instanceof HTMLImageElement) {
       // Create a clone of the image for drag ghost
       const img = event.target;
       event.dataTransfer.setDragImage(img, 10, 10);
-      
+
       // Set the data to be transferred
-      event.dataTransfer.setData('text/plain', image.src);
-      event.dataTransfer.effectAllowed = 'copyMove';
-      
+      event.dataTransfer.setData("text/plain", image.src);
+      event.dataTransfer.effectAllowed = "copyMove";
+
       // Add a class to the element being dragged
-      event.currentTarget.classList.add('dragging');
+      event.currentTarget.classList.add("dragging");
     }
   };
 
   // Handle drag end
   const handleDragEnd = (event: React.DragEvent<HTMLImageElement>) => {
-    event.currentTarget.classList.remove('dragging');
+    setIsDragging(false);
+    event.currentTarget.classList.remove("dragging");
   };
+
+  const handleDownloadImage = async (imageUrl: string, imageName: string) => {
+    fetch(imageUrl)
+      .then((response) => response.blob()) // Convert image URL to Blob
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = imageName || "downloaded-image.png"; // Set default name if `image.name` is undefined
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url); // Clean up the object URL
+      })
+      .catch((error) =>
+        toast.error("Error downloading image:" + error, toastStyles.error)
+      );
+  };
+
+  const handleDeleteImage = async (imageId: string, imageUrl: string) => {
+    if (!user) return;
+
+    setIsDeleting(imageId);
+    try {
+      const success = await deleteImage(user.id, imageId, imageUrl);
+      if (success) {
+        setUploadedImages((prev) => prev.filter((img) => img.id !== imageId));
+      }
+    } catch (error) {
+      console.error("Error deleting image:", error);
+    } finally {
+      setIsDeleting(null);
+    }
+  };
+
+  // Add click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpenMenuId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <div
@@ -102,7 +192,19 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             <RxCross1 size={20} />
           </button>
         </div>
-        <div className="h-full overflow-y-auto pt-3 p-2">
+        <div className={`h-full overflow-y-auto pt-3 p-2 ${loadingImages ? '' : 'lg:pb-32'}`}>
+          <div className="group flex flex-row mb-4 focus-within:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-500 border border-gray-300 focus-within:border-blue-300 dark:border-gray-600 dark:focus-within:bg-gray-700 focus-within:z-10 rounded-md shadow-md transition-all duration-200">
+            <div className="flex flex-col justify-center items-center p-4 rounded-s-md group-focus-within:bg-gray-200 dark:group-focus-within:bg-gray-800 transition-all duration-200">
+              <FaSearch />
+            </div>
+            <input 
+              type="text"
+              placeholder="Search images by name..."
+              value={searchImage}
+              onChange={(e) => setSearchImage(e.target.value)}
+              className="bg-white w-full px-3 py-2 rounded-y-md rounded-r-md focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700 transition-all duration-200 text-gray-900 placeholder-gray-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
+            />
+          </div>
           <div className="mb-4">
             <input
               type="file"
@@ -121,23 +223,136 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            {uploadedImages.map((image) => (
-              <div
-                key={image.id}
-                className="image-item bg-checkered"
-              >
-                <img
-                  src={image.src}
-                  alt={image.name}
-                  className="rounded-md"
-                  draggable="true"
-                  onDragStart={(e) => handleDragStart(e, image)}
-                  onDragEnd={handleDragEnd}
-                />
+          {loadingImages ? (
+            <ImagesLoading />
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              {filteredImages.map((image) => (
+                <div
+                  key={image.id}
+                  className="group relative image-item bg-checkered rounded-md overflow-hidden will-change-transform"
+                >
+                  <img
+                    src={image.src}
+                    alt={image.name}
+                    className="w-full h-full object-cover rounded-md"
+                    draggable="true"
+                    onDragStart={(e) => handleDragStart(e, image)}
+                    onDragEnd={handleDragEnd}
+                    onMouseLeave={() => setOpenMenuId(null)}
+                  />
+                  <button
+                    ref={(el) => {
+                      if (el) {
+                        buttonRefs.current[image.id] = el;
+                      }
+                    }}
+                    type="button"
+                    className={` absolute top-2 right-2 px-1 -translate-y-[200%] group-hover:translate-y-0 rounded-md bg-white/80 backdrop-blur-sm shadow-lg 
+                    hover:bg-white transition-all duration-200 cursor-pointer 
+                    ${
+                      isDragging ? "opacity-0" : "opacity-100"
+                    } group-hover:opacity-100`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const button = buttonRefs.current[image.id];
+                      if (button) {
+                        const rect = button.getBoundingClientRect();
+                        setMenuPosition({
+                          top: rect.top - 60,
+                          left: rect.right - 63, // 8px gap from the button
+                        });
+                      }
+                      setOpenMenuId((prevId) =>
+                        prevId === image.id ? null : image.id
+                      );
+                    }}
+                  >
+                    <BsThreeDots size={18} className="text-black" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Menu Portal */}
+          {openMenuId && (
+            <div
+              ref={menuRef}
+              className="fixed bg-white dark:bg-gray-800 shadow-xl rounded-lg p-2 z-50 
+                min-w-[200px] border border-gray-200 dark:border-gray-700 animate-fade-in-fast"
+              style={{
+                top: `${menuPosition.top + 160 < window.innerHeight ? menuPosition.top+'px' : 'auto'}`,
+                left: `${menuPosition.left}px`,
+                bottom: `${menuPosition.top + 160 > window.innerHeight ? '60px' : 'auto'}`,
+              }}
+              onMouseLeave={() => setOpenMenuId(null)}
+            >
+              <div className="flex flex-col gap-1">
+                <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
+                  <span className="text-lg font-medium text-gray-700 dark:text-gray-200 truncate block">
+                    {uploadedImages.find((img) => img.id === openMenuId)?.name}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-gray-100 
+                      dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
+                    onClick={() => {
+                      const image = uploadedImages.find(
+                        (img) => img.id === openMenuId
+                      );
+                      if (image) {
+                        navigator.clipboard.writeText(image.src);
+                        toast.success(
+                          "Image URL copied to clipboard",
+                          toastStyles.success
+                        );
+                        // You could add a toast notification here
+                      }
+                    }}
+                  >
+                    <BiCopy size={16} />
+                    Copy URL
+                  </button>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-gray-100 
+                      dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
+                    onClick={() => {
+                      const image = uploadedImages.find(
+                        (img) => img.id === openMenuId
+                      );
+                      if (image) {
+                        handleDownloadImage(image.src, image.name);
+                      }
+                    }}
+                  >
+                    <FiDownload size={16} />
+                    Download
+                  </button>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-red-50 
+                      dark:hover:bg-red-900/20 text-red-500 dark:text-red-400 transition-colors duration-150"
+                    onClick={() => {
+                      const image = uploadedImages.find(
+                        (img) => img.id === openMenuId
+                      );
+                      if (image) {
+                        handleDeleteImage(image.id, image.src);
+                      }
+                    }}
+                    disabled={isDeleting === openMenuId}
+                  >
+                    <IoTrashOutline size={16} />
+                    {isDeleting === openMenuId ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

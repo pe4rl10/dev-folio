@@ -373,7 +373,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
   return (
     <div
       ref={toolbarRef}
-      className="fixed left-1/2 lg:translate-x-1/12 md:translate-x-3/12 -translate-x-1/2 top-22 z-40 bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit pointer-events-auto animate-fade-in-fast"
+      className="fixed left-1/2 lg:translate-x-1/12 md:translate-x-3/12 -translate-x-1/2 top-22 z-40 bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit font-proxima-nova pointer-events-auto animate-fade-in-fast"
       style={{ maxWidth: expandedPalette ? "90%" : "fit-content" }}
       onMouseDown={(e) => {
         e.preventDefault();
@@ -444,6 +444,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
               setTextDecorationDropdown(!textDecorationDropdown);
               setTextTransformDropdown(false);
               setExpandedPalette(null);
+              setQuickTypeDropdown(null);
             }}
             className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
               textDecoration &&
@@ -521,6 +522,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
               setTextTransformDropdown(!textTransformDropdown);
               setTextDecorationDropdown(false);
               setExpandedPalette(null);
+              setQuickTypeDropdown(null);
             }}
             className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
               textTransform &&

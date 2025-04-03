@@ -101,7 +101,7 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
         }`}
       >
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-medium">{title}</h3>
+          <h3 className="font-proxima-nova text-lg font-semibold">{title}</h3>
           <button
             type="button"
             onClick={onClose}

@@ -67,7 +67,7 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
         <div className="p-4">
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center space-x-4">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{design.name}</h3>
+              <h3 className="text-lg font-montserrat font-semibold text-gray-800 dark:text-white">{design.name}</h3>
             </div>
             <div className="flex items-center space-x-3">
               <button
@@ -153,7 +153,7 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
             </div>
           </div>
           
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+          <p className="font-proxima-nova text-sm text-gray-600 dark:text-gray-400 mb-2">
             Section: {design.pageSection.name}
           </p>
           
@@ -161,9 +161,9 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
             {showCode ? (
               <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-gray-50 dark:bg-gray-900 overflow-auto max-h-32">
                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">HTML Code:</div>
-                <pre className="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                  {design.html.length > 150 
-                    ? `${design.html.substring(0, 150)}...` 
+                <pre className="font-mono font-light text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                  {design.html.length > 200 
+                    ? `${design.html.substring(0, 200)}...` 
                     : design.html}
                 </pre>
               </div>
@@ -186,11 +186,11 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
         onClose={() => setShowDeleteConfirm(false)}
         title="Confirm Delete"
       >
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
+        <p className="font-proxima-nova text-gray-600 dark:text-gray-400 mb-6">
           Are you sure you want to delete the design "{design.name}"?
         </p>
         
-        <div className="flex justify-end space-x-2">
+        <div className="flex justify-end space-x-2 font-proxima-nova text-lg">
           <button
             type="button"
             onClick={() => setShowDeleteConfirm(false)}
@@ -218,7 +218,7 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
           <div className="min-h-screen px-4 py-6 flex items-center justify-center">
             <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-4xl relative">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold text-gray-800 dark:text-white">
+                <h3 className="font-proxima-nova text-xl font-semibold text-gray-800 dark:text-white">
                   {design.name} - Full Preview
                 </h3>
                 <button

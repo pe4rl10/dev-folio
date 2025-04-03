@@ -108,7 +108,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
         <div>
           <label 
             htmlFor="name" 
-            className="block mb-1 font-medium text-gray-700 dark:text-gray-200"
+            className="block mb-1 font-proxima-nova text-lg text-gray-700 dark:text-gray-200"
           >
             Name
           </label>
@@ -123,9 +123,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
           />
           {errors.name && (
             <p 
-              className="mt-1 text-sm text-red-500" 
-              data-aos="fade-in" 
-              data-aos-duration="200"
+              className="mt-1 font-proxima-nova text-sm text-red-500"
             >
               {errors.name}
             </p>
@@ -135,7 +133,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
         <div>
           <label 
             htmlFor="order" 
-            className="block mb-1 font-medium text-gray-700 dark:text-gray-200"
+            className="block mb-1 font-proxima-nova text-lg text-gray-700 dark:text-gray-200"
           >
             Order
           </label>
@@ -149,9 +147,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
           />
           {errors.order && (
             <p 
-              className="mt-1 text-sm text-red-500" 
-              data-aos="fade-in" 
-              data-aos-duration="200"
+              className="mt-1 text-sm text-red-500"
             >
               {errors.order}
             </p>
@@ -168,7 +164,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
           />
           <label 
             htmlFor="active" 
-            className="ml-2 font-medium text-gray-700 dark:text-gray-200"
+            className="ml-2 font-proxima-nova text-lg text-gray-700 dark:text-gray-200"
           >
             Active
           </label>
@@ -180,14 +176,14 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-4 py-2 rounded-md transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+          className="px-4 py-2 rounded-md transition-all duration-200 bg-gray-200 font-proxima-nova text-lg text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 relative"
+          className="px-4 py-2 bg-blue-600 font-proxima-nova text-lg text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 relative cursor-pointer"
         >
           {isSubmitting ? (
             <>

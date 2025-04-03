@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { updateSection, deleteSection } from '../../services';
-import { FiTrash2, FiEdit, FiCheck, FiX } from 'react-icons/fi';
+import { FaTrash } from 'react-icons/fa';
+import { FiCheck, FiEdit, FiX } from 'react-icons/fi';
+import { deleteSection, updateSection } from '../../services';
 import { Section } from '../../types';
 import { Modal } from '../common';
 
@@ -140,7 +141,7 @@ const SectionCard = ({
                   )}
                 </div>
               ) : (
-                <h3 className="font-medium text-lg text-gray-900 dark:text-white truncate">
+                <h3 className="font-montserrat font-medium text-lg text-gray-900 dark:text-white truncate">
                   {section.name}
                 </h3>
               )}
@@ -182,12 +183,12 @@ const SectionCard = ({
               type="button"
               onClick={() => setShowDeleteModal(true)}
               disabled={isDeleting || isEditing}
-              className={`text-red-500 hover:text-red-700 dark:hover:text-red-400 focus:outline-none transition-all duration-200 cursor-pointer hover-scale opacity-70 hover:opacity-100 ${
+              className={`text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none transition-all duration-200 cursor-pointer hover-scale opacity-70 hover:opacity-100 ${
                 isEditing ? 'opacity-30 hover:opacity-30' : ''
               }`}
               aria-label="Delete section"
             >
-              <FiTrash2 size={18} className={isDeleting ? 'animate-pulse' : ''} />
+              <FaTrash size={17} className={isDeleting ? 'animate-pulse' : ''} />
             </button>
           </div>
         </div>
@@ -197,7 +198,7 @@ const SectionCard = ({
             {isEditing ? (
               <div>
                 <div className="flex items-center">
-                  <span className="mr-2 text-sm text-gray-600 dark:text-gray-300">
+                  <span className="mr-2 font-proxima-nova text-sm text-gray-600 dark:text-gray-300">
                     Order:
                   </span>
                   <input
@@ -220,7 +221,7 @@ const SectionCard = ({
           </div>
           
           <div className="flex items-center">
-            <span className="mr-2 text-sm text-gray-600 dark:text-gray-300">
+            <span className="mr-2 text-sm font-proxima-nova text-gray-600 dark:text-gray-300">
               Active
             </span>
             <label 
@@ -248,11 +249,11 @@ const SectionCard = ({
         onClose={() => setShowDeleteModal(false)}
         title="Confirm Delete"
       >
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
+        <p className="text-gray-600 dark:text-gray-400 mb-6 font-proxima-nova">
           Are you sure you want to delete the section "{section.name}"? 
         </p>
         
-        <div className="flex justify-end space-x-2">
+        <div className="flex justify-end space-x-2 font-proxima-nova text-lg">
           <button
             type="button"
             onClick={() => setShowDeleteModal(false)}
@@ -264,7 +265,7 @@ const SectionCard = ({
             type="button"
             onClick={handleDelete}
             disabled={isDeleting}
-            className="px-4 py-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer disabled:opacity-50"
           >
             {isDeleting ? 'Deleting...' : 'Delete'}
           </button>

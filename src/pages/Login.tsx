@@ -76,10 +76,10 @@ const Login = () => {
       
       <div className="max-w-md w-full space-y-8 relative z-10 animate-fade-in">
         <div className="animate-slide-down">
-          <h2 className="mt-6 text-center text-4xl font-bold text-gray-900 dark:text-white">
+          <h2 className="mt-6 text-center text-4xl font-montserrat font-bold text-gray-900 dark:text-white">
             Welcome back
           </h2>
-          <p className="mt-2 text-center text-lg text-gray-600 dark:text-gray-300">
+          <p className="mt-2 text-center text-lg font-proxima-nova text-gray-600 dark:text-gray-300">
             Sign in to continue building your portfolio
           </p>
         </div>
@@ -144,13 +144,13 @@ const Login = () => {
             <div className="text-sm">
               <Link
                 to="/reset-password"
-                className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block"
+                className="font-proxima-nova font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block"
               >
                 Forgot your password?
               </Link>
             </div>
             <div className="text-sm">
-              <Link to="/register" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block">
+              <Link to="/register" className="font-proxima-nova font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block">
                 Create account
               </Link>
             </div>
@@ -160,7 +160,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-proxima-nova font-semibold rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
             >
               <span className="absolute left-0 inset-y-0 flex items-center pl-3">
                     <FaLock className="h-4 w-4 text-indigo-300 group-hover:text-indigo-200 transition-colors duration-200" aria-hidden="true" />

@@ -4,8 +4,15 @@ import { useAuth } from "../context";
 import { getAllTemplates, deleteTemplate } from "../services";
 import { Template } from "../types";
 import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
-import { EmptyTemplateState, Loading, Modal, TemplateCard } from "../components";
-import AOS from 'aos';
+import {
+  EmptyTemplateState,
+  Loading,
+  Modal,
+  TemplateCard,
+  PortfolioIllustration,
+  TemplateCardLoading,
+} from "../components";
+import AOS from "aos";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -13,14 +20,16 @@ const Dashboard = () => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
+  const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
+    null
+  );
 
   useEffect(() => {
     // Initialize AOS
     AOS.init({
       duration: 800,
       once: true,
-      easing: 'ease-out-cubic'
+      easing: "ease-out-cubic",
     });
   }, []);
 
@@ -31,9 +40,9 @@ const Dashboard = () => {
   }, [currentUser, authLoading, navigate]);
 
   useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
     const loadTemplates = async () => {
       if (authLoading) return;
-      
       try {
         setTemplatesLoading(true);
         const allTemplates = await getAllTemplates();
@@ -41,17 +50,25 @@ const Dashboard = () => {
       } catch (error) {
         console.error("Error loading templates:", error);
       } finally {
-        setTemplatesLoading(false);
+        timeoutId = setTimeout(() => {
+          setTemplatesLoading(false);
+        }, 1000);
       }
     };
 
     if (currentUser) {
       loadTemplates();
     }
+    return () => {
+      // Cleanup timeout if the component unmounts before it resolves
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    }
   }, [currentUser, authLoading]);
 
   // Show loading when either authentication or templates are loading
-  if (authLoading || templatesLoading) {
+  if (authLoading) {
     return <Loading />;
   }
 
@@ -67,15 +84,15 @@ const Dashboard = () => {
 
   const handleDeleteConfirm = async () => {
     if (!templateToDelete) return;
-    
+
     try {
       await deleteTemplate(templateToDelete.id);
-      setTemplates(templates.filter(t => t.id !== templateToDelete.id));
+      setTemplates(templates.filter((t) => t.id !== templateToDelete.id));
       setDeleteModalOpen(false);
       setTemplateToDelete(null);
     } catch (error) {
-      console.error('Error deleting template:', error);
-      alert('Failed to delete template. Please try again.');
+      console.error("Error deleting template:", error);
+      alert("Failed to delete template. Please try again.");
     }
   };
 
@@ -84,8 +101,8 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gray-50 dark:bg-gray-900 pt-16 pb-8">
-      <div className="max-container mx-auto padding-x">
+    <div className="max-h-[91vh] bg-gray-50 dark:bg-gray-900 mt-14 overflow-y-auto">
+      <div className="max-container padding-x pb-8">
         {/* Integrated Banner */}
         <div className="relative mb-12">
           {/* Animated shapes with more subtle colors */}
@@ -102,17 +119,19 @@ const Dashboard = () => {
           <div className="relative flex flex-col lg:flex-row items-center gap-8 z-10 py-8">
             {/* Banner Content */}
             <div className="flex-1">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-                Welcome{currentUser?.displayName ? `, ${currentUser.displayName}` : ""}!
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-montserrat font-bold text-gray-900 dark:text-white mb-4">
+                Welcome
+                {currentUser?.displayName ? `, ${currentUser.displayName}` : ""}
+                !
               </h1>
-              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+              <p className="font-proxima-nova text-lg text-gray-600 dark:text-gray-300 mb-6">
                 Create beautiful portfolios in minutes. Start from scratch or
                 use a template.
               </p>
               <button
                 type="button"
                 onClick={() => navigate("/builder?new=true")}
-                className="inline-flex items-center gap-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-proxima-nova font-semibold transition-all duration-200 hover:scale-105 cursor-pointer"
               >
                 Create New Portfolio
                 <FaArrowRight className="h-4 w-4" />
@@ -120,37 +139,25 @@ const Dashboard = () => {
             </div>
 
             {/* Animated illustration */}
-            <div className="w-full lg:w-auto flex-shrink-0">
-              <div className="relative w-64 h-64 mx-auto">
-                {/* Simple animated portfolio illustration */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-40 h-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2 animate-float">
-                    <div className="w-full h-4 bg-purple-400 dark:bg-purple-600 rounded mb-3"></div>
-                    <div className="w-3/4 h-2 bg-gray-200 dark:bg-gray-600 rounded mb-2"></div>
-                    <div className="w-1/2 h-2 bg-gray-200 dark:bg-gray-600 rounded mb-4"></div>
-                    <div className="w-full h-20 bg-indigo-100 dark:bg-indigo-900/50 rounded mb-3"></div>
-                    <div className="w-full h-8 bg-gray-200 dark:bg-gray-600 rounded mb-2"></div>
-                    <div className="w-full h-8 bg-gray-200 dark:bg-gray-600 rounded"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PortfolioIllustration />
           </div>
         </div>
 
         {/* Your Templates Section */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaLayerGroup className="text-indigo-500" />
+            <h2 className="text-2xl font-montserrat font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+              <FaLayerGroup size={30} className="text-indigo-500 me-2" />
               Your Templates
             </h2>
           </div>
-          
-          {getUserTemplates().length === 0 ? (
-            <EmptyTemplateState 
-              message="No Templates Found" 
-              subMessage="Start creating your portfolio templates" 
+
+          {templatesLoading ? (
+            <TemplateCardLoading />
+          ) : getUserTemplates().length === 0 ? (
+            <EmptyTemplateState
+              message="No Templates Found"
+              subMessage="Start creating your portfolio templates"
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -171,13 +178,16 @@ const Dashboard = () => {
         {/* Other Templates Section */}
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <FaUsers className="text-indigo-500" />
+            <h2 className="text-2xl font-montserrat font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+              <FaUsers size={30} className="text-indigo-500 me-2" />
               Other Templates
             </h2>
           </div>
 
-          {templates.filter((template) => template.userId !== currentUser?.id).length === 0 ? (
+          {templatesLoading ? (
+            <TemplateCardLoading />
+          ) : templates.filter((template) => template.userId !== currentUser?.id)
+            .length === 0 ? (
             <EmptyTemplateState message="No Other Templates Found" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -204,10 +214,11 @@ const Dashboard = () => {
         }}
         title="Confirm Delete"
       >
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
-          Are you sure you want to delete the template "{templateToDelete?.name}"? 
+        <p className="font-proxima-nova text-gray-600 dark:text-gray-400 mb-6">
+          Are you sure you want to delete the template "{templateToDelete?.name}
+          "?
         </p>
-        
+
         <div className="flex justify-end space-x-2">
           <button
             type="button"
@@ -215,14 +226,14 @@ const Dashboard = () => {
               setDeleteModalOpen(false);
               setTemplateToDelete(null);
             }}
-            className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
+            className="px-4 py-2 bg-gray-300 font-proxima-nova dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleDeleteConfirm}
-            className="px-4 py-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
           >
             Delete
           </button>

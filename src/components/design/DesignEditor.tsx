@@ -355,7 +355,7 @@ const DesignEditor = ({
           <button type="button" onClick={onCancel}>
             <FiArrowLeft className="mr-2 text-2xl cursor-pointer" />
           </button>
-          <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
+          <h2 className="text-xl font-montserrat font-semibold text-gray-800 dark:text-white">
             Edit HTML Content
           </h2>
         </div>

@@ -2,7 +2,7 @@
 export * from './design';
 
 // Template components
-export * from './template';
+export * from './dashboard';
 
 // Auth components
 export * from './auth';

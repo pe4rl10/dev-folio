@@ -61,7 +61,7 @@ const Navbar = () => {
         <div className="flex justify-between h-14">
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
-              <Link to="/dashboard" className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hover:from-indigo-500 hover:to-purple-500 transition-all duration-300">
+              <Link to="/dashboard" className="font-montserrat text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hover:from-indigo-500 hover:to-purple-500 transition-all duration-300">
                 Portfolio Builder
               </Link>
             </div>
@@ -70,7 +70,7 @@ const Navbar = () => {
                 <Link
                   key={item.path}
                   to={item.path}  
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-all duration-200 ${
+                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-montserrat font-medium transition-all duration-200 ${
                     isActive(item.path)
                       ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
                       : 'border-transparent text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 hover:border-indigo-400'
@@ -86,7 +86,7 @@ const Navbar = () => {
             <button
               type='button'
               onClick={toggleTheme}
-              className={`p-2 rounded-full mr-3 transition-colors duration-200 ${
+              className={`p-2 rounded-full mr-3 transition-colors duration-200 cursor-pointer ${
                 isDarkMode 
                   ? 'bg-gray-700 text-yellow-300 hover:bg-gray-600' 
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -102,7 +102,7 @@ const Navbar = () => {
                 {currentUser.displayName ? currentUser.displayName.charAt(0).toUpperCase() : currentUser.email?.charAt(0).toUpperCase()}
               </div>
               <div className="text-sm">
-                <p className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
+                <p className={`font-montserrat font-medium ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
                   {currentUser.displayName || currentUser.email}
                 </p>
               </div>
@@ -115,7 +115,7 @@ const Navbar = () => {
                   isDarkMode 
                     ? 'text-gray-300 hover:text-white hover:border-gray-700' 
                     : 'text-gray-500 hover:text-gray-700 hover:border-gray-200'
-                } px-3 py-2 rounded-md text-sm font-medium border border-transparent transition-all duration-200`}
+                } px-3 py-2 rounded-md text-sm font-montserrat font-medium border border-transparent transition-all duration-200 cursor-pointer`}
               >
                 Sign Out
               </button>
@@ -177,7 +177,7 @@ const Navbar = () => {
       >
         <div className={`shadow-inner ${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
           {/* User info in mobile view */}
-          <div className={`flex items-center px-3 py-2 mb-2 border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+          <div className={`flex items-center px-3 py-2 mb-2 border-b font-proxima-nova ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
             <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-sm mr-2">
               {currentUser.displayName ? currentUser.displayName.charAt(0).toUpperCase() : currentUser.email?.charAt(0).toUpperCase()}
             </div>
@@ -185,7 +185,7 @@ const Navbar = () => {
               <p className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
                 {currentUser.displayName || currentUser.email}
               </p>
-              <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{currentUser.email}</p>
+              <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{currentUser.email}</p>
             </div>
           </div>
           
@@ -193,7 +193,7 @@ const Navbar = () => {
             <Link
               key={item.path}
               to={item.path}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-all duration-200 ${
+              className={`block px-3 py-2 rounded-md text-base font-montserrat font-medium transition-all duration-200 ${
                 isActive(item.path)
                   ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400 border-l-4 border-indigo-500'
                   : 'text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-indigo-900/50 dark:hover:text-indigo-400 border-l-4 border-transparent hover:border-indigo-400'
@@ -205,9 +205,9 @@ const Navbar = () => {
           <button
             type='button'
             onClick={handleSignOut}
-            className={`w-full mt-2 text-left px-3 py-2 rounded-md text-base font-medium text-red-500 ${
+            className={`w-full mt-2 text-left px-3 py-2 rounded-md text-base font-montserrat font-medium text-red-500 ${
               isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-red-50'
-            } transition-colors duration-200 border-l-4 border-transparent hover:border-red-400`}
+            } transition-colors duration-200 border-l-4 border-transparent hover:border-red-400 cursor-pointer`}
           >
             Sign Out
           </button>

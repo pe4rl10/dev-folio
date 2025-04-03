@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BiCopy } from "react-icons/bi";
 import { BsThreeDots } from "react-icons/bs";
+import { FaSearch, FaTrash } from "react-icons/fa";
 import { FiDownload } from "react-icons/fi";
-import { IoTrashOutline } from "react-icons/io5";
 import { RxCross1 } from "react-icons/rx";
 import { toast } from "react-toastify";
 import { useAuth } from "../../../context";
@@ -14,7 +14,6 @@ import {
 } from "../../../services/uploadedImages";
 import { toastStyles } from "../../../styles";
 import { ImagesLoading } from "../../common";
-import { FaSearch } from "react-icons/fa";
 
 interface ImagesSidebarProps {
   isOpen: boolean;
@@ -44,7 +43,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
       setUploadedImages(images);
       setTimeout(() => {
         setLoadingImages(false);
-      }, 1500);
+      }, 2000);
     }
   }, [user]);
 
@@ -180,7 +179,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
     >
       <div className="h-full">
         <div className="sticky top-0 bg-gray-100 dark:bg-gray-800 flex items-center justify-between px-4 py-3 shadow-3xl rounded-sm">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-white">
+          <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
             Uploaded Images
           </h2>
           <button
@@ -193,18 +192,21 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
           </button>
         </div>
         <div className={`h-full overflow-y-auto pt-3 p-2 ${loadingImages ? '' : 'lg:pb-32'}`}>
-          <div className="group flex flex-row mb-4 focus-within:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-500 border border-gray-300 focus-within:border-blue-300 dark:border-gray-600 dark:focus-within:bg-gray-700 focus-within:z-10 rounded-md shadow-md transition-all duration-200">
-            <div className="flex flex-col justify-center items-center p-4 rounded-s-md group-focus-within:bg-gray-200 dark:group-focus-within:bg-gray-800 transition-all duration-200">
-              <FaSearch />
+          {uploadedImages.length !== 0 && !loadingImages && (
+            <div className="group flex flex-row mb-4 font-proxima-nova focus-within:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-500 border border-gray-300 focus-within:border-blue-300 dark:border-gray-600 dark:focus-within:bg-gray-700 focus-within:z-10 rounded-md shadow-md transition-all duration-200">
+              <div className="flex flex-col justify-center items-center p-4 rounded-s-md group-focus-within:bg-gray-200 dark:group-focus-within:bg-gray-800 transition-all duration-200">
+                <FaSearch />
+              </div>
+              <input 
+                type="text"
+                placeholder="Search images by name..."
+                value={searchImage}
+                onChange={(e) => setSearchImage(e.target.value)}
+                className="bg-white w-full px-3 py-2 rounded-y-md rounded-r-md focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700 transition-all duration-200 text-gray-900 placeholder-gray-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
+              />
             </div>
-            <input 
-              type="text"
-              placeholder="Search images by name..."
-              value={searchImage}
-              onChange={(e) => setSearchImage(e.target.value)}
-              className="bg-white w-full px-3 py-2 rounded-y-md rounded-r-md focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700 transition-all duration-200 text-gray-900 placeholder-gray-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
-            />
-          </div>
+
+          )}
           <div className="mb-4">
             <input
               type="file"
@@ -217,7 +219,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="w-full py-2 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+              className="w-full py-2 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             >
               {isUploading ? "Uploading..." : "Upload Image"}
             </button>
@@ -282,9 +284,9 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
               className="fixed bg-white dark:bg-gray-800 shadow-xl rounded-lg p-2 z-50 
                 min-w-[200px] border border-gray-200 dark:border-gray-700 animate-fade-in-fast"
               style={{
-                top: `${menuPosition.top + 160 < window.innerHeight ? menuPosition.top+'px' : 'auto'}`,
+                top: `${menuPosition.top + 300 < window.innerHeight ? menuPosition.top+'px' : 'auto'}`,
                 left: `${menuPosition.left}px`,
-                bottom: `${menuPosition.top + 160 > window.innerHeight ? '60px' : 'auto'}`,
+                bottom: `${menuPosition.top + 300 > window.innerHeight ? '60px' : 'auto'}`,
               }}
               onMouseLeave={() => setOpenMenuId(null)}
             >
@@ -346,7 +348,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                     }}
                     disabled={isDeleting === openMenuId}
                   >
-                    <IoTrashOutline size={16} />
+                    <FaTrash size={16} />
                     {isDeleting === openMenuId ? "Deleting..." : "Delete"}
                   </button>
                 </div>

@@ -31,6 +31,7 @@ const App = () => {
       easing: 'ease-in-cubic', // Animation easing
       once: false,
       mirror: false, // Whether elements should animate out while scrolling past them
+      disable: window.innerWidth < 1024, // Disable AOS on certain conditions
     });
   }, []);
   

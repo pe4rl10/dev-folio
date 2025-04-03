@@ -90,10 +90,10 @@ const Register = () => {
       
       <div className="max-w-md w-full space-y-8 relative z-10 animate-fade-in">
         <div className="animate-slide-down">
-          <h2 className="mt-6 text-center text-4xl font-bold text-gray-900 dark:text-white">
+          <h2 className="mt-6 text-center text-4xl font-montserrat font-bold text-gray-900 dark:text-white">
             Create your account
           </h2>
-          <p className="mt-2 text-center text-lg text-gray-600 dark:text-gray-300">
+          <p className="mt-2 text-center text-lg font-proxima-nova text-gray-600 dark:text-gray-300">
             Start building your portfolio today
           </p>
         </div>
@@ -198,7 +198,7 @@ const Register = () => {
           <div className="flex items-center justify-end animate-fade-in opacity-0 [animation-fill-mode:forwards] [animation-delay:0.4s]" >
             <div className="text-sm">
               <Link to="/login" 
-                className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block">
+                className="font-proxima-nova font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block">
                 Already have an account? Sign in
               </Link>
             </div>
@@ -208,7 +208,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent cursor-pointer text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent cursor-pointer font-proxima-nova font-semibold text-sm rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
             >
               
               <span className="flex items-center">

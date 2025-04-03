@@ -25,7 +25,7 @@ const PermanentSidebar = ({
         }
       `}
     >
-      <div className="flex flex-col items-center pb-2">
+      <div className="flex flex-col items-center pb-2 font-proxima-nova">
         <button
           type="button"
           onClick={() => {
@@ -43,7 +43,7 @@ const PermanentSidebar = ({
         >
           <FaPalette size={20} />
         </button>
-        <span className="text-xs text-gray-400 min-lg:mt-1">Design</span>
+        <span className="text-sm text-gray-400 min-lg:mt-1">Designs</span>
       </div>
       <div className="flex flex-col items-center pb-2">
         <button
@@ -63,7 +63,7 @@ const PermanentSidebar = ({
         >
           <FaImage size={20} />
         </button>
-        <span className="text-xs text-gray-400 min-lg:mt-1">Images</span>
+        <span className="text-sm text-gray-400 min-lg:mt-1">Images</span>
       </div>
     </div>
   );

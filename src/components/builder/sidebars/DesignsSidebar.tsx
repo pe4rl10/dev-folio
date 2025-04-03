@@ -61,7 +61,7 @@ const DesignsSidebar = ({
       `}
     >
       <div className="flex items-center justify-between sticky top-0 bg-gray-100 dark:bg-gray-800 px-4 py-3 z-10 shadow-3xl">
-        <h2 className="text-xl font-bold text-gray-800 dark:text-white">
+        <h2 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white">
           Design Elements
         </h2>
         <button
@@ -75,12 +75,12 @@ const DesignsSidebar = ({
       </div>
       <div className="p-4 h-full overflow-y-auto pb-23 lg:pb-35">
         {activeSections.length === 0 ? (
-          <div className="p-4 text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+          <div className="p-4 font-proxima-nova text-lg text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
             <p>No active sections found</p>
             <button
               type="button"
               onClick={() => navigate("/sections")}
-              className="mt-2 px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+              className="mt-2 px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 cursor-pointer"
             >
               Go to Sections
             </button>
@@ -102,7 +102,7 @@ const DesignsSidebar = ({
                     className="flex items-center justify-between cursor-pointer mb-2 p-2 rounded-md group transition-all duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-600"
                     onClick={() => toggleSection(section.id)}
                   >
-                    <h3 className="font-medium text-gray-800 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">
+                    <h3 className="font-proxima-nova font-semibold text-gray-800 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">
                       {section.name}
                     </h3>
                     <div
@@ -145,7 +145,7 @@ const DesignsSidebar = ({
                                     className="bg-gray-50 dark:bg-gray-600 p-2 rounded border border-gray-200 dark:border-gray-500 flex items-center"
                                   >
                                     <FaGripVertical className="text-gray-400 mr-2" />
-                                    <span className="text-gray-700 dark:text-gray-200">
+                                    <span className="font-proxima-nova text-gray-700 dark:text-gray-200">
                                       {design.name}
                                     </span>
                                   </div>

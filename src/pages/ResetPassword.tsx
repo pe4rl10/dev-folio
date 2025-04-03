@@ -65,10 +65,10 @@ const ResetPassword = () => {
       
       <div className="max-w-md w-full space-y-8 relative z-10 animate-fade-in">
         <div className="animate-slide-down">
-          <h2 className="mt-6 text-center text-4xl font-bold text-gray-900 dark:text-white">
+          <h2 className="mt-6 text-center text-4xl font-montserrat font-bold text-gray-900 dark:text-white">
             Reset your password
           </h2>
-          <p className="mt-2 text-center text-lg text-gray-600 dark:text-gray-300">
+          <p className="mt-2 text-center font-proxima-nova text-lg text-gray-600 dark:text-gray-300">
             Enter your email to receive reset instructions
           </p>
         </div>
@@ -87,7 +87,7 @@ const ResetPassword = () => {
           <div className="rounded-xl p-4 bg-green-50 dark:bg-green-900/50 border border-green-200 dark:border-green-800">
             <div className="flex">
               <div className="flex-1">
-                <p className="text-sm font-medium text-green-800 dark:text-green-200">{successMessage}</p>
+                <p className="text-sm font-proxima-nova font-semibold text-green-800 dark:text-green-200">{successMessage}</p>
               </div>
             </div>
           </div>
@@ -122,7 +122,7 @@ const ResetPassword = () => {
             <div className="text-sm">
               <Link
                 to="/login"
-                className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block"
+                className="font-semibold font-proxima-nova text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus:outline-none focus:underline transition duration-150 ease-in-out hover:scale-105 inline-block"
               >
                 Back to sign in
               </Link>
@@ -133,7 +133,7 @@ const ResetPassword = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold font-proxima-nova rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 hover:shadow-lg"
             >
               <span className="flex items-center">
                 {isSubmitting ? 'Sending reset email...' : 'Send reset email'}

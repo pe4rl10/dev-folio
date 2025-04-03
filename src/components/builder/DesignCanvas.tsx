@@ -224,14 +224,14 @@ const DesignCanvas = ({
         <EditableToolbar />
         <div className="max-w-5xl mx-auto min-h-full">
           {activeSections.length === 0 ? (
-            <div className="p-8 text-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
-              <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>
+            <div className="p-8 text-center font-proxima-nova rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <h1 className="text-2xl font-montserrat font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>
               <p className="text-lg mb-4">No active sections found</p>
               <p>Go to the Sections page to create and activate sections for your portfolio.</p>
               <button 
                 type="button"
                 onClick={() => navigate('/sections')}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200"
+                className="mt-4 px-4 py-2 text-lg bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 cursor-pointer"
               >
                 Go to Sections
               </button>
@@ -243,7 +243,7 @@ const DesignCanvas = ({
                   key={section.docId}
                   className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700"
                 >
-                  <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">{section.name}</h3>
+                  <h3 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white mb-4">{section.name}</h3>
                   
                   <Droppable droppableId={`canvas-${section.name}`}>
                     {(provided, snapshot) => (
@@ -284,7 +284,7 @@ const DesignCanvas = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full py-8 text-center text-gray-500 dark:text-gray-400">
+                          <div className="flex flex-col items-center justify-center h-full py-4 font-proxima-nova text-lg text-center text-gray-500 dark:text-gray-400">
                             <p>Drag and drop a design for the {section.name} section</p>
                             {provided.placeholder}
                           </div>

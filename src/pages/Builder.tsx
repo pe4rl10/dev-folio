@@ -494,7 +494,7 @@ const Builder = () => {
           title="Save as Template"
         >
           <form onSubmit={handleSaveTemplate}>
-            <div className="mb-4">
+            <div className="mb-4 font-proxima-nova">
               <input
                 type="text"
                 value={templateName}
@@ -515,23 +515,23 @@ const Builder = () => {
                 </p>
               )}
             </div>
-            <div className="mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
               <p className="text-sm my-2 leading-4">Preview:</p>
               <img src={previewImage!} alt="preview image" className="object-center object-cover" />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 font-proxima-nova">
               <button type="button"
                 onClick={() => {
                   setShowTemplateNameInput(false);
                   setTemplateName("");
                   setTemplateNameError("");
                 }}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
+                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
                 >
                 Cancel
               </button>
               <button type="submit"
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-md transition-all duration-200 cursor-pointer"
+                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg text-white rounded-md transition-all duration-200 cursor-pointer"
               >
                 Save Template
               </button>

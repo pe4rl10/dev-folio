@@ -79,18 +79,18 @@ const Designs = () => {
     <div className='overflow-y-auto max-h-[91dvh] mt-14'>
       <div className="max-container p-8 padding-x">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Designs</h1>
+          <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white">Designs</h1>
           <button
             type='button'
             onClick={handleAddDesign}
-            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105"
           >
             <FiPlus className='mr-2'/>
             Add New Design
           </button>
         </div>
         
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
+        <p className="font-proxima-nova text-lg text-gray-600 dark:text-gray-400 mb-8">
           Browse and manage design templates for different sections of your portfolio.
         </p>
         
@@ -100,7 +100,7 @@ const Designs = () => {
             <button
               type="button"
               onClick={() => setActiveTab('all')}
-              className={`mr-4 py-2 px-4 text-sm font-medium transition-all duration-200 cursor-pointer ${
+              className={`mr-4 py-2 px-4 font-proxima-nova font-semibold transition-all duration-200 cursor-pointer ${
                 activeTab === 'all'
                   ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
                   : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
@@ -114,7 +114,7 @@ const Designs = () => {
                 key={section.id}
                 type='button'
                 onClick={() => setActiveTab(section.id.toString())}
-                className={`mr-4 py-2 px-4 text-sm font-medium transition-all duration-200 cursor-pointer ${
+                className={`mr-4 py-2 px-4 font-proxima-nova font-semibold transition-all duration-200 cursor-pointer ${
                   activeTab === section.id.toString()
                     ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
                     : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
@@ -127,7 +127,7 @@ const Designs = () => {
         </div>
         
         {/* Dropdown for mobile/tablet */}
-        <div className="md:hidden mb-6 relative" ref={dropdownRef}>
+        <div className="md:hidden mb-6 relative font-proxima-nova" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -148,7 +148,7 @@ const Designs = () => {
                 <button
                   type="button"
                   onClick={() => handleTabChange('all')}
-                  className={`w-full text-left px-4 py-3 text-sm ${
+                  className={`w-full text-left px-4 py-3 ${
                     activeTab === 'all'
                       ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
                       : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
@@ -162,7 +162,7 @@ const Designs = () => {
                     key={section.id}
                     type="button"
                     onClick={() => handleTabChange(section.id.toString())}
-                    className={`w-full text-left px-4 py-3 text-sm ${
+                    className={`w-full text-left px-4 py-3 ${
                       activeTab === section.id.toString()
                         ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
                         : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
@@ -188,7 +188,7 @@ const Designs = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div className="font-proxima-nova text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
             <p className="text-gray-600 dark:text-gray-400">
               {activeTab === 'all' 
                 ? 'No designs found. Click "Add New Design" to create one.' 

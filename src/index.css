@@ -25,6 +25,7 @@
   --animate-shake: shake 0.5s ease-in-out;
   --animate-bounce-in: bounce-in 0.6s ease-out forwards;
   --animate-fade-in-up-login: fade-in-up-login 0.6s ease-out forwards;
+  --animate-shimmer: shimmer 1.5s ease-in-out infinite;
   
   @keyframes fade-in-up {
     0% {
@@ -165,6 +166,17 @@
     }
     20%, 40%, 60%, 80% {
       transform: translateX(5px);
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
     }
   }
 } 

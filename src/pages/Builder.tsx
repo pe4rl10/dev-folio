@@ -497,18 +497,6 @@ const Builder = () => {
                 <span className="hidden md:inline">Save</span>
               </button>
 
-              {/* <button
-                type="button"
-                onClick={handleDownloadReactProject}
-                disabled={isGeneratingReactProject || isCanvasBlank() || areAllSectionsInactive()}
-                className={`bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                  (isGeneratingReactProject || isCanvasBlank() || areAllSectionsInactive()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                }`}
-              >
-                <FaReact className="h-5 w-5" />
-                <span className="hidden md:inline">Download React App</span>
-              </button> */}
-
               <button
                 type="button"
                 onClick={handleGenerateHTML}

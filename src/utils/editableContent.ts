@@ -411,7 +411,7 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
     '[data-original-pointer-events], [data-original-text], [data-original-cursor], [data-editable-container], ' +
     '[data-color-selection-enabled], [data-color-selection-handler], [data-color-editing], ' +
     '[data-original-outline], [data-original-outline-offset], [data-right-click-handlers], ' +
-    '[data-mouse-tracking-added]'
+    '[data-mouse-tracking-added], [style]'
   );
   
   elementsWithDataAttrs.forEach(element => {
@@ -433,6 +433,9 @@ export const cleanHTMLForExport = (htmlContent: string): string => {
     (element as HTMLElement).style.removeProperty('cursor');
     (element as HTMLElement).style.removeProperty('outline');
     (element as HTMLElement).style.removeProperty('outline-offset');
+    if ((element as HTMLElement).style.length === 0) {
+      element.removeAttribute('style');
+    }
   });
   
   return tempDiv.innerHTML;

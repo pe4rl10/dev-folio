@@ -1,14 +1,12 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AuthProvider, ThemeProvider, SectionProvider, DesignProvider } from './context';
-import { Suspense, lazy, useEffect } from 'react';
-import { Navbar, ProtectedRoute, PageTransition, Loading } from './components';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import { AnimatePresence } from 'framer-motion';
+import { Suspense, lazy } from 'react';
+import { Route, BrowserRouter as Router, Routes, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import './styles/toast/toast.css';
+import { Loading, Navbar, PageTransition, ProtectedRoute } from './components';
+import { AuthProvider, DesignProvider, SectionProvider, ThemeProvider } from './context';
 import { useToastConfig } from './hooks';
-import { AnimatePresence } from 'framer-motion';
+import './styles/toast/toast.css';
 
 // Lazy load page components
 const Home = lazy(() => import('./pages/Home'));
@@ -25,15 +23,6 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 const App = () => {
   const toastConfig = useToastConfig();
-  useEffect(() => {
-    AOS.init({
-      duration: 500, // Animation duration (in ms)
-      easing: 'ease-in-cubic', // Animation easing
-      once: false,
-      mirror: false, // Whether elements should animate out while scrolling past them
-      disable: window.innerWidth < 1024, // Disable AOS on certain conditions
-    });
-  }, []);
   
   return (
     <div>

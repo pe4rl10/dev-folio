@@ -12,7 +12,6 @@ import {
   PortfolioIllustration,
   TemplateCardLoading,
 } from "../components";
-import AOS from "aos";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -23,15 +22,6 @@ const Dashboard = () => {
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
     null
   );
-
-  useEffect(() => {
-    // Initialize AOS
-    AOS.init({
-      duration: 800,
-      once: true,
-      easing: "ease-out-cubic",
-    });
-  }, []);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {

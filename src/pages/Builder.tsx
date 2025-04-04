@@ -6,13 +6,13 @@ import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "
 import { DropResult, DragDropContext } from "@hello-pangea/dnd";
 import { doc, getDoc } from "firebase/firestore";
 import html2canvas from "html2canvas-pro";
-import { FaImage } from "react-icons/fa";
+import { FaImage, FaReact } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Loading, BuilderSidebar, Modal, DesignCanvas } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
 import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
 import { toastStyles } from "../styles";
-import { generateHTML } from "../utils";
+import { generateHTML, generateReactProjectZip } from "../utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Builder = () => {
@@ -385,6 +385,37 @@ const Builder = () => {
     return Object.values(canvasDesigns).every(design => design === null);
   };
 
+  // Add this new function to handle downloading React project
+  const handleDownloadReactProject = async () => {
+    try {
+      toast.info('Generating React project...', toastStyles.info);
+      
+      // Generate the zip file
+      const zipBlob = await generateReactProjectZip(canvasDesigns, activeSections);
+      
+      // Create a URL for the blob
+      const url = URL.createObjectURL(zipBlob);
+      
+      // Create a temporary anchor element
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "portfolio-app.zip";
+      
+      // Trigger the download
+      document.body.appendChild(a);
+      a.click();
+      
+      // Clean up
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast.success('React project downloaded successfully!', toastStyles.success);
+    } catch (error) {
+      console.error('Error generating React project:', error);
+      toast.error('Failed to generate React project. Please try again.', toastStyles.error);
+    }
+  };
+
   const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
   if (loading) {
@@ -465,6 +496,18 @@ const Builder = () => {
                 </svg>
                 <span className="hidden md:inline">Save</span>
               </button>
+
+              {/* <button
+                type="button"
+                onClick={handleDownloadReactProject}
+                disabled={isGeneratingReactProject || isCanvasBlank() || areAllSectionsInactive()}
+                className={`bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                  (isGeneratingReactProject || isCanvasBlank() || areAllSectionsInactive()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                }`}
+              >
+                <FaReact className="h-5 w-5" />
+                <span className="hidden md:inline">Download React App</span>
+              </button> */}
 
               <button
                 type="button"
@@ -598,6 +641,15 @@ const Builder = () => {
                         d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                       />
                     </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadReactProject}
+                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                    aria-label="Download React Project"
+                    title="Download React Project"
+                  >
+                    <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
                   </button>
                   <button
                     type="button"

@@ -10,15 +10,22 @@ export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Secti
       if (!design) return '';
 
       const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
+      
       // Clean each section's HTML separately
       console.log(design.html);
       const cleanedSectionHTML = cleanHTMLForExport(design.html);
+      
+      // Ensure proper indentation of section content by adding 4 spaces to each line
+      const indentedSectionHTML = cleanedSectionHTML
+        .split('\n')
+        .map(line => `    ${line}`)
+        .join('\n');
       
       // Create a wrapper for each section
       return `
   <!-- ${section.name} Section -->
   <section class="section-${formattedName}" id="${formattedName}">
-    ${cleanedSectionHTML}
+${indentedSectionHTML}
   </section>
 `;
     })
@@ -35,7 +42,7 @@ export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Secti
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body>
-  ${sectionsHTML}
+${sectionsHTML}
 </body>
 </html>
 `};
@@ -85,10 +92,16 @@ export const htmlToReactComponent = (sectionName: string, html: string): string 
     processedHtml = processedHtml.replace(regex, `<${tag}$1 />`);
   });
   
+  // Ensure proper indentation in the component's JSX
+  const indentedJSX = processedHtml
+    .split('\n')
+    .map(line => `      ${line}`)
+    .join('\n');
+  
   return `const ${componentName} = () => {
   return (
     <section className="section-${sectionName.toLowerCase().replace(/\s+/g, '-')}" id="${sectionName.toLowerCase().replace(/\s+/g, '-')}">
-      ${processedHtml}
+${indentedJSX}
     </section>
   );
 };
@@ -229,7 +242,7 @@ export default tseslint.config(
 `);
 
   rootFolder.file('index.html', `<!doctype html>
-<html lang="en">
+<html lang="en" class="antialiased scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -389,13 +402,13 @@ export default defineConfig({
     .join('\n');
   sectionsFolder.file('index.ts', exportStatements);
   
-  // Create App.tsx
+  // Create App.tsx with proper indentation
   srcFolder.file('App.tsx', `import { ${sectionComponents.join(', ')} } from './sections';
 
 const App = () => {
   return (
     <main className="min-h-screen">
-      ${sectionComponents.map(name => `<${name} />`).join('\n      ')}
+${sectionComponents.map(name => `      <${name} />`).join('\n')}
     </main>
   );
 }

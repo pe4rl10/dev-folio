@@ -181,7 +181,7 @@ dist-ssr
 
 This is a simple portfolio app built with Vite, React, and Tailwind CSS v4.
 
-## 📦 Installation
+## 🚀 Installation
 \`\`\`bash
 Follow the steps below to get the app running locally:
 
@@ -194,17 +194,17 @@ npm run dev
 
 The app will be available at http://localhost:5173
 
-## 📦 Build
+## 🛠️ Build
 \`\`\`bash
 npm run build
 \`\`\`
 
-## 📦 Preview
+## 👀 Preview
 \`\`\`bash
 npm run preview
 \`\`\`
 
-## 📦 Lint
+## 🧹 Lint
 \`\`\`bash
 npm run lint
 \`\`\`

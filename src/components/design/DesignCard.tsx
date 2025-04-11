@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Design } from '../../types';
-import { useDesigns } from '../../context';
-import { FaEye, FaPencilAlt, FaTrash, FaCode, FaExpand } from 'react-icons/fa';
-import { Modal } from '../common';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Design } from "../../types";
+import { useDesigns } from "../../context";
+import { FaEye, FaPencilAlt, FaTrash, FaCode, FaExpand } from "react-icons/fa";
+import { Modal, Tooltip } from "../common";
 
 interface DesignCardProps {
   design: Design;
   animationDelay?: number;
 }
 
-const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
+const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
   const navigate = useNavigate();
   const { deleteDesignById, updateDesignById } = useDesigns();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -22,12 +22,12 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
   // Add effect to handle body scroll lock
   useEffect(() => {
     if (showPreviewModal || showDeleteConfirm) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [showPreviewModal, showDeleteConfirm]);
 
@@ -36,7 +36,7 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
       setIsDeleting(true);
       await deleteDesignById(design.docId!);
     } catch (error) {
-      console.error('Failed to delete design:', error);
+      console.error("Failed to delete design:", error);
     } finally {
       setIsDeleting(false);
       setShowDeleteConfirm(false);
@@ -48,7 +48,7 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
       setIsTogglingActive(true);
       await updateDesignById(design.docId!, { active: !design.active });
     } catch (error) {
-      console.error('Failed to toggle design active state:', error);
+      console.error("Failed to toggle design active state:", error);
     } finally {
       setIsTogglingActive(false);
     }
@@ -67,110 +67,136 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
         <div className="p-4">
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center space-x-4">
-              <h3 className="text-lg font-montserrat font-semibold text-gray-800 dark:text-white">{design.name}</h3>
+              <h3 className="text-lg font-montserrat font-semibold text-gray-800 dark:text-white">
+                {design.name}
+              </h3>
             </div>
             <div className="flex items-center space-x-3">
-              <button
-                type="button"
-                onClick={() => setShowPreviewModal(true)}
-                title="Full Preview"
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
-                aria-label="Full preview"
-              >
-                <FaExpand size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowCode(!showCode)}
-                title="Show Code"
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
-                aria-label={showCode ? 'Show preview' : 'Show code'}
-              >
-                {showCode ? <FaEye size={18} /> : <FaCode size={18} />}
-              </button>
-              <button
-                type="button"
-                onClick={handleEdit}
-                title="Edit Design"
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
-              >
-                <FaPencilAlt size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDeleteConfirm(true);
-                }}
-                title="Delete Design"
-                className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
-              >
-                <FaTrash size={16} />
-              </button>
-              <button
-                type="button"
-                title="Active Status"
-                onClick={handleToggleActive}
-                disabled={isTogglingActive}
-                className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                style={{ backgroundColor: design.active ? '#3b82f6' : '#d1d5db' }}
-                role="switch"
-                aria-checked={design.active}
-              >
-                <span
-                  className={`${
-                    design.active ? 'translate-x-5' : 'translate-x-0'
-                  } pointer-events-none relative inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
+              <Tooltip content="Full Preview" direction="bottom">
+                <button
+                  type="button"
+                  onClick={() => setShowPreviewModal(true)}
+                  className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
+                  aria-label="Full preview"
+                >
+                  <FaExpand size={16} />
+                </button>
+              </Tooltip>
+              <Tooltip content={showCode ? "Show preview" : "Show code"} direction="bottom">
+                <button
+                  type="button"
+                  onClick={() => setShowCode(!showCode)}
+                  className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
+                  aria-label={showCode ? "Show preview" : "Show code"}
+                >
+                  {showCode ? <FaEye size={18} /> : <FaCode size={18} />}
+                </button>
+              </Tooltip>
+              <Tooltip content="Edit Design" direction="bottom">
+                <button
+                  type="button"
+                  onClick={handleEdit}
+                  className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
+                >
+                  <FaPencilAlt size={16} />
+                </button>
+              </Tooltip>
+              <Tooltip content="Delete Design" direction="bottom">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowDeleteConfirm(true);
+                  }}
+                  aria-label="Delete Design"
+                  className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
+                >
+                  <FaTrash size={16} />
+                </button>
+              </Tooltip>
+              <Tooltip content="Active Status" direction="bottom">
+                <button
+                  type="button"
+                  onClick={handleToggleActive}
+                  disabled={isTogglingActive}
+                  className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  style={{
+                    backgroundColor: design.active ? "#3b82f6" : "#d1d5db",
+                  }}
+                  role="switch"
+                  aria-checked={design.active}
                 >
                   <span
                     className={`${
-                      design.active ? 'opacity-0 duration-100 ease-out' : 'opacity-100 duration-200 ease-in'
-                    } absolute inset-0 flex h-full w-full items-center justify-center transition-opacity`}
-                    aria-hidden="true"
+                      design.active ? "translate-x-5" : "translate-x-0"
+                    } pointer-events-none relative inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
                   >
-                    <svg className="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 12 12">
-                      <path
-                        d="M4 8l2-2m0 0l2-2M6 6L4 4m2 2l2 2"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <span
+                      className={`${
+                        design.active
+                          ? "opacity-0 duration-100 ease-out"
+                          : "opacity-100 duration-200 ease-in"
+                      } absolute inset-0 flex h-full w-full items-center justify-center transition-opacity`}
+                      aria-hidden="true"
+                    >
+                      <svg
+                        className="h-3 w-3 text-gray-400"
+                        fill="none"
+                        viewBox="0 0 12 12"
+                      >
+                        <path
+                          d="M4 8l2-2m0 0l2-2M6 6L4 4m2 2l2 2"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <span
+                      className={`${
+                        design.active
+                          ? "opacity-100 duration-200 ease-in"
+                          : "opacity-0 duration-100 ease-out"
+                      } absolute inset-0 flex h-full w-full items-center justify-center transition-opacity`}
+                      aria-hidden="true"
+                    >
+                      <svg
+                        className="h-3 w-3 text-blue-600"
+                        fill="currentColor"
+                        viewBox="0 0 12 12"
+                      >
+                        <path d="M3.707 5.293a1 1 0 00-1.414 1.414l1.414-1.414zM5 8l-.707.707a1 1 0 001.414 0L5 8zm4.707-3.293a1 1 0 00-1.414-1.414l1.414 1.414zm-7.414 2l2 2 1.414-1.414-2-2-1.414 1.414zm3.414 2l4-4-1.414-1.414-4 4 1.414 1.414z" />
+                      </svg>
+                    </span>
                   </span>
-                  <span
-                    className={`${
-                      design.active ? 'opacity-100 duration-200 ease-in' : 'opacity-0 duration-100 ease-out'
-                    } absolute inset-0 flex h-full w-full items-center justify-center transition-opacity`}
-                    aria-hidden="true"
-                  >
-                    <svg className="h-3 w-3 text-blue-600" fill="currentColor" viewBox="0 0 12 12">
-                      <path d="M3.707 5.293a1 1 0 00-1.414 1.414l1.414-1.414zM5 8l-.707.707a1 1 0 001.414 0L5 8zm4.707-3.293a1 1 0 00-1.414-1.414l1.414 1.414zm-7.414 2l2 2 1.414-1.414-2-2-1.414 1.414zm3.414 2l4-4-1.414-1.414-4 4 1.414 1.414z" />
-                    </svg>
-                  </span>
-                </span>
-              </button>
+                </button>
+              </Tooltip>
             </div>
           </div>
-          
+
           <p className="font-proxima-nova text-sm text-gray-600 dark:text-gray-400 mb-2">
             Section: {design.pageSection.name}
           </p>
-          
+
           <div className="space-y-4">
             {showCode ? (
               <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-gray-50 dark:bg-gray-900 overflow-auto max-h-32">
-                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">HTML Code:</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  HTML Code:
+                </div>
                 <pre className="font-mono font-light text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                  {design.html.length > 200 
-                    ? `${design.html.substring(0, 200)}...` 
+                  {design.html.length > 200
+                    ? `${design.html.substring(0, 200)}...`
                     : design.html}
                 </pre>
               </div>
             ) : (
               <div className="border border-gray-200 dark:border-gray-700 rounded-md p-2 bg-white dark:bg-gray-800 overflow-auto max-h-96">
-                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Preview:</div>
-                <div 
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  Preview:
+                </div>
+                <div
                   className="preview-content text-sm"
                   dangerouslySetInnerHTML={{ __html: design.html }}
                 />
@@ -204,13 +230,10 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
             disabled={isDeleting}
             className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
           >
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {isDeleting ? "Deleting..." : "Delete"}
           </button>
         </div>
       </Modal>
-
-
-      
 
       {/* Preview Modal */}
       {showPreviewModal && (
@@ -226,14 +249,24 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
                   onClick={() => setShowPreviewModal(false)}
                   className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer"
                 >
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               </div>
               <div className="overflow-auto max-h-[calc(100vh-10rem)]">
                 <div className="border border-gray-200 dark:border-gray-700 rounded-md p-4 bg-white dark:bg-gray-900">
-                  <div 
+                  <div
                     className="preview-content"
                     dangerouslySetInnerHTML={{ __html: design.html }}
                   />
@@ -247,4 +280,4 @@ const DesignCard= ({ design, animationDelay = 0 }: DesignCardProps) => {
   );
 };
 
-export default DesignCard; 
+export default DesignCard;

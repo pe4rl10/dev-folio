@@ -3,7 +3,7 @@ import { FaTrash } from 'react-icons/fa';
 import { FiCheck, FiEdit, FiX } from 'react-icons/fi';
 import { deleteSection, updateSection } from '../../services';
 import { Section } from '../../types';
-import { Modal } from '../common';
+import { Modal, Tooltip } from '../common';
 
 interface SectionCardProps {
   section: Section;
@@ -169,27 +169,33 @@ const SectionCard = ({
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 focus:outline-none transition-all duration-200 mr-2 cursor-pointer hover-scale opacity-70 hover:opacity-100"
-                aria-label="Edit section"
-              >
-                <FiEdit size={18} />
-              </button>
+              <Tooltip content="Edit section">
+                <button
+                  type="button"
+                  onClick={handleEdit}
+                  className="text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 focus:outline-none transition-all duration-200 mr-2 cursor-pointer hover-scale opacity-70 hover:opacity-100"
+                  aria-label="Edit section"
+                >
+                  <FiEdit size={18} />
+                </button>
+
+              </Tooltip>
             )}
             
-            <button
-              type="button"
-              onClick={() => setShowDeleteModal(true)}
-              disabled={isDeleting || isEditing}
-              className={`text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none transition-all duration-200 cursor-pointer hover-scale opacity-70 hover:opacity-100 ${
-                isEditing ? 'opacity-30 hover:opacity-30' : ''
-              }`}
-              aria-label="Delete section"
-            >
-              <FaTrash size={17} className={isDeleting ? 'animate-pulse' : ''} />
-            </button>
+            <Tooltip content="Delete section">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                disabled={isDeleting || isEditing}
+                className={`text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none transition-all duration-200 cursor-pointer hover-scale opacity-70 hover:opacity-100 ${
+                  isEditing ? 'opacity-30 hover:opacity-30' : ''
+                }`}
+                aria-label="Delete section"
+              >
+                <FaTrash size={17} className={isDeleting ? 'animate-pulse' : ''} />
+              </button>
+
+            </Tooltip>
           </div>
         </div>
         

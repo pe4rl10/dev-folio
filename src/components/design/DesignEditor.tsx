@@ -14,7 +14,7 @@ import {
 import { useTheme } from "../../context";
 import { useScrollPosition, useMediaQuery } from "../../hooks";
 import { DesignEditorProps } from "../../types";
-import { Modal } from "../common";
+import { Modal, Tooltip } from "../common";
 
 // Extend Window interface for Monaco
 declare global {
@@ -80,7 +80,7 @@ const DesignEditor = ({
   fieldErrors,
   showForm,
   setShowForm,
-} : DesignEditorProps) => {
+}: DesignEditorProps) => {
   // const [isEditorReady, setIsEditorReady] = useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
   const [isPreviewCollapsed, setIsPreviewCollapsed] = useState(false);
@@ -197,7 +197,7 @@ const DesignEditor = ({
       // Store current layout before maximizing
       setLastLayout([
         editorPanelRef.current.getSize(),
-        previewPanelRef.current.getSize()
+        previewPanelRef.current.getSize(),
       ]);
       editorPanelRef.current.resize(100);
       previewPanelRef.current.resize(0);
@@ -211,7 +211,7 @@ const DesignEditor = ({
       // Store current layout before maximizing
       setLastLayout([
         editorPanelRef.current.getSize(),
-        previewPanelRef.current.getSize()
+        previewPanelRef.current.getSize(),
       ]);
       editorPanelRef.current.resize(0);
       previewPanelRef.current.resize(100);
@@ -259,100 +259,105 @@ const DesignEditor = ({
 
   // Add keyboard shortcuts
   const toggleFullScreen = useCallback(() => {
-    const navBar = document.querySelector('nav');
+    const navBar = document.querySelector("nav");
     if (!document.fullscreenElement) {
       // Enter full screen
-      document.documentElement.requestFullscreen().catch(err => {
+      document.documentElement.requestFullscreen().catch((err) => {
         console.error(`Error attempting to enable full-screen: ${err.message}`);
       });
-      setIsFullScreen(true);
+      setTimeout(() => {
+        setIsFullScreen(true);
+      }, 100);
       // Hide navbar with transition
       if (navBar) {
-        navBar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-        navBar.style.opacity = '0';
-        navBar.style.transform = 'translateY(-100%)';
-        navBar.style.pointerEvents = 'none';
+        navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        navBar.style.opacity = "0";
+        navBar.style.transform = "translateY(-100%)";
+        navBar.style.pointerEvents = "none";
       }
     } else {
       // Exit full screen
       if (document.exitFullscreen) {
-        document.exitFullscreen();
-        setIsFullScreen(false);
-        // Show navbar with transition
-        if (navBar) {
-          navBar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-          navBar.style.opacity = '1';
-          navBar.style.transform = 'translateY(0)';
-          navBar.style.pointerEvents = 'auto';
-        }
+        setTimeout(() => {
+          document.exitFullscreen();
+          setIsFullScreen(false);
+          // Show navbar with transition
+          if (navBar) {
+            navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+            navBar.style.opacity = "1";
+            navBar.style.transform = "translateY(0)";
+            navBar.style.pointerEvents = "auto";
+          }
+        }, 100)
       }
     }
   }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === 'e') {
+      if (e.ctrlKey && e.key === "e") {
         e.preventDefault();
         handleToggleEditor();
-      } else if (e.ctrlKey && e.key === 'p') {
+      } else if (e.ctrlKey && e.key === "p") {
         e.preventDefault();
         handleTogglePreview();
-      } else if (e.key === 'F11') {
+      } else if (e.ctrlKey && e.key === "s") {
+        e.preventDefault();
+        setShowForm(true);
+      } else if (e.key === "F11") {
         e.preventDefault();
         toggleFullScreen();
-      } else if (e.key === 'Escape' && document.fullscreenElement) {
+      } else if (e.key === "Escape" && document.fullscreenElement) {
         e.preventDefault();
         document.exitFullscreen();
       }
     };
 
     const handleFullScreenChange = () => {
-      const navBar = document.querySelector('nav');
+      const navBar = document.querySelector("nav");
       const isFullScreenNow = !!document.fullscreenElement;
       setIsFullScreen(isFullScreenNow);
-      
+
       if (navBar) {
-        navBar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
         if (isFullScreenNow) {
-          navBar.style.opacity = '0';
-          navBar.style.transform = 'translateY(-100%)';
-          navBar.style.pointerEvents = 'none';
+          navBar.style.opacity = "0";
+          navBar.style.transform = "translateY(-100%)";
+          navBar.style.pointerEvents = "none";
         } else {
-          navBar.style.opacity = '1';
-          navBar.style.transform = 'translateY(0)';
-          navBar.style.pointerEvents = 'auto';
+          navBar.style.opacity = "1";
+          navBar.style.transform = "translateY(0)";
+          navBar.style.pointerEvents = "auto";
         }
       }
     };
 
     const restoreNavbar = () => {
-      const navBar = document.querySelector('nav');
+      const navBar = document.querySelector("nav");
       if (navBar) {
-        navBar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-        navBar.style.opacity = '1';
-        navBar.style.transform = 'translateY(0)';
-        navBar.style.pointerEvents = 'auto';
+        navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        navBar.style.opacity = "1";
+        navBar.style.transform = "translateY(0)";
+        navBar.style.pointerEvents = "auto";
       }
       document.exitFullscreen();
       setIsFullScreen(false);
     };
 
-    document.addEventListener('fullscreenchange', handleFullScreenChange);
-    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("fullscreenchange", handleFullScreenChange);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       restoreNavbar();
-      document.removeEventListener('fullscreenchange', handleFullScreenChange);
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("fullscreenchange", handleFullScreenChange);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [handleToggleEditor, handleTogglePreview, toggleFullScreen]);
-
-  
 
   return (
     <div className={`${isFullScreen ? 'mt-3' : 'mt-16'} bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full h-full`}>
       <div>
         <div className="flex justify-between items-center mb-4">
-          <button type="button" onClick={onCancel}>
+          <button type="button" onClick={onCancel} aria-label="Back to Designs">
             <FiArrowLeft className="mr-2 text-2xl cursor-pointer" />
           </button>
           <h2 className="text-xl font-montserrat font-semibold text-gray-800 dark:text-white">
@@ -360,7 +365,7 @@ const DesignEditor = ({
           </h2>
         </div>
 
-        <div className={` border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden`}>
+        <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden">
           <PanelGroup
             direction="horizontal"
             className="h-full"
@@ -401,61 +406,102 @@ const DesignEditor = ({
                         {name}.html
                       </h2>
                     )}
-                    <button
-                      type="button"
-                      onClick={handleToggleEditor}
-                      className={`mx-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                    <Tooltip
+                      content={
                         isEditorMaximized
-                          ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
-                          : "hover:bg-gray-300 dark:hover:bg-gray-600"
-                      }`}
-                      title={`${isEditorMaximized ? "Restore Editor (Ctrl+E)" : "Maximize Editor (Ctrl+E)"}`}
+                          ? "Restore Editor (Ctrl + E)"
+                          : "Maximize Editor (Ctrl + E)"
+                      }
+                      direction={name ? "bottom" : "right"}
                     >
-                      {isEditorMaximized ? (
-                        <FiChevronLeft size={18} className="-mt-2 text-indigo-600 dark:text-indigo-200" />
-                      ) : (
-                        <FiChevronRight size={18} className="-mt-2" />
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={handleToggleEditor}
+                        className={`mx-2 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                          isEditorMaximized
+                            ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
+                            : "hover:bg-gray-300 dark:hover:bg-gray-600"
+                        }`}
+                        aria-label={`${
+                          isEditorMaximized
+                            ? "Restore Editor (Ctrl+E)"
+                            : "Maximize Editor (Ctrl+E)"
+                        }`}
+                      >
+                        {isEditorMaximized ? (
+                          <FiChevronLeft
+                            size={18}
+                            className="-mt-2 text-indigo-600 dark:text-indigo-200"
+                          />
+                        ) : (
+                          <FiChevronRight size={18} className="-mt-2" />
+                        )}
+                      </button>
+                    </Tooltip>
                   </div>
                   <div className="flex flex-row justify-end items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={toggleFullScreen}
-                      className={`mx-1 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                    <Tooltip
+                      content={
                         isFullScreen
-                          ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
-                          : "hover:bg-gray-300 dark:hover:bg-gray-600"
-                      }`}
-                      title={`${isFullScreen ? "Exit Full Screen (F11)" : "Enter Full Screen (F11)"}`}
+                          ? "Exit Full Screen (F11)"
+                          : "Enter Full Screen (F11)"
+                      }
+                      direction="bottom"
                     >
-                      {isFullScreen ? (
-                        <FiMinimize size={18} className="-mt-2 text-indigo-600 dark:text-indigo-200" />
-                      ) : (
-                        <FiMaximize size={18} className="-mt-2" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowForm(true)}
-                      disabled={!html.trim()}
-                      className={`h-5 p-5 py-4 mx-1 rounded-sm bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white transition-all duration-800
-                          ${
-                            !html.trim()
-                              ? "cursor-not-allowed opacity-50"
-                              : "cursor-pointer"
-                          } text-center flex flex-row items-center justify-center`}
+                      <button
+                        type="button"
+                        onClick={toggleFullScreen}
+                        className={`mx-1 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                          isFullScreen
+                            ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
+                            : "hover:bg-gray-300 dark:hover:bg-gray-600"
+                        }`}
+                        aria-label={`${
+                          isFullScreen
+                            ? "Exit Full Screen (F11)"
+                            : "Enter Full Screen (F11)"
+                        }`}
+                      >
+                        {isFullScreen ? (
+                          <FiMinimize
+                            size={18}
+                            className="-mt-2 text-indigo-600 dark:text-indigo-200"
+                          />
+                        ) : (
+                          <FiMaximize size={18} className="-mt-2" />
+                        )}
+                      </button>
+                    </Tooltip>
+                    <Tooltip
+                      content="Save Design (Ctrl + S)"
+                      direction="bottom"
                     >
-                      <CiSaveUp2 size={25} className="-ms-2 me-2" />
-                      <p className="dark:text-white-500 font-semibold -me-1.5">
-                        Save
-                      </p>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowForm(true)}
+                        disabled={!html.trim()}
+                        className={`h-5 p-5 py-4 mx-1 rounded-sm bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white transition-all duration-800
+                            ${
+                              !html.trim()
+                                ? "cursor-not-allowed opacity-50"
+                                : "cursor-pointer"
+                            } text-center flex flex-row items-center justify-center`}
+                      >
+                        <CiSaveUp2 size={25} className="-ms-2 me-2" />
+                        <p className="dark:text-white-500 font-semibold -me-1.5">
+                          Save
+                        </p>
+                      </button>
+                    </Tooltip>
                   </div>
                 </div>
                 <div className="h-full">
                   <Editor
-                    height={isFullScreen ? "calc(100vh - 9.5rem)" : "calc(100vh - 12.7rem)"}
+                    height={
+                      isFullScreen
+                        ? "calc(100vh - 9.5rem)"
+                        : "calc(100vh - 12.7rem)"
+                    }
                     defaultLanguage="html"
                     value={html}
                     onChange={(value) => setHtml(value || "")}
@@ -491,27 +537,48 @@ const DesignEditor = ({
               collapsible={true}
               onCollapse={() => setIsPreviewCollapsed(true)}
               onExpand={() => setIsPreviewCollapsed(false)}
-              className={`transition-all duration-300 ${isFullScreen ? 'max-h-[calc(100vh-7rem)]' : 'max-h-[calc(100vh-10.2rem)]'}`}
+              className={`transition-all duration-300 ${
+                isFullScreen
+                  ? "max-h-[calc(100vh-7rem)]"
+                  : "max-h-[calc(100vh-10.2rem)]"
+              }`}
             >
               <div ref={previewRef} className="h-full relative overflow-auto">
                 {/* Preview Content */}
                 <div className="flex justify-end items-center bg-gray-100 dark:bg-gray-700 h-10 sticky top-0 z-10">
-                  <button
-                    type="button"
-                    onClick={handleTogglePreview}
-                    className={`mx-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                  <Tooltip
+                    content={
                       isPreviewMaximized
-                        ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
-                        : "hover:bg-gray-300 dark:hover:bg-gray-600"
-                    }`}
-                    title={`${isPreviewMaximized ? "Restore Preview (Ctrl+P)" : "Maximize Preview (Ctrl+P)"}`}
+                        ? "Restore Preview (Ctrl + P)"
+                        : "Maximize Preview (Ctrl + P)"
+                    }
+                    direction="left"
+                    isActive={false}
                   >
-                    {isPreviewMaximized ? (
-                      <FiChevronRight size={18} className="-mt-2 text-indigo-600 dark:text-indigo-200" />
-                    ) : (
-                      <FiChevronLeft size={18} className="-mt-2" />
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleTogglePreview}
+                      className={`mx-2 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                        isPreviewMaximized
+                          ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
+                          : "hover:bg-gray-300 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label={`${
+                        isPreviewMaximized
+                          ? "Restore Preview (Ctrl+P)"
+                          : "Maximize Preview (Ctrl+P)"
+                      }`}
+                    >
+                      {isPreviewMaximized ? (
+                        <FiChevronRight
+                          size={18}
+                          className="-mt-2 text-indigo-600 dark:text-indigo-200"
+                        />
+                      ) : (
+                        <FiChevronLeft size={18} className="-mt-2" />
+                      )}
+                    </button>
+                  </Tooltip>
                 </div>
                 <div
                   className="preview-content"

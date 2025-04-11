@@ -9,7 +9,7 @@ export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Secti
       const design = canvasDesigns[section.name];
       if (!design) return '';
 
-      const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
+      // const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
       
       // Clean each section's HTML separately
       console.log(design.html);
@@ -24,9 +24,7 @@ export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Secti
       // Create a wrapper for each section
       return `
   <!-- ${section.name} Section -->
-  <section class="section-${formattedName}" id="${formattedName}">
 ${indentedSectionHTML}
-  </section>
 `;
     })
     .filter(html => html !== '') // Remove empty sections

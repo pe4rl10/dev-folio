@@ -16,6 +16,7 @@ import { colorPalette, MAX_BORDER_WIDTH, MIN_BORDER_WIDTH, opacityValues, quickA
 import { useColorSelection } from "../../context";
 import { BorderDirection, QuickActionId, TextDecorationOption, TextTransformOption } from "../../types";
 import { getColorClass, getPreviewClass } from "../../utils";
+import { Tooltip } from "../common";
 
 interface EditableToolbarProps {
   onClose?: () => void;
@@ -402,71 +403,77 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
       <div className="flex items-center justify-center gap-4 px-2">
         {/* Bold button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="bold"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={toggleBold}
-            className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 ${
-              isBold ? "bg-gray-200 dark:bg-gray-600" : ""
-            }`}
-            title="Bold"
-          >
-            <FaBold className="text-lg" />
-          </button>
+          <Tooltip content="Bold" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="bold"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleBold}
+              className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                isBold ? "bg-gray-200 dark:bg-gray-600" : ""
+              }`}
+              aria-label="Bold"
+            >
+              <FaBold className="text-lg" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Italic button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="italic"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={toggleItalic}
-            className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 ${
-              isItalic ? "bg-gray-200 dark:bg-gray-600" : ""
-            }`}
-            title="Italic"
-          >
-            <FaItalic className="text-lg" />
-          </button>
+          <Tooltip content="Italic" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="italic"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleItalic}
+              className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                isItalic ? "bg-gray-200 dark:bg-gray-600" : ""
+              }`}
+              aria-label="Italic"
+            >
+              <FaItalic className="text-lg" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Text Decoration dropdown button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="text-decoration"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setTextDecorationDropdown(!textDecorationDropdown);
-              setTextTransformDropdown(false);
-              setExpandedPalette(null);
-              setQuickTypeDropdown(null);
-            }}
-            className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
-              textDecoration &&
-              ["underline", "line-through"].includes(textDecoration)
-                ? "bg-gray-200 dark:bg-gray-600"
-                : ""
-            }`}
-            title="Text Decoration"
-          >
-            {textDecoration === "underline" ? (
-              <FaUnderline className="text-lg" />
-            ) : textDecoration === "line-through" ? (
-              <FaStrikethrough className="text-lg" />
-            ) : (
-              <FaUnderline className="text-lg" />
-            )}
-            {textDecorationDropdown ? (
-              <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            ) : (
-              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            )}
-          </button>
+          <Tooltip content="Text Decoration" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="text-decoration"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setTextDecorationDropdown(!textDecorationDropdown);
+                setTextTransformDropdown(false);
+                setExpandedPalette(null);
+                setQuickTypeDropdown(null);
+              }}
+              className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
+                textDecoration &&
+                ["underline", "line-through"].includes(textDecoration)
+                  ? "bg-gray-200 dark:bg-gray-600"
+                  : ""
+              }`}
+              aria-label="Text Decoration"
+            >
+              {textDecoration === "underline" ? (
+                <FaUnderline className="text-lg" />
+              ) : textDecoration === "line-through" ? (
+                <FaStrikethrough className="text-lg" />
+              ) : (
+                <FaUnderline className="text-lg" />
+              )}
+              {textDecorationDropdown ? (
+                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              ) : (
+                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              )}
+            </button>
+          </Tooltip>
 
           {textDecorationDropdown && (
             <div className="absolute top-full left-0 mt-2 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-50">
@@ -512,33 +519,35 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
 
         {/* Text Transform dropdown button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="text-transform"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setTextTransformDropdown(!textTransformDropdown);
-              setTextDecorationDropdown(false);
-              setExpandedPalette(null);
-              setQuickTypeDropdown(null);
-            }}
-            className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
-              textTransform &&
-              ["uppercase", "lowercase", "capitalize"].includes(textTransform)
-                ? "bg-gray-200 dark:bg-gray-600"
-                : ""
-            }`}
-            title="Text Transform"
-          >
-            <IoText size={22} />
-            {textTransformDropdown ? (
-              <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            ) : (
-              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            )}
-          </button>
+          <Tooltip content="Text Transform" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="text-transform"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setTextTransformDropdown(!textTransformDropdown);
+                setTextDecorationDropdown(false);
+                setExpandedPalette(null);
+                setQuickTypeDropdown(null);
+              }}
+              className={`flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative ${
+                textTransform &&
+                ["uppercase", "lowercase", "capitalize"].includes(textTransform)
+                  ? "bg-gray-200 dark:bg-gray-600"
+                  : ""
+              }`}
+              aria-label="Text Transform"
+            >
+              <IoText size={22} />
+              {textTransformDropdown ? (
+                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              ) : (
+                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              )}
+            </button>
+          </Tooltip>
 
           {textTransformDropdown && (
             <div className="absolute top-full left-0 mt-2 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-50">
@@ -596,102 +605,108 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
 
         {/* Text color button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="text"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setQuickTypeDropdown(null);
-              setTextDecorationDropdown(false);
-              setTextTransformDropdown(false);
-            }}
-            onClick={(e) => togglePalette("text", e)}
-            className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
-            title="Text color"
-          >
-            <MdOutlineFormatColorText className="text-lg" />
-            {currentColors.text && (
-              <span
-                className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${
-                  currentColors.text.split("/")[0] === "text-white"
-                    ? "bg-white border border-gray-200"
-                    : currentColors.text.split("/")[0] === "text-black"
-                    ? "bg-black"
-                    : currentColors.text.replace("text-", "bg-").split("/")[0]
-                }`}
-              />
-            )}
-            {expandedPalette === "text" ? (
-              <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            ) : (
-              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            )}
-          </button>
+          <Tooltip content="Text color" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="text"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setQuickTypeDropdown(null);
+                setTextDecorationDropdown(false);
+                setTextTransformDropdown(false);
+              }}
+              onClick={(e) => togglePalette("text", e)}
+              className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
+              aria-label="Text color"
+            >
+              <MdOutlineFormatColorText className="text-lg" />
+              {currentColors.text && (
+                <span
+                  className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${
+                    currentColors.text.split("/")[0] === "text-white"
+                      ? "bg-white border border-gray-200"
+                      : currentColors.text.split("/")[0] === "text-black"
+                      ? "bg-black"
+                      : currentColors.text.replace("text-", "bg-").split("/")[0]
+                  }`}
+                />
+              )}
+              {expandedPalette === "text" ? (
+                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              ) : (
+                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              )}
+            </button>
+          </Tooltip>
         </div>
 
         {/* Background color button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="bg"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setQuickTypeDropdown(null);
-              setTextDecorationDropdown(false);
-              setTextTransformDropdown(false);
-            }}
-            onClick={(e) => togglePalette("bg", e)}
-            className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
-            title="Background color"
-          >
-            <IoMdColorFill className="text-lg" />
-            {currentColors.bg && (
-              <span
-                className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${
-                  currentColors.bg.split("/")[0]
-                }`}
-              />
-            )}
-            {expandedPalette === "bg" ? (
-              <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            ) : (
-              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            )}
-          </button>
+          <Tooltip content="Background color" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="bg"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setQuickTypeDropdown(null);
+                setTextDecorationDropdown(false);
+                setTextTransformDropdown(false);
+              }}
+              onClick={(e) => togglePalette("bg", e)}
+              className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
+              aria-label="Background color"
+            >
+              <IoMdColorFill className="text-lg" />
+              {currentColors.bg && (
+                <span
+                  className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${
+                    currentColors.bg.split("/")[0]
+                  }`}
+                />
+              )}
+              {expandedPalette === "bg" ? (
+                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              ) : (
+                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              )}
+            </button>
+          </Tooltip>
         </div>
 
         {/* Border button */}
         <div className="relative">
-          <button
-            type="button"
-            data-toolbar-button="border"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setQuickTypeDropdown(null);
-              setTextDecorationDropdown(false);
-              setTextTransformDropdown(false);
-            }}
-            onClick={(e) => togglePalette("border", e)}
-            className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
-            title="Border color"
-          >
-            <BsBorder className="text-lg" />
-            {currentColors.border && (
-              <span
-                className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${currentColors.border
-                  .split("/")[0]
-                  .replace("border-", "bg-")}`}
-              />
-            )}
-            {expandedPalette === "border" ? (
-              <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            ) : (
-              <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-            )}
-          </button>
+          <Tooltip content="Border color" direction="bottom">
+            <button
+              type="button"
+              data-toolbar-button="border"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setQuickTypeDropdown(null);
+                setTextDecorationDropdown(false);
+                setTextTransformDropdown(false);
+              }}
+              onClick={(e) => togglePalette("border", e)}
+              className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 relative"
+              aria-label="Border color"
+            >
+              <BsBorder className="text-lg" />
+              {currentColors.border && (
+                <span
+                  className={`absolute bottom-0 left-0 w-3 h-3 rounded-full ${currentColors.border
+                    .split("/")[0]
+                    .replace("border-", "bg-")}`}
+                />
+              )}
+              {expandedPalette === "border" ? (
+                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              ) : (
+                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+              )}
+            </button>
+          </Tooltip>
         </div>
 
         {/* Separator */}
@@ -700,32 +715,34 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
         {/* Quick action buttons */}
         {quickActions.map((action) => (
           <div key={action.id} className="relative">
-            <button
-              type="button"
-              data-toolbar-button={`quick-${action.id}`}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setExpandedPalette(null);
-                setTextDecorationDropdown(false);
-                setTextTransformDropdown(false);
-                setQuickTypeDropdown((current) =>
-                  current === action.id ? null : action.id
-                );
-              }}
-              className={`w-6 h-6 rounded-full ${action.className} flex items-center justify-center hover:ring-1 hover:ring-gray-300 relative`}
-              title={action.title}
-            >
-              {action.icon && (
-                <FaRemoveFormat size={16} className="text-black" />
-              )}
-              {quickTypeDropdown === action.id ? (
-                <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-              ) : (
-                <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
-              )}
-            </button>
+            <Tooltip content={action.title} direction="bottom">
+              <button
+                type="button"
+                data-toolbar-button={`quick-${action.id}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setExpandedPalette(null);
+                  setTextDecorationDropdown(false);
+                  setTextTransformDropdown(false);
+                  setQuickTypeDropdown((current) =>
+                    current === action.id ? null : action.id
+                  );
+                }}
+                className={`w-6 h-6 rounded-full ${action.className} flex items-center justify-center hover:ring-1 hover:ring-gray-300 relative`}
+                aria-label={action.title}
+              >
+                {action.icon && (
+                  <FaRemoveFormat size={16} className="text-black" />
+                )}
+                {quickTypeDropdown === action.id ? (
+                  <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+                ) : (
+                  <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
+                )}
+              </button>
+            </Tooltip>
             {quickTypeDropdown === action.id && (
               <div className="absolute top-full left-0 mt-2 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-50">
                 <button
@@ -816,19 +833,24 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
             </div>
             <div className="flex flex-wrap gap-1 mt-1">
               {opacityValues.map((opacity) => (
-                <button
+                <Tooltip
+                  content={`${opacity}%`}
+                  direction="bottom"
                   key={opacity}
-                  type="button"
-                  onClick={() => setSelectedOpacity(opacity)}
-                  className={`text-xs px-1.5 py-0.5 rounded 
-                    ${
-                      selectedOpacity === opacity
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
                 >
-                  {opacity}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOpacity(opacity)}
+                    className={`text-xs px-1.5 py-0.5 rounded cursor-pointer
+                      ${
+                        selectedOpacity === opacity
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                  >
+                    {opacity}
+                  </button>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -894,112 +916,132 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
-                  <button
-                    type="button"
-                    data-toolbar-button="border-all"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("all")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "all"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="All borders"
-                  >
-                    <BsBorder />
-                  </button>
+                  <Tooltip content="All borders" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="border-all"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("all")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "all"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="All borders"
+                    >
+                      <BsBorder />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-x"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("x")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "x"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Horizontal borders (left and right)"
+                  <Tooltip
+                    content="Horizontal borders (left and right)"
+                    direction="bottom"
                   >
-                    <BsBorderLeft className="mr-[-3px]" />
-                    <BsBorderRight className="ml-[-3px]" />
-                  </button>
+                    <button
+                      type="button"
+                      data-toolbar-button="border-x"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("x")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "x"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="Horizontal borders (left and right)"
+                    >
+                      <BsBorderLeft className="mr-[-3px]" />
+                      <BsBorderRight className="ml-[-3px]" />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-y"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("y")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "y"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Vertical borders (top and bottom)"
+                  <Tooltip
+                    content="Vertical borders (top and bottom)"
+                    direction="bottom"
                   >
-                    <BsBorderTop className="mb-[-3px]" />
-                    <BsBorderBottom className="mt-[-3px]" />
-                  </button>
+                    <button
+                      type="button"
+                      data-toolbar-button="border-y"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("y")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "y"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="Vertical borders (top and bottom)"
+                    >
+                      <BsBorderTop className="mb-[-3px]" />
+                      <BsBorderBottom className="mt-[-3px]" />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-t"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("t")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "t"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Top border"
-                  >
-                    <BsBorderTop />
-                  </button>
+                  <Tooltip content="Top border" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="border-t"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("t")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "t"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="Top border"
+                    >
+                      <BsBorderTop />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-b"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("b")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "b"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Bottom border"
-                  >
-                    <BsBorderBottom />
-                  </button>
+                  <Tooltip content="Bottom border" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="border-b"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("b")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "b"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="Bottom border"
+                    >
+                      <BsBorderBottom />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-l"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("l")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "l"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Left border"
-                  >
-                    <BsBorderLeft />
-                  </button>
+                  <Tooltip content="Left border" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="border-l"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("l")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "l"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      aria-label="Left border"
+                    >
+                      <BsBorderLeft />
+                    </button>
+                  </Tooltip>
 
-                  <button
-                    type="button"
-                    data-toolbar-button="border-r"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleDirectionChange("r")}
-                    className={`w-6 h-6 rounded flex items-center justify-center ${
-                      borderDirection === "r"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    }`}
-                    title="Right border"
-                  >
-                    <BsBorderRight />
-                  </button>
+                  <Tooltip content="Right border" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="border-r"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleDirectionChange("r")}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${
+                        borderDirection === "r"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                      title="Right border"
+                    >
+                      <BsBorderRight />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
             </div>
@@ -1010,7 +1052,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
             {colorPalette.map((color) => (
               <div
                 key={color.name}
-                className="flex flex-col items-center gap-1"
+                className="flex flex-col items-center"
               >
                 {color.values.map((shade) => {
                   const colorClass = getColorClass(
@@ -1026,22 +1068,36 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
                   const isSelected = currentColorBase === colorClass;
 
                   return (
-                    <button
-                      key={`${color.name}-${shade || "base"}`}
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={(e) =>
-                        handleDirectColorApply(colorClass, expandedPalette, selectedOpacity, e)
-                      }
-                      className={`w-5 h-5 rounded-full ${previewClass} ${
-                        isSelected
-                          ? "ring-2 ring-offset-1 ring-blue-500 animate-color-pulse"
-                          : "hover:ring-1 hover:ring-offset-1 hover:ring-gray-400"
-                      }`}
-                      title={`${color.name}${shade ? `-${shade}` : ""}${
+                    <Tooltip
+                      content={`${color.name}${shade ? `-${shade}` : ""}${
                         selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ""
                       }`}
-                    />
+                      key={`${color.name}-${shade || "base"}`}
+                      direction="top"
+                      className=""
+                    >
+                        <button
+                          key={`${color.name}-${shade || "base"}`}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={(e) =>
+                          handleDirectColorApply(
+                            colorClass,
+                            expandedPalette,
+                            selectedOpacity,
+                            e
+                          )
+                        }
+                        className={`w-6 h-6 rounded-full cursor-pointer ${previewClass} ${
+                          isSelected
+                            ? "ring-2 ring-offset-1 ring-blue-500 animate-color-pulse"
+                            : "hover:ring-1 hover:ring-offset-1 hover:ring-gray-400"
+                        }`}
+                        aria-label={`${color.name}${shade ? `-${shade}` : ""}${
+                          selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ""
+                        }`}
+                      ></button>
+                    </Tooltip>
                   );
                 })}
               </div>

@@ -250,7 +250,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                       }
                     }}
                     type="button"
-                    className={` absolute top-2 right-2 px-1 -translate-y-[200%] group-hover:translate-y-0 rounded-md bg-white/80 backdrop-blur-sm shadow-lg 
+                    className={`absolute top-2 right-2 px-1 -translate-y-[200%] group-hover:translate-y-0 rounded-md bg-white/80 backdrop-blur-sm shadow-lg 
                     hover:bg-white transition-all duration-200 cursor-pointer 
                     ${
                       isDragging ? "opacity-0" : "opacity-100"
@@ -262,8 +262,8 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                       if (button) {
                         const rect = button.getBoundingClientRect();
                         setMenuPosition({
-                          top: rect.top - 60,
-                          left: rect.right - 63, // 8px gap from the button
+                          top: rect.top - 70,
+                          left: rect.right - 70, // 8px gap from the button
                         });
                       }
                       setOpenMenuId((prevId) =>

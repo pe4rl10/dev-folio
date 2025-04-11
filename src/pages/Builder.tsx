@@ -8,7 +8,7 @@ import { doc, getDoc } from "firebase/firestore";
 import html2canvas from "html2canvas-pro";
 import { FaImage, FaReact } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { Loading, BuilderSidebar, Modal, DesignCanvas } from "../components";
+import { Loading, BuilderSidebar, Modal, DesignCanvas, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
 import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
 import { toastStyles } from "../styles";
@@ -58,12 +58,16 @@ const Builder = () => {
   // Load template if template ID is in URL
   useEffect(() => {
     const loadTemplate = async () => {
-      const templateId = searchParams.get('template');
+      const templateId = searchParams.get("template");
       if (!templateId || isLoadingTemplate) return;
 
       try {
         setIsLoadingTemplate(true);
-        const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+        const templateRef = doc(
+          db,
+          Collections.TEMPLATES_COLLECTION,
+          templateId
+        );
         const templateDoc = await getDoc(templateRef);
 
         if (templateDoc.exists()) {
@@ -71,7 +75,7 @@ const Builder = () => {
 
           // Start with all active sections from the sections context
           const allSections = sections
-            .filter(section => section.active)
+            .filter((section) => section.active)
             .sort((a, b) => a.order - b.order);
 
           // Set all sections as active sections
@@ -79,31 +83,41 @@ const Builder = () => {
 
           // Initialize canvas designs with null for all sections
           const loadedDesigns: CanvasDesigns = {};
-          allSections.forEach(section => {
+          allSections.forEach((section) => {
             loadedDesigns[section.name] = null;
           });
-          if (templateData.canvasDesigns as Template['canvasDesigns']) {
-            Object.entries(templateData.canvasDesigns).forEach(([sectionName, storedDesign]: [string, StoredTemplateDesign | null]) => {
-              if (storedDesign) {
-                // Find the full design from designs array
-                const fullDesign = designs.find(d => d.id === storedDesign.id);
-                if (fullDesign) {
-                  loadedDesigns[sectionName] = {
-                    ...fullDesign,
-                    html: storedDesign.html || fullDesign.html,
-                    pageSection: storedDesign.pageSection
-                  };
+          if (templateData.canvasDesigns as Template["canvasDesigns"]) {
+            Object.entries(templateData.canvasDesigns).forEach(
+              ([sectionName, storedDesign]: [
+                string,
+                StoredTemplateDesign | null
+              ]) => {
+                if (storedDesign) {
+                  // Find the full design from designs array
+                  const fullDesign = designs.find(
+                    (d) => d.id === storedDesign.id
+                  );
+                  if (fullDesign) {
+                    loadedDesigns[sectionName] = {
+                      ...fullDesign,
+                      html: storedDesign.html || fullDesign.html,
+                      pageSection: storedDesign.pageSection,
+                    };
+                  }
                 }
               }
-            });
+            );
           }
 
           setCanvasDesigns(loadedDesigns);
           setTemplateName(templateData.name);
         }
       } catch (error) {
-        console.error('Error loading template:', error);
-        toast.error('Failed to load template. Please try again.', toastStyles.error);
+        console.error("Error loading template:", error);
+        toast.error(
+          "Failed to load template. Please try again.",
+          toastStyles.error
+        );
       } finally {
         setIsLoadingTemplate(false);
       }
@@ -116,7 +130,7 @@ const Builder = () => {
 
   // Only initialize empty canvas if no template is being loaded
   useEffect(() => {
-    if (!searchParams.get('template') && sections.length > 0) {
+    if (!searchParams.get("template") && sections.length > 0) {
       const filtered = sections
         .filter((section) => section.active)
         .sort((a, b) => a.order - b.order);
@@ -168,7 +182,7 @@ const Builder = () => {
 
           setCanvasDesigns((prev) => ({
             ...prev,
-            [canvasSectionName]: designToAdd
+            [canvasSectionName]: designToAdd,
           }));
         }
       }
@@ -178,7 +192,7 @@ const Builder = () => {
   const removeDesignFromCanvas = (sectionName: string) => {
     setCanvasDesigns((prev) => ({
       ...prev,
-      [sectionName]: null
+      [sectionName]: null,
     }));
   };
 
@@ -186,7 +200,7 @@ const Builder = () => {
     // Set loading state to true to show empty modal first
     setIsGeneratingPreview(true);
     setIsPreview(true);
-    
+
     // Use requestAnimationFrame to prevent blocking the main thread during animation
     requestAnimationFrame(() => {
       // Use setTimeout to allow the modal animation to complete first
@@ -198,7 +212,6 @@ const Builder = () => {
       }, 300); // 300ms delay to match the modal fade-in animation
     });
   };
-
 
   const closePreview = () => {
     setIsPreview(false);
@@ -234,29 +247,33 @@ const Builder = () => {
   const generatePreviewImage = async () => {
     try {
       if (!iframeRef.current) {
-        toast.error('Preview not found. Please try again.', toastStyles.error);
+        toast.error("Preview not found. Please try again.", toastStyles.error);
         return;
       }
 
       const iframe = iframeRef.current;
-      
+
       // Wait for iframe to load
       await new Promise((resolve) => {
-        if (iframe.contentDocument?.readyState === 'complete') {
+        if (iframe.contentDocument?.readyState === "complete") {
           resolve(true);
         } else {
           iframe.onload = () => resolve(true);
         }
       });
 
-      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+      const iframeDocument =
+        iframe.contentDocument || iframe.contentWindow?.document;
       if (!iframeDocument) {
-        toast.error('Cannot access preview content. Please try again.', toastStyles.error);
+        toast.error(
+          "Cannot access preview content. Please try again.",
+          toastStyles.error
+        );
         return;
       }
 
       // Add necessary styles
-      const style = document.createElement('style');
+      const style = document.createElement("style");
       style.textContent = `
         body {
           margin: 0 !important;
@@ -270,17 +287,19 @@ const Builder = () => {
       iframeDocument.head.appendChild(style);
 
       // Wait for all images to load
-      const images = iframeDocument.getElementsByTagName('img');
-      await Promise.all(Array.from(images).map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-        });
-      }));
+      const images = iframeDocument.getElementsByTagName("img");
+      await Promise.all(
+        Array.from(images).map((img) => {
+          if (img.complete) return Promise.resolve();
+          return new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+          });
+        })
+      );
 
       // Add a small delay to ensure everything is rendered
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const options = {
         scale: 0.75,
@@ -297,25 +316,30 @@ const Builder = () => {
         y: 0,
         foreignObjectRendering: false,
         onclone: (clonedDoc: Document) => {
-                    Array.from(clonedDoc.getElementsByTagName('*')).forEach((element: Element) => {
-            if (element instanceof HTMLElement) {
-              element.style.opacity = '1';
-              element.style.visibility = 'visible';
-              element.style.color = 'rgba(0, 0, 0, 0)';
-              element.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+          Array.from(clonedDoc.getElementsByTagName("*")).forEach(
+            (element: Element) => {
+              if (element instanceof HTMLElement) {
+                element.style.opacity = "1";
+                element.style.visibility = "visible";
+                element.style.color = "rgba(0, 0, 0, 0)";
+                element.style.backgroundColor = "rgba(0, 0, 0, 0)";
+              }
             }
-          });
-        }
+          );
+        },
       };
 
       try {
         const canvas = await html2canvas(iframeDocument.body, options);
-        const dataUrl = canvas.toDataURL('image/png', 1.0);
-        console.log('Generated image URL:', dataUrl);
+        const dataUrl = canvas.toDataURL("image/png", 1.0);
+        console.log("Generated image URL:", dataUrl);
         setPreviewImage(dataUrl); // Set the preview image state
       } catch (error) {
-        console.error('Error during canvas creation:', error);
-        toast.error('Failed to create image. Please try again.', toastStyles.error);
+        console.error("Error during canvas creation:", error);
+        toast.error(
+          "Failed to create image. Please try again.",
+          toastStyles.error
+        );
       } finally {
         // Clean up
         if (style.parentNode) {
@@ -323,8 +347,11 @@ const Builder = () => {
         }
       }
     } catch (error) {
-      console.error('Error downloading image:', error);
-      toast.error('Failed to download image. Please try again.', toastStyles.error);
+      console.error("Error downloading image:", error);
+      toast.error(
+        "Failed to download image. Please try again.",
+        toastStyles.error
+      );
     }
   };
 
@@ -336,10 +363,13 @@ const Builder = () => {
       const designsToSave = { ...canvasDesigns };
       // Save the designs
       await saveCanvasDesigns(currentUser.id, designsToSave);
-      toast.success('Designs saved successfully!', toastStyles.success);
+      toast.success("Designs saved successfully!", toastStyles.success);
     } catch (error) {
-      console.error('Error saving designs:', error);
-      toast.error('Failed to save designs. Please try again.', toastStyles.error);
+      console.error("Error saving designs:", error);
+      toast.error(
+        "Failed to save designs. Please try again.",
+        toastStyles.error
+      );
     }
   };
 
@@ -348,7 +378,7 @@ const Builder = () => {
     await generatePreviewImage();
     setShowTemplateNameInput(true);
     setTemplateNameError("");
-  }
+  };
 
   const handleSaveTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -362,61 +392,83 @@ const Builder = () => {
 
     try {
       //save the templates
-      const previewImageUrl = await uploadCanvasImage(previewImage!, templateName);
-      await saveTemplate(currentUser.id, templateName, canvasDesigns, currentUser.displayName || null, previewImageUrl);
+      const previewImageUrl = await uploadCanvasImage(
+        previewImage!,
+        templateName
+      );
+      await saveTemplate(
+        currentUser.id,
+        templateName,
+        canvasDesigns,
+        currentUser.displayName || null,
+        previewImageUrl
+      );
       setShowTemplateNameInput(false);
       setTemplateName("");
       setTemplateNameError("");
-      toast.success('Template saved successfully!', toastStyles.success);
+      toast.success("Template saved successfully!", toastStyles.success);
     } catch (error) {
-      console.error('Error saving template:', error);
-      toast.error('Failed to save template. Please try again.', toastStyles.error);
-      throw new Error('Upload failed');
+      console.error("Error saving template:", error);
+      toast.error(
+        "Failed to save template. Please try again.",
+        toastStyles.error
+      );
+      throw new Error("Upload failed");
     }
   };
 
   // Add this function to check if all sections are inactive
   const areAllSectionsInactive = () => {
-    return sections.length > 0 && sections.every(section => !section.active);
+    return sections.length > 0 && sections.every((section) => !section.active);
   };
 
   // Add this function to check if canvas is blank
   const isCanvasBlank = () => {
-    return Object.values(canvasDesigns).every(design => design === null);
+    return Object.values(canvasDesigns).every((design) => design === null);
   };
 
   // Add this new function to handle downloading React project
   const handleDownloadReactProject = async () => {
     try {
-      toast.info('Generating React project...', toastStyles.info);
-      
+      toast.info("Generating React project...", toastStyles.info);
+
       // Generate the zip file
-      const zipBlob = await generateReactProjectZip(canvasDesigns, activeSections);
-      
+      const zipBlob = await generateReactProjectZip(
+        canvasDesigns,
+        activeSections
+      );
+
       // Create a URL for the blob
       const url = URL.createObjectURL(zipBlob);
-      
+
       // Create a temporary anchor element
       const a = document.createElement("a");
       a.href = url;
       a.download = "portfolio-app.zip";
-      
+
       // Trigger the download
       document.body.appendChild(a);
       a.click();
-      
+
       // Clean up
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      
-      toast.success('React project downloaded successfully!', toastStyles.success);
+
+      toast.success(
+        "React project downloaded successfully!",
+        toastStyles.success
+      );
     } catch (error) {
-      console.error('Error generating React project:', error);
-      toast.error('Failed to generate React project. Please try again.', toastStyles.error);
+      console.error("Error generating React project:", error);
+      toast.error(
+        "Failed to generate React project. Please try again.",
+        toastStyles.error
+      );
     }
   };
 
-  const loading = authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
+  const loading =
+    authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
   if (loading) {
     return <Loading />;
@@ -425,21 +477,25 @@ const Builder = () => {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div
-        className={`flex flex-col h-[91dvh] ${isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
-          }`}
+        className={`flex flex-col h-[91dvh] ${
+          isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
+        }`}
       >
         <div className="flex-1 flex overflow-hidden relative">
           {/* Canvas Component */}
           <div
             onClick={handleCanvasClick}
-            className={`flex-1 transition-all duration-300 ${sidebarOpen || imagesSidebarOpen
+            className={`flex-1 transition-all duration-300 ${
+              sidebarOpen || imagesSidebarOpen
                 ? isMobile
                   ? "h-[55vh]"
-                  : (imagesSidebarOpen ? "max-ultra-wide:ml-[30rem]" : "max-ultra-wide:ml-[25rem]")
+                  : imagesSidebarOpen
+                  ? "max-ultra-wide:ml-[30rem]"
+                  : "max-ultra-wide:ml-[25rem]"
                 : isMobile
-                  ? "h-full"
-                  : "ml-14"
-              }`}
+                ? "h-full"
+                : "ml-14"
+            }`}
           >
             {/* Use memoized canvas component to prevent re-renders */}
             <DesignCanvas
@@ -457,7 +513,7 @@ const Builder = () => {
             sidebarOpen={sidebarOpen}
             imagesSidebarOpen={imagesSidebarOpen}
             getDesignsBySectionId={getDesignsBySectionId}
-            onToggleImagesSidebar={() => { 
+            onToggleImagesSidebar={() => {
               setImagesSidebarOpen(!imagesSidebarOpen);
               // Use a layout effect to ensure contenteditable is preserved
               // This runs synchronously after DOM mutations but before browser paint
@@ -483,33 +539,67 @@ const Builder = () => {
           {/* Action Buttons */}
           {!loading && (
             <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-              <button
-                type="button"
-                onClick={handleSaveDesigns}
-                disabled={areAllSectionsInactive() || isCanvasBlank()}
-                className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                  (areAllSectionsInactive() || isCanvasBlank()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                }`}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                </svg>
-                <span className="hidden md:inline">Save</span>
-              </button>
+              <Tooltip content="Save your current design" direction="top">
+                <button
+                  type="button"
+                  onClick={handleSaveDesigns}
+                  disabled={areAllSectionsInactive() || isCanvasBlank()}
+                  className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                    areAllSectionsInactive() || isCanvasBlank()
+                      ? "opacity-50 cursor-not-allowed"
+                      : "cursor-pointer"
+                  }`}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                    />
+                  </svg>
+                  <span className="hidden md:inline">Save</span>
+                </button>
+              </Tooltip>
 
-              <button
-                type="button"
-                onClick={handleGenerateHTML}
-                disabled={isCanvasBlank() || areAllSectionsInactive()}
-                className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                  (isCanvasBlank() || areAllSectionsInactive()) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                }`}
+              <Tooltip
+                content="Preview your portfolio"
+                direction="top"
+                isActive={isPreview}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span className="hidden md:inline">Preview Portfolio</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleGenerateHTML}
+                  disabled={isCanvasBlank() || areAllSectionsInactive()}
+                  className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                    isCanvasBlank() || areAllSectionsInactive()
+                      ? "opacity-50 cursor-not-allowed"
+                      : "cursor-pointer"
+                  }`}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                  <span className="hidden md:inline">Preview Portfolio</span>
+                </button>
+              </Tooltip>
             </div>
           )}
         </div>
@@ -535,9 +625,9 @@ const Builder = () => {
                 }}
                 placeholder="Enter template name"
                 className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
-                  templateNameError 
-                    ? 'border-red-500 dark:border-red-500' 
-                    : 'border-gray-300 dark:border-gray-600'
+                  templateNameError
+                    ? "border-red-500 dark:border-red-500"
+                    : "border-gray-300 dark:border-gray-600"
                 } rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white`}
               />
               {templateNameError && (
@@ -548,20 +638,26 @@ const Builder = () => {
             </div>
             <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
               <p className="text-sm my-2 leading-4">Preview:</p>
-              <img src={previewImage!} alt="preview image" className="object-center object-cover" />
+              <img
+                src={previewImage!}
+                alt="preview image"
+                className="object-center object-cover"
+              />
             </div>
             <div className="flex justify-end gap-2 font-proxima-nova">
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => {
                   setShowTemplateNameInput(false);
                   setTemplateName("");
                   setTemplateNameError("");
                 }}
                 className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
-                >
+              >
                 Cancel
               </button>
-              <button type="submit"
+              <button
+                type="submit"
                 className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg text-white rounded-md transition-all duration-200 cursor-pointer"
               >
                 Save Template
@@ -574,99 +670,122 @@ const Builder = () => {
         {!loading && (
           <AnimatePresence>
             {isPreview && (
-              <motion.div 
+              <motion.div
                 className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ 
+                transition={{
                   duration: 0.2,
-                  ease: "easeInOut"
+                  ease: "easeInOut",
                 }}
               >
                 {/* Floating action buttons - Horizontal for mobile and tablet */}
                 <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
-                  <button
-                    type="button"
-                    onClick={closePreview}
-                    className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                    aria-label="Close Preview"
-                    title="Close Preview"
+                  <Tooltip
+                    content="Close preview"
+                    direction="left"
+                    isActive={false}
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 lg:h-6 lg:w-6"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
+                    <button
+                      type="button"
+                      onClick={closePreview}
+                      className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                      aria-label="Close Preview"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={downloadHTML}
-                    className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                    aria-label="Download HTML"
-                    title="Download HTML"
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5 lg:h-6 lg:w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip
+                    content="Download HTML file"
+                    direction="left"
+                    isActive={false}
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 lg:h-6 lg:w-6"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
+                    <button
+                      type="button"
+                      onClick={downloadHTML}
+                      className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                      aria-label="Download HTML"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadReactProject}
-                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                    aria-label="Download React Project"
-                    title="Download React Project"
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5 lg:h-6 lg:w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                        />
+                      </svg>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip
+                    content="Download React project"
+                    direction="left"
+                    isActive={false}
                   >
-                    <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleGenerateTemplate}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                    aria-label="Save as Template"
-                    title="Save as Template"
+                    <button
+                      type="button"
+                      onClick={handleDownloadReactProject}
+                      className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                      aria-label="Download React Project"
+                    >
+                      <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip
+                    content="Save as template"
+                    direction="left"
+                    isActive={showTemplateNameInput}
                   >
-                    <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleGenerateTemplate}
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                      aria-label="Save as Template"
+                    >
+                      <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
+                    </button>
+                  </Tooltip>
                 </div>
 
                 {/* Full-size iframe without header padding */}
-                <motion.div 
+                <motion.div
                   className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ 
-                    type: "spring", 
-                    damping: 30, 
+                  transition={{
+                    type: "spring",
+                    damping: 30,
                     stiffness: 250,
                     duration: 0.4,
-                    delay: 0.1
+                    delay: 0.1,
                   }}
                   layoutId="preview-container"
                 >
                   {isGeneratingPreview ? (
                     <div className="flex items-center justify-center h-full">
-                      <Loading message="Generating preview..."/>
+                      <Loading message="Generating preview..." />
                     </div>
                   ) : (
                     <iframe
@@ -682,7 +801,6 @@ const Builder = () => {
             )}
           </AnimatePresence>
         )}
-
       </div>
     </DragDropContext>
   );

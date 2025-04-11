@@ -1,5 +1,6 @@
 import { Template } from "../../types";
 import { FaTrash } from "react-icons/fa";
+import { Tooltip } from "../common";
 
 interface TemplateCardProps {
   template: Template;
@@ -32,13 +33,15 @@ const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-proxima-nova font-bold leading-5 text-gray-900 dark:text-white">{template.name}</h3>
         {isUserTemplate && onDelete && (
-          <button
-            type="button"
-            onClick={() => onDelete(template)}
-            className="text-gray-400 hover:text-gray-500 hover:scale-115 transition-all duration-200 cursor-pointer"
-          >
-            <FaTrash className="h-4 w-4 mt-0.5" />
-          </button>
+          <Tooltip content="Delete template">
+            <button
+              type="button"
+              onClick={() => onDelete(template)}
+              className="text-gray-400 hover:text-gray-500 hover:scale-115 transition-all duration-200 cursor-pointer"
+            >
+              <FaTrash className="h-4 w-4 mt-0.5" />
+            </button>
+          </Tooltip>
         )}
       </div>
       <p className="leading-6 font-proxima-nova font-medium text-md text-gray-500 dark:text-gray-400 mb-3">

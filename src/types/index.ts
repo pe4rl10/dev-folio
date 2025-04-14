@@ -122,4 +122,5 @@ export interface DesignEditorProps {
   };
   showForm: boolean;
   setShowForm: (show: boolean) => void;
+  isEdit?: boolean;
 }

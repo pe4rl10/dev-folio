@@ -15,6 +15,7 @@ import { useTheme } from "../../context";
 import { useScrollPosition, useMediaQuery } from "../../hooks";
 import { DesignEditorProps } from "../../types";
 import { Modal, Tooltip } from "../common";
+import { MdComputer, MdSmartphone, MdTabletMac } from "react-icons/md";
 
 // Extend Window interface for Monaco
 declare global {
@@ -80,15 +81,23 @@ const DesignEditor = ({
   fieldErrors,
   showForm,
   setShowForm,
+  isEdit = false,
 }: DesignEditorProps) => {
   // const [isEditorReady, setIsEditorReady] = useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
   const [isPreviewCollapsed, setIsPreviewCollapsed] = useState(false);
+  const [responsiveMode, setResponsiveMode] = useState<"desktop" | "tablet" | "mobile" | "custom">("desktop");
+  const [previewWidth, setPreviewWidth] = useState<number | null>(null);
   const editorPanelRef = useRef<ImperativePanelHandle>(null);
   const previewPanelRef = useRef<ImperativePanelHandle>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isIframeLoading, setIsIframeLoading] = useState(true);
+  const [iframeError, setIframeError] = useState<string | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+  const [actualPreviewWidth, setActualPreviewWidth] = useState<number>(0);
 
   const { theme, toggleTheme } = useTheme();
   const [isDarkMode, setIsDarkMode] = useState(theme === "dark");
@@ -293,6 +302,20 @@ const DesignEditor = ({
     }
   }, []);
 
+  // Function to handle save button click
+  const handleSaveClick = useCallback(() => {
+    if (isEdit) {
+      // If it's an edit, call onSubmit directly
+      const event = {
+        preventDefault: () => {},
+      } as React.FormEvent;
+      onSubmit(event);
+    } else {
+      // Otherwise open the modal form
+      setShowForm(true);
+    }
+  }, [isEdit, onSubmit, setShowForm]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key === "e") {
@@ -303,7 +326,7 @@ const DesignEditor = ({
         handleTogglePreview();
       } else if (e.ctrlKey && e.key === "s") {
         e.preventDefault();
-        setShowForm(true);
+        handleSaveClick();
       } else if (e.key === "F11") {
         e.preventDefault();
         toggleFullScreen();
@@ -351,21 +374,162 @@ const DesignEditor = ({
       document.removeEventListener("fullscreenchange", handleFullScreenChange);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleToggleEditor, handleTogglePreview, toggleFullScreen]);
+  }, [handleToggleEditor, handleTogglePreview, toggleFullScreen, handleSaveClick]);
+
+  // Use ResizeObserver to track the actual width of the preview container
+  useEffect(() => {
+    if (!previewContainerRef.current) return;
+    
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const width = Math.round(entry.contentRect.width);
+        setActualPreviewWidth(width);
+      }
+    });
+    
+    resizeObserver.observe(previewContainerRef.current);
+    
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  // Handle responsive mode changes
+  const handleResponsiveChange = (mode: "desktop" | "tablet" | "mobile") => {
+    setResponsiveMode(mode);
+    switch(mode) {
+      case "mobile":
+        setPreviewWidth(375);
+        break;
+      case "tablet":
+        setPreviewWidth(768);
+        break;
+      case "desktop":
+        setPreviewWidth(null);
+        break;
+    }
+  };
+
+  // Get display width for the input field
+  const getDisplayWidth = useCallback(() => {
+    if (responsiveMode === "desktop") {
+      return actualPreviewWidth;
+    }
+    return previewWidth || "";
+  }, [responsiveMode, previewWidth, actualPreviewWidth]);
+
+  const handleCustomWidthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const width = parseInt(e.target.value);
+    if (!isNaN(width) && width > 0) {
+      setPreviewWidth(width);
+      setResponsiveMode("custom");
+    }
+  };
+
+  // Update iframe content when HTML changes
+  useEffect(() => {
+    if (iframeRef.current) {
+      setIsIframeLoading(true);
+      setIframeError(null);
+      
+      const iframe = iframeRef.current;
+      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+      
+      if (iframeDocument) {
+        try {
+          // Write the HTML content to the iframe
+          iframeDocument.open();
+          
+          // Create complete HTML document with Tailwind CSS
+          const completeHtml = `
+            <!DOCTYPE html>
+            <html lang="en" class="${isDarkMode ? 'dark' : ''}">
+              <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 0;
+                  }
+                  
+                  .dark {
+                    color-scheme: dark;
+                  }
+                  
+                  .dark body {
+                    background-color: #1f2937;
+                    color: #f3f4f6;
+                  }
+                  
+                  /* Loading animation */
+                  @keyframes fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                  }
+                  
+                  body {
+                    animation: fadeIn 0.3s ease-in-out;
+                  }
+                </style>
+                <script>
+                  // Notify parent when iframe is fully loaded
+                  window.onload = function() {
+                    window.parent.postMessage('iframe-loaded', '*');
+                  };
+                </script>
+              </head>
+              <body>
+                ${html}
+              </body>
+            </html>
+          `;
+          
+          iframeDocument.write(completeHtml);
+          iframeDocument.close();
+        } catch (error) {
+          console.error("Error updating iframe:", error);
+          setIframeError("Failed to render preview");
+        }
+      }
+    }
+  }, [html, isDarkMode]);
+  
+  // Listen for iframe load events
+  useEffect(() => {
+    const handleIframeLoaded = (event: MessageEvent) => {
+      if (event.data === 'iframe-loaded') {
+        setIsIframeLoading(false);
+      }
+    };
+    
+    window.addEventListener('message', handleIframeLoaded);
+    
+    // Set a timeout to stop showing loading state even if the event doesn't fire
+    const timeout = setTimeout(() => {
+      setIsIframeLoading(false);
+    }, 1000);
+    
+    return () => {
+      window.removeEventListener('message', handleIframeLoaded);
+      clearTimeout(timeout);
+    };
+  }, []);
 
   return (
     <div className={`${isFullScreen ? 'mt-3' : 'mt-16'} bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full h-full`}>
       <div>
         <div className="flex justify-between items-center mb-4">
-          <button type="button" onClick={onCancel} aria-label="Back to Designs">
-            <FiArrowLeft className="mr-2 text-2xl cursor-pointer" />
+          <button type="button" onClick={onCancel} aria-label="Back to Designs" className="hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded-full transition-colors">
+            <FiArrowLeft className="text-2xl cursor-pointer text-gray-600 dark:text-gray-300" />
           </button>
           <h2 className="text-xl font-montserrat font-semibold text-gray-800 dark:text-white">
             Edit HTML Content
           </h2>
         </div>
 
-        <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden">
+        <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden shadow-md">
           <PanelGroup
             direction="horizontal"
             className="h-full"
@@ -417,7 +581,7 @@ const DesignEditor = ({
                       <button
                         type="button"
                         onClick={handleToggleEditor}
-                        className={`mx-2 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                        className={`mx-2 mb-2 h-5 p-1 py-3 rounded-md transition-all duration-200 cursor-pointer ${
                           isEditorMaximized
                             ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
                             : "hover:bg-gray-300 dark:hover:bg-gray-600"
@@ -451,7 +615,7 @@ const DesignEditor = ({
                       <button
                         type="button"
                         onClick={toggleFullScreen}
-                        className={`mx-1 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                        className={`mx-1 mb-2 h-5 p-1 py-3 rounded-md transition-all duration-200 cursor-pointer ${
                           isFullScreen
                             ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
                             : "hover:bg-gray-300 dark:hover:bg-gray-600"
@@ -478,13 +642,13 @@ const DesignEditor = ({
                     >
                       <button
                         type="button"
-                        onClick={() => setShowForm(true)}
+                        onClick={handleSaveClick}
                         disabled={!html.trim()}
-                        className={`h-5 p-5 py-4 mx-1 rounded-sm bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white transition-all duration-800
+                        className={`h-5 p-5 py-4 mx-1 rounded-md bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300
                             ${
                               !html.trim()
                                 ? "cursor-not-allowed opacity-50"
-                                : "cursor-pointer"
+                                : "cursor-pointer shadow-md hover:shadow-lg"
                             } text-center flex flex-row items-center justify-center`}
                       >
                         <CiSaveUp2 size={25} className="-ms-2 me-2" />
@@ -529,7 +693,6 @@ const DesignEditor = ({
             )}
 
             {/* Preview Panel */}
-
             <Panel
               ref={previewPanelRef}
               defaultSize={50}
@@ -544,8 +707,79 @@ const DesignEditor = ({
               }`}
             >
               <div ref={previewRef} className="h-full relative overflow-auto">
-                {/* Preview Content */}
-                <div className="flex justify-end items-center bg-gray-100 dark:bg-gray-700 h-10 sticky top-0 z-10">
+                {/* Preview Header */}
+                <div className="flex justify-between items-center bg-gray-100 dark:bg-gray-700 h-10 sticky top-0 z-10">
+                  {/* Responsive Controls */}
+                  <div className="flex items-center gap-2 ml-2">
+                    <Tooltip
+                      content="Mobile View (375px)"
+                      direction="bottom"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleResponsiveChange("mobile")}
+                        className={`p-1.5 rounded-md transition-all duration-200 cursor-pointer ${
+                          responsiveMode === "mobile"
+                            ? "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30"
+                            : "hover:bg-gray-200 dark:hover:bg-gray-600"
+                        }`}
+                        aria-label="Mobile View"
+                      >
+                        <MdSmartphone size={18} />
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip
+                      content="Tablet View (768px)"
+                      direction="bottom"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleResponsiveChange("tablet")}
+                        className={`p-1.5 rounded-md transition-all duration-200 cursor-pointer ${
+                          responsiveMode === "tablet"
+                            ? "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30"
+                            : "hover:bg-gray-200 dark:hover:bg-gray-600"
+                        }`}
+                        aria-label="Tablet View"
+                      >
+                        <MdTabletMac size={18} />
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip
+                      content="Desktop View (Full Width)"
+                      direction="bottom"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleResponsiveChange("desktop")}
+                        className={`p-1.5 rounded-md transition-all duration-200 cursor-pointer ${
+                          responsiveMode === "desktop"
+                            ? "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30"
+                            : "hover:bg-gray-200 dark:hover:bg-gray-600"
+                        }`}
+                        aria-label="Desktop View"
+                      >
+                        <MdComputer size={18} />
+                      </button>
+                    </Tooltip>
+                    
+                    <div className="flex items-center px-2 py-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm">
+                      <input
+                        type="number"
+                        value={getDisplayWidth()}
+                        onChange={handleCustomWidthChange}
+                        className="w-16 h-6 px-2 text-sm bg-transparent border-none focus:outline-none focus:ring-0"
+                        placeholder="Width"
+                        aria-label="Custom Width"
+                        readOnly={responsiveMode === "desktop"}
+                      />
+                      <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">px</span>
+                    </div>
+                  </div>
+                  
+                  {/* Maximize Preview Button */}
                   <Tooltip
                     content={
                       isPreviewMaximized
@@ -558,7 +792,7 @@ const DesignEditor = ({
                     <button
                       type="button"
                       onClick={handleTogglePreview}
-                      className={`mx-2 mb-2 h-5 p-1 py-3 rounded-sm transition-all duration-200 cursor-pointer ${
+                      className={`mx-2 mb-2 h-5 p-1 py-3 rounded-md transition-all duration-200 cursor-pointer ${
                         isPreviewMaximized
                           ? "bg-indigo-100 dark:bg-gray-600 hover:bg-indigo-200 dark:hover:bg-gray-500"
                           : "hover:bg-gray-300 dark:hover:bg-gray-600"
@@ -580,10 +814,56 @@ const DesignEditor = ({
                     </button>
                   </Tooltip>
                 </div>
-                <div
-                  className="preview-content"
-                  dangerouslySetInnerHTML={{ __html: html }}
-                />
+                
+                {/* Preview Content with Responsive Width */}
+                <div className="flex justify-center overflow-auto">
+                  <div
+                    ref={previewContainerRef}
+                    className={`preview-content ${previewWidth ? 'border-x border-gray-300 dark:border-gray-600' : 'w-full'}`}
+                    style={{ 
+                      width: previewWidth ? `${previewWidth}px` : '100%',
+                      minHeight: '100%',
+                      transition: 'width 0.3s ease'
+                    }}
+                  >
+                    {/* Loading Overlay */}
+                    {isIframeLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 z-10 backdrop-blur-sm">
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                          <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">Loading preview...</p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Error Message */}
+                    {iframeError && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20 z-10 backdrop-blur-sm">
+                        <div className="bg-white dark:bg-gray-800 p-5 rounded-lg shadow-lg border border-red-300 dark:border-red-700 max-w-md">
+                          <p className="text-red-600 dark:text-red-400 mb-3 font-medium">{iframeError}</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">The preview couldn't be loaded. Please check your HTML for errors and try again later.</p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <iframe
+                      ref={iframeRef}
+                      className="w-full h-full"
+                      style={{ 
+                        height: isFullScreen ? 'calc(100vh - 9.5rem)' : 'calc(100vh - 12.7rem)',
+                        border: 'none',
+                        backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff'
+                      }}
+                      title="Preview"
+                      sandbox="allow-scripts allow-same-origin"
+                      onLoad={() => setIsIframeLoading(false)}
+                      onError={() => {
+                        setIsIframeLoading(false);
+                        setIframeError("Failed to load preview");
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </Panel>
 
@@ -610,29 +890,29 @@ const DesignEditor = ({
         }}
         title="Save as Template"
       >
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} className="space-y-5">
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
               Design Name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+              className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
                 fieldErrors.name
-                  ? "border-red-500"
-                  : "border-gray-300 dark:border-gray-600"
-              } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white`}
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
+              } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white transition-all duration-200`}
               placeholder="Enter design name"
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-red-500 text-sm">{fieldErrors.name}</p>
+              <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.name}</p>
             )}
           </div>
 
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
               Section
             </label>
             <select
@@ -642,11 +922,11 @@ const DesignEditor = ({
                   e.target.value ? Number(e.target.value) : undefined
                 )
               }
-              className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+              className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
                 fieldErrors.section
-                  ? "border-red-500"
-                  : "border-gray-300 dark:border-gray-600"
-              } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white`}
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
+              } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white appearance-none transition-all duration-200`}
             >
               <option value="">Select a section</option>
               {sections.map((section) => (
@@ -656,34 +936,34 @@ const DesignEditor = ({
               ))}
             </select>
             {fieldErrors.section && (
-              <p className="mt-1 text-red-500 text-sm">{fieldErrors.section}</p>
+              <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.section}</p>
             )}
           </div>
 
           <div className="mb-4">
-            <label className="flex items-center text-gray-700 dark:text-gray-300">
+            <label className="flex items-center text-gray-700 dark:text-gray-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
-                className="mr-2"
+                className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 transition-colors"
               />
-              Active
+              <span className="ml-2 font-medium">Active</span>
             </label>
           </div>
 
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end space-x-3 pt-2">
             <button
               type="button"
               onClick={onBackToEditor}
-              className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
+              className="px-5 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-500 cursor-pointer font-medium transition-all duration-200 shadow-sm"
             >
               Back to Editor
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg hover:from-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 cursor-pointer font-medium transition-all duration-200 shadow-md hover:shadow-lg"
             >
               {isSubmitting ? "Saving..." : submitButtonText}
             </button>

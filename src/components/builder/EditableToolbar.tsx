@@ -14,7 +14,7 @@ import { IoText } from "react-icons/io5";
 import { MdOutlineFormatColorText } from "react-icons/md";
 import { colorPalette, MAX_BORDER_WIDTH, MIN_BORDER_WIDTH, opacityValues, quickActions } from "../../constants";
 import { useColorSelection } from "../../context";
-import { BorderDirection, QuickActionId, TextDecorationOption, TextTransformOption } from "../../types";
+import { BorderDirection, BorderRadiusDirection, BorderRadiusSize, QuickActionId, TextDecorationOption, TextTransformOption } from "../../types";
 import { getColorClass, getPreviewClass } from "../../utils";
 import { Tooltip } from "../common";
 
@@ -38,6 +38,11 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
   // Border states
   const [borderWidth, setBorderWidth] = useState<number>(1);
   const [borderDirection, setBorderDirection] = useState<BorderDirection>("all");
+
+  // Border radius states
+  const [borderRadiusSize, setBorderRadiusSize] = useState<BorderRadiusSize>("none");
+  const [borderRadiusDirection, setBorderRadiusDirection] = useState<BorderRadiusDirection>("all");
+  const [customBorderRadius, setCustomBorderRadius] = useState<number>(8);
 
   // Text formatting states
   const [isBold, setIsBold] = useState<boolean>(false);
@@ -64,6 +69,9 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
         target.hasAttribute("contenteditable") &&
         target.getAttribute("contenteditable") === "true"
       ) {
+        // Close any open ColorPicker
+        document.dispatchEvent(new CustomEvent('close-color-picker'));
+        
         setIsVisible(true);
         selectElement(target);
         // Store the original focused element
@@ -367,6 +375,143 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
     e.preventDefault();
     e.stopPropagation();
     setExpandedPalette((currentType) => (currentType === type ? null : type));
+  };
+
+  // Detect current border radius when element changes
+  useEffect(() => {
+    if (currentElement) {
+      // Get all classes from the element
+      const elementClasses = Array.from(currentElement.classList);
+      
+      // Look for rounded classes
+      const roundedRegex = /^rounded(?:-(none|sm|md|lg|xl|2xl|3xl|4xl|full))?$/;
+      const directionRoundedRegex = /^rounded-(t|r|b|l|tl|tr|br|bl)(?:-(none|sm|md|lg|xl|2xl|3xl|4xl|full))?$/;
+      const customRoundedRegex = /^rounded-\[(\d+)px\]$/;
+      const directionCustomRoundedRegex = /^rounded-(t|r|b|l|tl|tr|br|bl)-\[(\d+)px\]$/;
+      
+      // Check for custom rounded classes first
+      const customRoundedClass = elementClasses.find(cls => customRoundedRegex.test(cls));
+      if (customRoundedClass) {
+        const match = customRoundedClass.match(customRoundedRegex);
+        if (match) {
+          const radius = parseInt(match[1], 10);
+          setBorderRadiusSize('custom');
+          setBorderRadiusDirection('all');
+          setCustomBorderRadius(radius);
+          return;
+        }
+      }
+      
+      // Check for directional custom rounded classes
+      const directionCustomRoundedClass = elementClasses.find(cls => directionCustomRoundedRegex.test(cls));
+      if (directionCustomRoundedClass) {
+        const match = directionCustomRoundedClass.match(directionCustomRoundedRegex);
+        if (match) {
+          const direction = match[1] as BorderRadiusDirection;
+          const radius = parseInt(match[2], 10);
+          setBorderRadiusSize('custom');
+          setBorderRadiusDirection(direction);
+          setCustomBorderRadius(radius);
+          return;
+        }
+      }
+      
+      // Check for standard rounded classes
+      const roundedClass = elementClasses.find(cls => roundedRegex.test(cls));
+      if (roundedClass) {
+        // Handle default 'rounded' class (equivalent to rounded-md)
+        if (roundedClass === 'rounded') {
+          setBorderRadiusSize('md');
+          setBorderRadiusDirection('all');
+          return;
+        }
+        
+        const match = roundedClass.match(roundedRegex);
+        if (match) {
+          const size = (match[1] || 'md') as BorderRadiusSize;
+          setBorderRadiusSize(size);
+          setBorderRadiusDirection('all');
+          return;
+        }
+      }
+      
+      // Check for directional rounded classes
+      const directionRoundedClass = elementClasses.find(cls => directionRoundedRegex.test(cls));
+      if (directionRoundedClass) {
+        const match = directionRoundedClass.match(directionRoundedRegex);
+        if (match) {
+          const direction = match[1] as BorderRadiusDirection;
+          const size = (match[2] || 'md') as BorderRadiusSize;
+          setBorderRadiusSize(size);
+          setBorderRadiusDirection(direction);
+          return;
+        }
+      }
+      
+      // No rounded classes found
+      setBorderRadiusSize('none');
+      setBorderRadiusDirection('all');
+    }
+  }, [currentElement]);
+
+  // Apply border radius changes
+  const applyBorderRadius = (size: BorderRadiusSize, direction: BorderRadiusDirection) => {
+    if (!currentElement) return;
+    
+    // First, remove any existing border radius classes
+    const classes = Array.from(currentElement.classList);
+    const borderRadiusPattern = /^rounded(?:-(t|r|b|l|tl|tr|br|bl))?(?:-(none|sm|md|lg|xl|2xl|3xl|4xl|full))?$/;
+    const customBorderRadiusPattern = /^rounded(?:-(t|r|b|l|tl|tr|br|bl))?-\[\d+px\]$/;
+    
+    classes.forEach(cls => {
+      if (borderRadiusPattern.test(cls) || customBorderRadiusPattern.test(cls)) {
+        currentElement.classList.remove(cls);
+      }
+    });
+    
+    // Don't add radius if size is none
+    if (size === 'none') return;
+    
+    // Add the new border radius class with the specified direction and size
+    let borderRadiusClass = '';
+    
+    if (size === 'custom') {
+      // Custom pixel value using rounded-[Npx]
+      borderRadiusClass = direction === 'all'
+        ? 'rounded-[' + customBorderRadius + 'px]'
+        : 'rounded-' + direction + '-[' + customBorderRadius + 'px]';
+    } else {
+      // Standard Tailwind sizes
+      borderRadiusClass = direction === 'all'
+        ? size === 'md' ? 'rounded' : `rounded-${size}`
+        : size === 'md' ? `rounded-${direction}` : `rounded-${direction}-${size}`;
+    }
+    
+    currentElement.classList.add(borderRadiusClass);
+  };
+  
+  // Handle border radius size change
+  const handleBorderRadiusSizeChange = (size: BorderRadiusSize) => {
+    setBorderRadiusSize(size);
+    applyBorderRadius(size, borderRadiusDirection);
+  };
+  
+  // Handle border radius direction change
+  const handleBorderRadiusDirectionChange = (direction: BorderRadiusDirection) => {
+    setBorderRadiusDirection(direction);
+    applyBorderRadius(borderRadiusSize, direction);
+  };
+  
+  // Handle custom border radius change
+  const handleCustomBorderRadiusChange = (increment: boolean) => {
+    const newRadius = increment 
+      ? customBorderRadius + 1
+      : Math.max(customBorderRadius - 1, 1);
+    
+    setCustomBorderRadius(newRadius);
+    if (borderRadiusSize === 'custom') {
+      applyBorderRadius('custom', borderRadiusDirection);
+    }
   };
 
   if (!isVisible) return null;
@@ -824,40 +969,9 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
       {/* Color palette display - shown when palette is expanded */}
       {expandedPalette && (
         <div className="mt-2 p-2 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200 dark:border-gray-600 w-full max-w-screen-md">
-          {/* Opacity selector */}
-          <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-gray-600 dark:text-gray-400">
-                Opacity: {selectedOpacity}%
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1 mt-1">
-              {opacityValues.map((opacity) => (
-                <Tooltip
-                  content={`${opacity}%`}
-                  direction="bottom"
-                  key={opacity}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedOpacity(opacity)}
-                    className={`text-xs px-1.5 py-0.5 rounded cursor-pointer
-                      ${
-                        selectedOpacity === opacity
-                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    {opacity}
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
-          </div>
-
           {/* Border Controls - only shown when border palette is expanded */}
           {expandedPalette === "border" && (
-            <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+            <div className="mb-2 pb-2 border-b border-gray-200 dark:border-gray-700">
               {/* Border width controls */}
               <div className="mb-2">
                 <div className="flex items-center justify-between mb-1">
@@ -1044,8 +1158,340 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
                   </Tooltip>
                 </div>
               </div>
+
+              {/* Border radius controls */}
+              <div>
+                <div className="flex items-center justify-between my-1.5 mt-2">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Border Radius
+                  </span>
+                </div>
+                
+                {/* Border radius size controls */}
+                <div className="mb-2">
+                  <div className="flex flex-wrap items-center gap-1 mb-2">
+                    <Tooltip content="No radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-none"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('none')}
+                        className={`px-1 h-6 text-xs font-proxima-nova font-light rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'none' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="No radius"
+                      >
+                        <span className="text-xs">None</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Small radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-sm"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('sm')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'sm' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Small radius"
+                      >
+                        <span>SM</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Medium radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-md"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('md')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'md' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Medium radius"
+                      >
+                        <span>MD</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Large radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-lg"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('lg')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'lg' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Large radius"
+                      >
+                        <span>LG</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Extra large radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-xl"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('xl')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'xl' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Extra large radius"
+                      >
+                        <span>XL</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="2XL radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-2xl"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('2xl')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === '2xl' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="2XL radius"
+                      >
+                        <span>2XL</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="3XL radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-3xl"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('3xl')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === '3xl' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="3XL radius"
+                      >
+                        <span>3XL</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Full radius (circular)" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-full"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('full')}
+                        className={`px-1 h-6 text-xs rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'full' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Full radius (circular)"
+                      >
+                        <span>Full</span>
+                      </button>
+                    </Tooltip>
+                    
+                    <Tooltip content="Custom radius" direction="bottom">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-custom"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleBorderRadiusSizeChange('custom')}
+                        className={`px-1 h-6 text-xs font-proxima-nova font-light rounded flex items-center justify-center cursor-pointer ${borderRadiusSize === 'custom' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                        aria-label="Custom radius"
+                      >
+                        <span className="text-xs">Custom</span>
+                      </button>
+                    </Tooltip>
+                  </div>
+                  
+                  {/* Custom radius value controls */}
+                  {borderRadiusSize === 'custom' && (
+                    <div className="flex items-center gap-2 mb-2">
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-minus"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleCustomBorderRadiusChange(false)}
+                        className="w-6 h-6 rounded flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 cursor-pointer"
+                        title="Decrease radius"
+                        disabled={customBorderRadius <= 1}
+                      >
+                        <HiMinusSm className={customBorderRadius <= 1 ? "text-gray-300 dark:text-gray-600" : ""} />
+                      </button>
+                      
+                      <div className="w-12 h-6 flex items-center justify-center text-sm bg-gray-50 dark:bg-gray-800 rounded">
+                        {customBorderRadius}px
+                      </div>
+                      
+                      <button
+                        type="button"
+                        data-toolbar-button="radius-plus"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleCustomBorderRadiusChange(true)}
+                        className="w-6 h-6 rounded flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 cursor-pointer"
+                        title="Increase radius"
+                      >
+                        <HiPlusSm />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Border radius direction controls */}
+                <div className="flex flex-wrap items-center gap-1">
+                  <Tooltip content="All corners" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-all"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('all')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'all' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="All corners"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 3C5.23858 3 3 5.23858 3 8V16C3 18.7614 5.23858 21 8 21H16C18.7614 21 21 18.7614 21 16V8C21 5.23858 18.7614 3 16 3H8Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Top corners" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-t"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('t')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 't' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Top corners"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 3C5.23858 3 3 5.23858 3 8V21H21V8C21 5.23858 18.7614 3 16 3H8Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Right corners" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-r"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('r')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'r' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Right corners"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V21H16C18.7614 21 21 18.7614 21 16V8C21 5.23858 18.7614 3 16 3H3Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Bottom corners" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-b"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('b')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'b' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Bottom corners"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V16C3 18.7614 5.23858 21 8 21H21V3H3Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Left corners" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-l"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('l')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'l' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Left corners"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 3C5.23858 3 3 5.23858 3 8V16C3 18.7614 5.23858 21 8 21H21V3H8Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Top-left corner" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-tl"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('tl')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'tl' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Top-left corner"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 3C5.23858 3 3 5.23858 3 8V21H21V3H8Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Top-right corner" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-tr"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('tr')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'tr' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Top-right corner"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V21H21V8C21 5.23858 18.7614 3 16 3H3Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Bottom-left corner" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-bl"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('bl')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'bl' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Bottom-left corner"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V16C3 18.7614 5.23858 21 8 21H21V3H3Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  
+                  <Tooltip content="Bottom-right corner" direction="bottom">
+                    <button
+                      type="button"
+                      data-toolbar-button="radius-dir-br"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleBorderRadiusDirectionChange('br')}
+                      className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ${borderRadiusDirection === 'br' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                      aria-label="Bottom-right corner"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V21H16C18.7614 21 21 18.7614 21 16V3H3Z" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                    </button>
+                  </Tooltip>
+                </div>
+              </div>
             </div>
           )}
+
+          {/* Opacity selector */}
+          <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Opacity: {selectedOpacity}%
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1 mt-1">
+              {opacityValues.map((opacity) => (
+                <Tooltip
+                  content={`${opacity}%`}
+                  direction="bottom"
+                  key={opacity}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOpacity(opacity)}
+                    className={`text-xs px-1.5 py-0.5 rounded cursor-pointer
+                      ${
+                        selectedOpacity === opacity
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                      }`}
+                  >
+                    {opacity}
+                  </button>
+                </Tooltip>
+              ))}
+            </div>
+          </div>
 
           {/* Color grid */}
           <div className="grid grid-cols-11 auto-rows-min gap-2 overflow-y-auto max-h-60">

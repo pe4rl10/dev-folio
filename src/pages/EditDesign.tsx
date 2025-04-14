@@ -172,6 +172,7 @@ const EditDesign = () => {
         fieldErrors={fieldErrors}
         showForm={showForm}
         setShowForm={setShowForm}
+        isEdit={true}
       />
     </div>
   );

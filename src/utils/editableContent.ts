@@ -129,7 +129,7 @@ export const makeTextElementsEditable = (containerElement: HTMLElement): void =>
   });
 
   // Make text elements editable
-  const textElements = containerElement.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div:not(:has(*))');
+  const textElements = containerElement.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div:not(:has(*)), li, ol');
   textElements.forEach(element => {
     // Skip elements that are children of buttons, links, or form elements
     if (element.closest('input, select, textarea')) {

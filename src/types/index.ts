@@ -84,6 +84,10 @@ export interface QuickAction {
 // Border direction types
 export type BorderDirection = "all" | "x" | "y" | "t" | "b" | "l" | "r";
 
+// Border radius types
+export type BorderRadiusSize = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "full" | "custom";
+export type BorderRadiusDirection = "all" | "t" | "r" | "b" | "l" | "tl" | "tr" | "br" | "bl";
+
 // Text transform options
 export type TextTransformOption =
   | "uppercase"

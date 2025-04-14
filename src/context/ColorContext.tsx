@@ -164,6 +164,15 @@ export const ColorProvider = ({
       console.log("No target element found for color picker");
     }
   }, []);
+    // Close the color picker
+    const handleCloseColorPicker = useCallback(() => {
+      // Always trigger a final update to ensure we save the latest state
+      if (selectedElement && currentContainer) {
+        triggerUpdate(selectedElement, currentContainer);
+      }
+  
+      setIsColorPickerOpen(false);
+    }, [selectedElement, currentContainer]);
 
   // Add global event listener for the custom event
   useEffect(() => {
@@ -174,6 +183,19 @@ export const ColorProvider = ({
     };
   }, [handleShowColorPicker]);
 
+  // Add listener for closing the color picker
+  useEffect(() => {
+    const handleCloseEvent = () => {
+      handleCloseColorPicker();
+    };
+    
+    document.addEventListener("close-color-picker", handleCloseEvent);
+    
+    return () => {
+      document.removeEventListener("close-color-picker", handleCloseEvent);
+    };
+  }, [handleCloseColorPicker]);
+
   // Directly select an element (used by the toolbar)
   const selectElement = useCallback((element: HTMLElement) => {
     setSelectedElement(element);
@@ -181,16 +203,6 @@ export const ColorProvider = ({
       element.closest("[data-design-container]") || document.body;
     setCurrentContainer(container as HTMLElement);
   }, []);
-
-  // Close the color picker
-  const handleCloseColorPicker = () => {
-    // Always trigger a final update to ensure we save the latest state
-    if (selectedElement && currentContainer) {
-      triggerUpdate(selectedElement, currentContainer);
-    }
-
-    setIsColorPickerOpen(false);
-  };
 
   // Function to trigger the update event
   const triggerUpdate = (element: HTMLElement, container: HTMLElement) => {

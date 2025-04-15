@@ -140,15 +140,13 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
 
   return (
     <>
-      <motion.div
-        className={`relative overflow-hidden rounded-xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 w-full md:w-[calc(50%-0.75rem)]`}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
-        whileHover={{ 
-          scale: 1.04,
-          boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
-          transition: { duration: 0.3 }
+      <div
+        className="relative overflow-hidden rounded-xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 w-full md:w-[calc(50%-0.75rem)] hover:scale-[1.04] transition-all duration-300 animate-fade-in-up [animation-fill-mode:forwards] opacity-0"
+        style={{
+          animationDelay: `${animationDelay}ms`,
         }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         {/* Preview Section (always visible) */}
         <div className="w-full overflow-hidden bg-white dark:bg-gray-800 relative">
@@ -168,7 +166,7 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
               overflow: "hidden"
             }}
             animate={{
-              filter: isHovered ? "blur(0px) brightness(0.7)" : "blur(0px) brightness(1)",
+              filter: isHovered ? "brightness(0.7)" : "brightness(1)",
             }}
             transition={{ duration: 0.3 }}
             title="Preview"
@@ -178,7 +176,7 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
 
         {/* Info Section (appears on hover) */}
         <motion.div 
-          className="absolute bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md p-4 z-20"
+          className="absolute bottom-0 left-0 right-0 bg-gray-100 dark:bg-gray-800/90 p-4 z-20"
           initial={{ y: "100%" }}
           animate={{ y: isHovered ? "0%" : "100%" }}
           transition={{ 
@@ -205,7 +203,7 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
               animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : 10 }}
               transition={{ delay: 0.2, duration: 0.3 }}
             >
-              <span className="font-proxima-nova text-sm text-gray-600 dark:text-gray-400 px-2 py-1 bg-gray-100 dark:bg-gray-700/50 rounded-full inline-flex items-center">
+              <span className="font-proxima-nova text-sm text-gray-600 dark:text-gray-400 px-2 py-1 bg-white dark:bg-gray-700/50 rounded-full inline-flex items-center">
                 {design.pageSection.name}
               </span>
             </motion.div>
@@ -315,7 +313,7 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
         <div className="md:hidden absolute top-2 right-2 bg-black/20 dark:bg-white/20 backdrop-blur-sm text-white px-2 py-1 rounded-full text-xs">
           Tap for options
         </div>
-      </motion.div>
+      </div>
 
       {/* Delete Confirmation Modal */}
       <Modal

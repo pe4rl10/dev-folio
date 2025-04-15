@@ -94,7 +94,6 @@ const DesignEditor = ({
   const previewRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [iframeError, setIframeError] = useState<string | null>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const [actualPreviewWidth, setActualPreviewWidth] = useState<number>(0);
@@ -426,10 +425,9 @@ const DesignEditor = ({
     }
   };
 
-  // Update iframe content when HTML changes
+  // Update iframe content when HTML changes or theme changes
   useEffect(() => {
     if (iframeRef.current) {
-      setIsIframeLoading(true);
       setIframeError(null);
       
       const iframe = iframeRef.current;
@@ -443,18 +441,20 @@ const DesignEditor = ({
           // Create complete HTML document with Tailwind CSS
           const completeHtml = `
             <!DOCTYPE html>
-            <html lang="en" class="${isDarkMode ? 'dark' : ''}">
+            <html lang="en" class="${theme}">
               <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-                <style>
+                <style type="text/tailwindcss">
+                  @import "tailwindcss";
+                  @custom-variant dark (&:where(.dark, .dark *));
                   body {
                     margin: 0;
                     padding: 0;
                   }
                   
-                  .dark {
+                  html.dark {
                     color-scheme: dark;
                   }
                   
@@ -462,23 +462,7 @@ const DesignEditor = ({
                     background-color: #1f2937;
                     color: #f3f4f6;
                   }
-                  
-                  /* Loading animation */
-                  @keyframes fadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                  }
-                  
-                  body {
-                    animation: fadeIn 0.3s ease-in-out;
-                  }
                 </style>
-                <script>
-                  // Notify parent when iframe is fully loaded
-                  window.onload = function() {
-                    window.parent.postMessage('iframe-loaded', '*');
-                  };
-                </script>
               </head>
               <body>
                 ${html}
@@ -494,28 +478,7 @@ const DesignEditor = ({
         }
       }
     }
-  }, [html, isDarkMode]);
-  
-  // Listen for iframe load events
-  useEffect(() => {
-    const handleIframeLoaded = (event: MessageEvent) => {
-      if (event.data === 'iframe-loaded') {
-        setIsIframeLoading(false);
-      }
-    };
-    
-    window.addEventListener('message', handleIframeLoaded);
-    
-    // Set a timeout to stop showing loading state even if the event doesn't fire
-    const timeout = setTimeout(() => {
-      setIsIframeLoading(false);
-    }, 1000);
-    
-    return () => {
-      window.removeEventListener('message', handleIframeLoaded);
-      clearTimeout(timeout);
-    };
-  }, []);
+  }, [html, theme]);
 
   return (
     <div className={`${isFullScreen ? 'mt-3' : 'mt-16'} bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full h-full`}>
@@ -826,16 +789,6 @@ const DesignEditor = ({
                       transition: 'width 0.3s ease'
                     }}
                   >
-                    {/* Loading Overlay */}
-                    {isIframeLoading && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 z-10 backdrop-blur-sm">
-                        <div className="flex flex-col items-center">
-                          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                          <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">Loading preview...</p>
-                        </div>
-                      </div>
-                    )}
-                    
                     {/* Error Message */}
                     {iframeError && (
                       <div className="absolute inset-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20 z-10 backdrop-blur-sm">
@@ -856,9 +809,7 @@ const DesignEditor = ({
                       }}
                       title="Preview"
                       sandbox="allow-scripts allow-same-origin"
-                      onLoad={() => setIsIframeLoading(false)}
                       onError={() => {
-                        setIsIframeLoading(false);
                         setIframeError("Failed to load preview");
                       }}
                     />
@@ -890,7 +841,7 @@ const DesignEditor = ({
         }}
         title="Save as Template"
       >
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form onSubmit={onSubmit} className="space-y-5 p-4">
           <div className="mb-4">
             <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
               Design Name

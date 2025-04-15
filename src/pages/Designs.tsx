@@ -77,13 +77,13 @@ const Designs = () => {
 
   return (
     <div className='overflow-y-auto max-h-[91dvh] mt-14'>
-      <div className="max-container p-8 padding-x">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white">Designs</h1>
+      <div className="max-container p-6 md:p-8 padding-x">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+          <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white mb-4 md:mb-0 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Designs</h1>
           <button
             type='button'
             onClick={handleAddDesign}
-            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg"
           >
             <FiPlus className='mr-2'/>
             Add New Design
@@ -95,7 +95,7 @@ const Designs = () => {
         </p>
         
         {/* Tabs for desktop */}
-        <div className="border-b border-gray-200 dark:border-gray-700 mb-6 hidden md:block">
+        <div className="border-b border-gray-200 dark:border-gray-700 mb-8 hidden md:block">
           <nav className="flex flex-wrap -mb-px">
             <button
               type="button"
@@ -127,7 +127,7 @@ const Designs = () => {
         </div>
         
         {/* Dropdown for mobile/tablet */}
-        <div className="md:hidden mb-6 relative font-proxima-nova" ref={dropdownRef}>
+        <div className="md:hidden mb-8 relative font-proxima-nova" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -178,7 +178,7 @@ const Designs = () => {
         
         {/* Design Cards */}
         {filteredDesigns.length > 0 ? (
-          <div key={refreshKey} className="flex flex-col space-y-4">
+          <div key={refreshKey} className="flex flex-wrap md:flex-row flex-col gap-6">
             {filteredDesigns.map((design, index) => (
               <DesignCard 
                 key={design.docId} 
@@ -188,7 +188,7 @@ const Designs = () => {
             ))}
           </div>
         ) : (
-          <div className="font-proxima-nova text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div className="font-proxima-nova text-center py-14 bg-gray-50/50 dark:bg-gray-800/50 rounded-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
             <p className="text-gray-600 dark:text-gray-400">
               {activeTab === 'all' 
                 ? 'No designs found. Click "Add New Design" to create one.' 

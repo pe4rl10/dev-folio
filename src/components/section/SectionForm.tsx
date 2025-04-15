@@ -100,7 +100,7 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
   return (
     <form 
       onSubmit={handleSubmit}
-      className={`transition-all duration-300 ease-in-out transform ${
+      className={`transition-all duration-300 ease-in-out transform p-4 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       }`}
     >

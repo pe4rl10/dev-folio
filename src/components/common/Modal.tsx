@@ -5,10 +5,11 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  className?: string;
   children: ReactNode;
 }
 
-const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
+const Modal = ({ isOpen, onClose, title, children, className = '' }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
@@ -98,7 +99,7 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
           isAnimating 
             ? 'opacity-100 transform translate-y-0 scale-100' 
             : 'opacity-0 transform -translate-y-8 scale-95'
-        }`}
+        } ${className}`}
       >
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <h3 className="font-proxima-nova text-lg font-semibold">{title}</h3>
@@ -114,9 +115,9 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
             </svg>
           </button>
         </div>
-        <div className="p-4">
+        <>
           {children}
-        </div>
+        </>
       </div>
     </div>,
     document.body

@@ -614,7 +614,7 @@ const Builder = () => {
           }}
           title="Save as Template"
         >
-          <form onSubmit={handleSaveTemplate}>
+          <form onSubmit={handleSaveTemplate} className="p-4">
             <div className="mb-4 font-proxima-nova">
               <input
                 type="text"

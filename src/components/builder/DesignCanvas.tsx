@@ -237,7 +237,7 @@ const DesignCanvas = ({
               </button>
             </div>
           ) : (
-            <div className="space-y-8 max-md:max-w-[90vw]">
+            <div className="space-y-8">
               {activeSections.map(section => (
                 <div 
                   key={section.docId}

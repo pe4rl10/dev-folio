@@ -490,8 +490,8 @@ const Builder = () => {
                 ? isMobile
                   ? "h-[55vh]"
                   : imagesSidebarOpen
-                  ? "max-ultra-wide:ml-[30rem]"
-                  : "max-ultra-wide:ml-[25rem]"
+                  ? "md:ml-[29rem]"
+                  : "md:ml-[25rem]"
                 : isMobile
                 ? "h-full"
                 : "ml-14"

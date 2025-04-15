@@ -24,22 +24,29 @@ const DesignsSidebar = ({
   const initializedRef = useRef<Record<number, boolean>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<number, boolean>>({});
 
+  // Function to get the collapsed state, ensuring sections are collapsed by default
   const isCollapsed = (sectionId: number): boolean => {
+    // If we haven't seen this section before, mark it as initialized and return true (collapsed)
     if (initializedRef.current[sectionId] === undefined) {
       initializedRef.current[sectionId] = true;
-      setCollapsedSections((prev) => ({
+      
+      // Update the state to match our ref (but this won't cause a re-render during the current render)
+      setCollapsedSections(prev => ({
         ...prev,
-        [sectionId]: true,
+        [sectionId]: true
       }));
+      
       return true;
     }
+    
+    // Otherwise return the current state
     return collapsedSections[sectionId] !== false;
   };
 
   const toggleSection = (sectionId: number) => {
     const newValue = !isCollapsed(sectionId);
     initializedRef.current[sectionId] = true;
-    setCollapsedSections((prev) => ({
+    setCollapsedSections(prev => ({
       ...prev,
       [sectionId]: newValue,
     }));
@@ -48,14 +55,14 @@ const DesignsSidebar = ({
   return (
     <div
       className={`
-        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 flex-nowrap text-nowrap transform transition-transform duration-300 ease-in-out
+        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 transition-all duration-300 ease-in-out
         ${
           isMobile
-            ? `fixed bottom-16 w-full h-[35vh] shadow-black shadow-sidebar ${
-                isOpen ? "translate-y-0" : "translate-y-full"
+            ? `fixed w-full h-[35vh] shadow-black shadow-sidebar ${
+                isOpen ? "bottom-16" : "-bottom-100"
               }`
-            : `fixed left-16 w-84 h-screen ${
-                isOpen ? "translate-x-0" : "-translate-x-full"
+            : `fixed w-84 h-screen ${
+                isOpen ? "left-16" : "-left-84"
               }`
         }
       `}

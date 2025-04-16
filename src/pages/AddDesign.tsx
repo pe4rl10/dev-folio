@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDesigns, useSections, useAuth } from '../context';
 import { DesignEditor } from '../components';
+import { toast } from 'react-toastify';
+import { toastStyles } from '../styles';
 
 const AddDesign = () => {
   const navigate = useNavigate();
@@ -86,13 +88,16 @@ const AddDesign = () => {
         active,
         pageSection: selectedSection
       });
+      toast.success('Design added successfully', toastStyles.success);
       
       navigate('/designs');
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
+        toast.error(err.message, toastStyles.error);
       } else {
         setError('An unexpected error occurred');
+        toast.error('An unexpected error occurred', toastStyles.error);
       }
     } finally {
       setIsSubmitting(false);

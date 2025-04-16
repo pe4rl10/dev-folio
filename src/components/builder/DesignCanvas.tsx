@@ -250,10 +250,12 @@ const DesignCanvas = ({
                       <div
                         ref={provided.innerRef}
                         {...provided.droppableProps}
-                        className={`min-h-[150px] p-4 rounded-lg border-2 ${
-                          snapshot.isDraggingOver && !canvasDesigns[section.name]
-                            ? 'border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20' 
-                            : 'border-dashed border-gray-300 dark:border-gray-600'
+                        className={`min-h-[150px] rounded-lg ${
+                          canvasDesigns[section.name] 
+                            ? 'border-0' // No border when design exists
+                            : snapshot.isDraggingOver
+                              ? 'border-2 border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20' 
+                              : 'border-2 border-dashed border-gray-300 dark:border-gray-600'
                         } transition-colors duration-200`}
                       >
                         {canvasDesigns[section.name] ? (
@@ -274,7 +276,7 @@ const DesignCanvas = ({
                                 </svg>
                               </button>
                               
-                              <div className="pt-13">
+                              <div className="pt-13 force-lg-preview">
                                 <div 
                                   ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
                                   dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}

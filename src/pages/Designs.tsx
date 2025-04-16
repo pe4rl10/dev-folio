@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth, useSections, useDesigns } from '../context';
-import { DesignCard, Loading } from '../components';
-import { Design } from '../types';
-import { FiPlus, FiChevronDown, FiFilter } from 'react-icons/fi';
+import { useEffect, useRef, useState } from "react";
+import { FiChevronDown, FiFilter, FiPlus } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { DesignCard, Loading } from "../components";
+import { useAuth, useDesigns, useSections } from "../context";
+import { Design } from "../types";
 
 const Designs = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -12,19 +12,19 @@ const Designs = () => {
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const [activeTab, setActiveTab] = useState<string>('all');
+  const [activeTab, setActiveTab] = useState<string>("all");
   const [filteredDesigns, setFilteredDesigns] = useState<Design[]>([]);
   const [refreshKey, setRefreshKey] = useState(0); // Added for animation refresh
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
-      navigate('/login');
+      navigate("/login");
     }
   }, [currentUser, authLoading, navigate]);
 
   useEffect(() => {
-    if (activeTab === 'all') {
+    if (activeTab === "all") {
       setFilteredDesigns(designs);
     } else {
       const sectionId = Number(activeTab);
@@ -32,29 +32,34 @@ const Designs = () => {
       setFilteredDesigns(sectionDesigns);
     }
     // Refresh the key to restart animations when tab changes
-    setRefreshKey(prev => prev + 1);
+    setRefreshKey((prev) => prev + 1);
   }, [activeTab, designs, getDesignsBySectionId]);
 
   useEffect(() => {
     // Close dropdown when clicking outside
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setDropdownOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   const handleAddDesign = () => {
     // Navigate to the add design page with the selected section ID if a specific section is selected
-    if (activeTab !== 'all') {
-      navigate('/designs/add', { state: { selectedSectionId: Number(activeTab) } });
+    if (activeTab !== "all") {
+      navigate("/designs/add", {
+        state: { selectedSectionId: Number(activeTab) },
+      });
     } else {
-      navigate('/designs/add');
+      navigate("/designs/add");
     }
   };
 
@@ -64,9 +69,9 @@ const Designs = () => {
   };
 
   const getActiveTabName = () => {
-    if (activeTab === 'all') return 'All Designs';
-    const section = sections.find(s => s.id.toString() === activeTab);
-    return section ? section.name : 'All Designs';
+    if (activeTab === "all") return "All Designs";
+    const section = sections.find((s) => s.id.toString() === activeTab);
+    return section ? section.name : "All Designs";
   };
 
   const loading = authLoading || sectionsLoading || designsLoading;
@@ -76,48 +81,51 @@ const Designs = () => {
   }
 
   return (
-    <div className='overflow-y-auto max-h-[91dvh] mt-14'>
-      <div className="max-container p-8 padding-x">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white">Designs</h1>
+    <div className="overflow-y-auto max-h-[91dvh] mt-14">
+      <div className="max-container p-6 md:p-8 padding-x">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+          <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white mb-4 md:mb-0 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text">
+            Designs
+          </h1>
           <button
-            type='button'
+            type="button"
             onClick={handleAddDesign}
-            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg"
           >
-            <FiPlus className='mr-2'/>
+            <FiPlus className="mr-2" />
             Add New Design
           </button>
         </div>
-        
+
         <p className="font-proxima-nova text-lg text-gray-600 dark:text-gray-400 mb-8">
-          Browse and manage design templates for different sections of your portfolio.
+          Browse and manage design templates for different sections of your
+          portfolio.
         </p>
-        
+
         {/* Tabs for desktop */}
-        <div className="border-b border-gray-200 dark:border-gray-700 mb-6 hidden md:block">
+        <div className="border-b border-gray-200 dark:border-gray-700 mb-8 hidden md:block">
           <nav className="flex flex-wrap -mb-px">
             <button
               type="button"
-              onClick={() => setActiveTab('all')}
+              onClick={() => setActiveTab("all")}
               className={`mr-4 py-2 px-4 font-proxima-nova font-semibold transition-all duration-200 cursor-pointer ${
-                activeTab === 'all'
-                  ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                  : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
+                activeTab === "all"
+                  ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400"
+                  : "text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400"
               }`}
             >
               All Designs
             </button>
-            
-            {sections.map(section => (
+
+            {sections.map((section) => (
               <button
                 key={section.id}
-                type='button'
+                type="button"
                 onClick={() => setActiveTab(section.id.toString())}
                 className={`mr-4 py-2 px-4 font-proxima-nova font-semibold transition-all duration-200 cursor-pointer ${
                   activeTab === section.id.toString()
-                    ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                    : 'text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400'
+                    ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400"
+                    : "text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 border-b-2 border-transparent hover:border-indigo-400"
                 }`}
               >
                 {section.name}
@@ -125,9 +133,12 @@ const Designs = () => {
             ))}
           </nav>
         </div>
-        
+
         {/* Dropdown for mobile/tablet */}
-        <div className="md:hidden mb-6 relative font-proxima-nova" ref={dropdownRef}>
+        <div
+          className="md:hidden mb-8 relative font-proxima-nova"
+          ref={dropdownRef}
+        >
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -139,33 +150,37 @@ const Designs = () => {
                 {getActiveTabName()}
               </span>
             </div>
-            <FiChevronDown className={`text-gray-500 transition-transform duration-300 ${dropdownOpen ? 'transform rotate-180' : ''}`} />
+            <FiChevronDown
+              className={`text-gray-500 transition-transform duration-300 ${
+                dropdownOpen ? "transform rotate-180" : ""
+              }`}
+            />
           </button>
-          
+
           {dropdownOpen && (
             <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden transition-all duration-200 transform origin-top scale-100">
               <div className="max-h-60 overflow-y-auto py-1">
                 <button
                   type="button"
-                  onClick={() => handleTabChange('all')}
+                  onClick={() => handleTabChange("all")}
                   className={`w-full text-left px-4 py-3 ${
-                    activeTab === 'all'
-                      ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                      : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    activeTab === "all"
+                      ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                      : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
                   }`}
                 >
                   All Designs
                 </button>
-                
-                {sections.map(section => (
+
+                {sections.map((section) => (
                   <button
                     key={section.id}
                     type="button"
                     onClick={() => handleTabChange(section.id.toString())}
                     className={`w-full text-left px-4 py-3 ${
                       activeTab === section.id.toString()
-                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                        : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
                     {section.name}
@@ -175,23 +190,25 @@ const Designs = () => {
             </div>
           )}
         </div>
-        
         {/* Design Cards */}
         {filteredDesigns.length > 0 ? (
-          <div key={refreshKey} className="flex flex-col space-y-4">
+          <div
+            key={refreshKey}
+            className="flex flex-wrap md:flex-row flex-col gap-6"
+          >
             {filteredDesigns.map((design, index) => (
-              <DesignCard 
-                key={design.docId} 
-                design={design} 
+              <DesignCard
+                key={design.docId}
+                design={design}
                 animationDelay={index * 100}
               />
             ))}
           </div>
         ) : (
-          <div className="font-proxima-nova text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div className="font-proxima-nova text-center py-14 bg-gray-50/50 dark:bg-gray-800/50 rounded-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
             <p className="text-gray-600 dark:text-gray-400">
-              {activeTab === 'all' 
-                ? 'No designs found. Click "Add New Design" to create one.' 
+              {activeTab === "all"
+                ? 'No designs found. Click "Add New Design" to create one.'
                 : `No designs found for this section. Click "Add New Design" to create one.`}
             </p>
           </div>
@@ -201,4 +218,4 @@ const Designs = () => {
   );
 };
 
-export default Designs; 
+export default Designs;

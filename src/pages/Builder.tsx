@@ -475,334 +475,338 @@ const Builder = () => {
   }
 
   return (
-    <DragDropContext onDragEnd={handleDragEnd}>
-      <div
-        className={`flex flex-col h-[91dvh] ${
-          isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
-        }`}
-      >
-        <div className="flex-1 flex overflow-hidden relative">
-          {/* Canvas Component */}
-          <div
-            onClick={handleCanvasClick}
-            className={`flex-1 transition-all duration-300 ${
-              sidebarOpen || imagesSidebarOpen
-                ? isMobile
-                  ? "h-[55vh]"
-                  : imagesSidebarOpen
-                  ? "md:ml-[29rem]"
-                  : "md:ml-[25rem]"
-                : isMobile
-                ? "h-full"
-                : "ml-14"
-            }`}
-          >
-            {/* Use memoized canvas component to prevent re-renders */}
-            <DesignCanvas
-              ref={canvasRef}
+    <>
+      <title>Builder - Portfolio Builder</title>
+      <meta name="description" content="Builder is a place where you can drag and drop your designs and edit them to create your portfolio" />
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <div
+          className={`flex flex-col h-[91dvh] ${
+            isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
+          }`}
+        >
+          <div className="flex-1 flex overflow-hidden relative">
+            {/* Canvas Component */}
+            <div
+              onClick={handleCanvasClick}
+              className={`flex-1 transition-all duration-300 ${
+                sidebarOpen || imagesSidebarOpen
+                  ? isMobile
+                    ? "h-[55vh]"
+                    : imagesSidebarOpen
+                    ? "md:ml-[29rem]"
+                    : "md:ml-[25rem]"
+                  : isMobile
+                  ? "h-full"
+                  : "ml-14"
+              }`}
+            >
+              {/* Use memoized canvas component to prevent re-renders */}
+              <DesignCanvas
+                ref={canvasRef}
+                activeSections={activeSections}
+                canvasDesigns={canvasDesigns}
+                removeDesignFromCanvas={removeDesignFromCanvas}
+                setCanvasDesigns={setCanvasDesigns}
+              />
+            </div>
+
+            {/* Sidebar Component */}
+            <BuilderSidebar
               activeSections={activeSections}
-              canvasDesigns={canvasDesigns}
-              removeDesignFromCanvas={removeDesignFromCanvas}
-              setCanvasDesigns={setCanvasDesigns}
+              sidebarOpen={sidebarOpen}
+              imagesSidebarOpen={imagesSidebarOpen}
+              getDesignsBySectionId={getDesignsBySectionId}
+              onToggleImagesSidebar={() => {
+                setImagesSidebarOpen(!imagesSidebarOpen);
+                // Use a layout effect to ensure contenteditable is preserved
+                // This runs synchronously after DOM mutations but before browser paint
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
+              onToggleSidebar={() => {
+                setSidebarOpen(!sidebarOpen);
+                // Use a layout effect to ensure contenteditable is preserved
+                // This runs synchronously after DOM mutations but before browser paint
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
+              isMobile={isMobile}
             />
+
+            {/* Action Buttons */}
+            {!loading && (
+              <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
+                <Tooltip content="Save your current design" direction="top">
+                  <button
+                    type="button"
+                    onClick={handleSaveDesigns}
+                    disabled={areAllSectionsInactive() || isCanvasBlank()}
+                    className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                      areAllSectionsInactive() || isCanvasBlank()
+                        ? "opacity-50 cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                      />
+                    </svg>
+                    <span className="hidden md:inline">Save</span>
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  content="Preview your portfolio"
+                  direction="top"
+                  isActive={isPreview}
+                >
+                  <button
+                    type="button"
+                    onClick={handleGenerateHTML}
+                    disabled={isCanvasBlank() || areAllSectionsInactive()}
+                    className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                      isCanvasBlank() || areAllSectionsInactive()
+                        ? "opacity-50 cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <span className="hidden md:inline">Preview Portfolio</span>
+                  </button>
+                </Tooltip>
+              </div>
+            )}
           </div>
 
-          {/* Sidebar Component */}
-          <BuilderSidebar
-            activeSections={activeSections}
-            sidebarOpen={sidebarOpen}
-            imagesSidebarOpen={imagesSidebarOpen}
-            getDesignsBySectionId={getDesignsBySectionId}
-            onToggleImagesSidebar={() => {
-              setImagesSidebarOpen(!imagesSidebarOpen);
-              // Use a layout effect to ensure contenteditable is preserved
-              // This runs synchronously after DOM mutations but before browser paint
-              requestAnimationFrame(() => {
-                if (canvasRef.current) {
-                  canvasRef.current.reapplyEditability();
-                }
-              });
+          {/* Template Name Input Modal */}
+          <Modal
+            isOpen={showTemplateNameInput}
+            onClose={() => {
+              setShowTemplateNameInput(false);
+              setTemplateName("");
+              setTemplateNameError("");
             }}
-            onToggleSidebar={() => {
-              setSidebarOpen(!sidebarOpen);
-              // Use a layout effect to ensure contenteditable is preserved
-              // This runs synchronously after DOM mutations but before browser paint
-              requestAnimationFrame(() => {
-                if (canvasRef.current) {
-                  canvasRef.current.reapplyEditability();
-                }
-              });
-            }}
-            isMobile={isMobile}
-          />
+            title="Save as Template"
+          >
+            <form onSubmit={handleSaveTemplate} className="p-4">
+              <div className="mb-4 font-proxima-nova">
+                <input
+                  type="text"
+                  value={templateName}
+                  onChange={(e) => {
+                    setTemplateName(e.target.value);
+                    setTemplateNameError("");
+                  }}
+                  placeholder="Enter template name"
+                  className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+                    templateNameError
+                      ? "border-red-500 dark:border-red-500"
+                      : "border-gray-300 dark:border-gray-600"
+                  } rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white`}
+                />
+                {templateNameError && (
+                  <p className="mt-1 text-sm text-red-500 dark:text-red-400">
+                    {templateNameError}
+                  </p>
+                )}
+              </div>
+              <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                <p className="text-sm my-2 leading-4">Preview:</p>
+                <img
+                  src={previewImage!}
+                  alt="preview image"
+                  className="object-center object-cover"
+                />
+              </div>
+              <div className="flex justify-end gap-2 font-proxima-nova">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTemplateNameInput(false);
+                    setTemplateName("");
+                    setTemplateNameError("");
+                  }}
+                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg text-white rounded-md transition-all duration-200 cursor-pointer"
+                >
+                  Save Template
+                </button>
+              </div>
+            </form>
+          </Modal>
 
-          {/* Action Buttons */}
+          {/* Preview Modal */}
           {!loading && (
-            <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-              <Tooltip content="Save your current design" direction="top">
-                <button
-                  type="button"
-                  onClick={handleSaveDesigns}
-                  disabled={areAllSectionsInactive() || isCanvasBlank()}
-                  className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                    areAllSectionsInactive() || isCanvasBlank()
-                      ? "opacity-50 cursor-not-allowed"
-                      : "cursor-pointer"
-                  }`}
+            <AnimatePresence>
+              {isPreview && (
+                <motion.div
+                  className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    duration: 0.2,
+                    ease: "easeInOut",
+                  }}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                    />
-                  </svg>
-                  <span className="hidden md:inline">Save</span>
-                </button>
-              </Tooltip>
+                  {/* Floating action buttons - Horizontal for mobile and tablet */}
+                  <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
+                    <Tooltip
+                      content="Close preview"
+                      direction="left"
+                      isActive={false}
+                    >
+                      <button
+                        type="button"
+                        onClick={closePreview}
+                        className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        aria-label="Close Preview"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5 lg:h-6 lg:w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </button>
+                    </Tooltip>
 
-              <Tooltip
-                content="Preview your portfolio"
-                direction="top"
-                isActive={isPreview}
-              >
-                <button
-                  type="button"
-                  onClick={handleGenerateHTML}
-                  disabled={isCanvasBlank() || areAllSectionsInactive()}
-                  className={`bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                    isCanvasBlank() || areAllSectionsInactive()
-                      ? "opacity-50 cursor-not-allowed"
-                      : "cursor-pointer"
-                  }`}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+                    <Tooltip
+                      content="Download HTML file"
+                      direction="left"
+                      isActive={false}
+                    >
+                      <button
+                        type="button"
+                        onClick={downloadHTML}
+                        className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        aria-label="Download HTML"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5 lg:h-6 lg:w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                          />
+                        </svg>
+                      </button>
+                    </Tooltip>
+
+                    <Tooltip
+                      content="Download React project"
+                      direction="left"
+                      isActive={false}
+                    >
+                      <button
+                        type="button"
+                        onClick={handleDownloadReactProject}
+                        className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        aria-label="Download React Project"
+                      >
+                        <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
+                      </button>
+                    </Tooltip>
+
+                    <Tooltip
+                      content="Save as template"
+                      direction="left"
+                      isActive={showTemplateNameInput}
+                    >
+                      <button
+                        type="button"
+                        onClick={handleGenerateTemplate}
+                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        aria-label="Save as Template"
+                      >
+                        <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
+                      </button>
+                    </Tooltip>
+                  </div>
+
+                  {/* Full-size iframe without header padding */}
+                  <motion.div
+                    className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
+                    initial={{ scale: 0.95, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      type: "spring",
+                      damping: 30,
+                      stiffness: 250,
+                      duration: 0.4,
+                      delay: 0.1,
+                    }}
+                    layoutId="preview-container"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  <span className="hidden md:inline">Preview Portfolio</span>
-                </button>
-              </Tooltip>
-            </div>
+                    {isGeneratingPreview ? (
+                      <div className="flex items-center justify-center h-full">
+                        <Loading message="Generating preview..." />
+                      </div>
+                    ) : (
+                      <iframe
+                        ref={iframeRef}
+                        srcDoc={previewHTML}
+                        title="Portfolio Preview"
+                        className="w-full h-full border-0 bg-white"
+                        sandbox="allow-scripts allow-same-origin"
+                      />
+                    )}
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           )}
         </div>
-
-        {/* Template Name Input Modal */}
-        <Modal
-          isOpen={showTemplateNameInput}
-          onClose={() => {
-            setShowTemplateNameInput(false);
-            setTemplateName("");
-            setTemplateNameError("");
-          }}
-          title="Save as Template"
-        >
-          <form onSubmit={handleSaveTemplate}>
-            <div className="mb-4 font-proxima-nova">
-              <input
-                type="text"
-                value={templateName}
-                onChange={(e) => {
-                  setTemplateName(e.target.value);
-                  setTemplateNameError("");
-                }}
-                placeholder="Enter template name"
-                className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
-                  templateNameError
-                    ? "border-red-500 dark:border-red-500"
-                    : "border-gray-300 dark:border-gray-600"
-                } rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white`}
-              />
-              {templateNameError && (
-                <p className="mt-1 text-sm text-red-500 dark:text-red-400">
-                  {templateNameError}
-                </p>
-              )}
-            </div>
-            <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <p className="text-sm my-2 leading-4">Preview:</p>
-              <img
-                src={previewImage!}
-                alt="preview image"
-                className="object-center object-cover"
-              />
-            </div>
-            <div className="flex justify-end gap-2 font-proxima-nova">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowTemplateNameInput(false);
-                  setTemplateName("");
-                  setTemplateNameError("");
-                }}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg text-white rounded-md transition-all duration-200 cursor-pointer"
-              >
-                Save Template
-              </button>
-            </div>
-          </form>
-        </Modal>
-
-        {/* Preview Modal */}
-        {!loading && (
-          <AnimatePresence>
-            {isPreview && (
-              <motion.div
-                className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: 0.2,
-                  ease: "easeInOut",
-                }}
-              >
-                {/* Floating action buttons - Horizontal for mobile and tablet */}
-                <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
-                  <Tooltip
-                    content="Close preview"
-                    direction="left"
-                    isActive={false}
-                  >
-                    <button
-                      type="button"
-                      onClick={closePreview}
-                      className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                      aria-label="Close Preview"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 lg:h-6 lg:w-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                  </Tooltip>
-
-                  <Tooltip
-                    content="Download HTML file"
-                    direction="left"
-                    isActive={false}
-                  >
-                    <button
-                      type="button"
-                      onClick={downloadHTML}
-                      className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                      aria-label="Download HTML"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 lg:h-6 lg:w-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                        />
-                      </svg>
-                    </button>
-                  </Tooltip>
-
-                  <Tooltip
-                    content="Download React project"
-                    direction="left"
-                    isActive={false}
-                  >
-                    <button
-                      type="button"
-                      onClick={handleDownloadReactProject}
-                      className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                      aria-label="Download React Project"
-                    >
-                      <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
-                    </button>
-                  </Tooltip>
-
-                  <Tooltip
-                    content="Save as template"
-                    direction="left"
-                    isActive={showTemplateNameInput}
-                  >
-                    <button
-                      type="button"
-                      onClick={handleGenerateTemplate}
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
-                      aria-label="Save as Template"
-                    >
-                      <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
-                    </button>
-                  </Tooltip>
-                </div>
-
-                {/* Full-size iframe without header padding */}
-                <motion.div
-                  className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
-                  initial={{ scale: 0.95, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{
-                    type: "spring",
-                    damping: 30,
-                    stiffness: 250,
-                    duration: 0.4,
-                    delay: 0.1,
-                  }}
-                  layoutId="preview-container"
-                >
-                  {isGeneratingPreview ? (
-                    <div className="flex items-center justify-center h-full">
-                      <Loading message="Generating preview..." />
-                    </div>
-                  ) : (
-                    <iframe
-                      ref={iframeRef}
-                      srcDoc={previewHTML}
-                      title="Portfolio Preview"
-                      className="w-full h-full border-0 bg-white"
-                      sandbox="allow-scripts allow-same-origin"
-                    />
-                  )}
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
-      </div>
-    </DragDropContext>
+      </DragDropContext>
+    </>
   );
 };
 

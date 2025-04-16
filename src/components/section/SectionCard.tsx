@@ -255,26 +255,28 @@ const SectionCard = ({
         onClose={() => setShowDeleteModal(false)}
         title="Confirm Delete"
       >
-        <p className="text-gray-600 dark:text-gray-400 mb-6 font-proxima-nova">
-          Are you sure you want to delete the section "{section.name}"? 
-        </p>
-        
-        <div className="flex justify-end space-x-2 font-proxima-nova text-lg">
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(false)}
-            className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer disabled:opacity-50"
-          >
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </button>
+        <div className="p-4">
+          <p className="text-gray-600 dark:text-gray-400 mb-6 font-proxima-nova">
+            Are you sure you want to delete the section "{section.name}"? 
+          </p>
+          
+          <div className="flex justify-end space-x-2 font-proxima-nova text-lg">
+            <button
+              type="button"
+              onClick={() => setShowDeleteModal(false)}
+              className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer disabled:opacity-50"
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </button>
+          </div>
         </div>
       </Modal>
     </>

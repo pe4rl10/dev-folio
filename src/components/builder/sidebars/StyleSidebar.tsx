@@ -65,12 +65,12 @@ export const StyleSidebar = ({
         overflow-hidden shadow-xl z-40 flex flex-col
       `}
     >
-      <div className="p-4 bg-gray-100 dark:bg-gray-800 flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-gray-800 dark:text-white">Global CSS Styles</h2>
+      <div className="p-2 px-4 bg-gray-100 dark:bg-gray-800 flex justify-between items-center">
+        <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">Global CSS Styles</h2>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors cursor-pointer"
+          className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
           aria-label="Close Style Editor"
         >
           <FiX size={24} />

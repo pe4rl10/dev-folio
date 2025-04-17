@@ -118,6 +118,13 @@ const Builder = () => {
 
           setCanvasDesigns(loadedDesigns);
           setTemplateName(templateData.name);
+          // Set global styles and script from template data if available
+          if (templateData.globalStyles) {
+            setGlobalStyles(templateData.globalStyles);
+          }
+          if (templateData.globalScript) {
+            setGlobalScript(templateData.globalScript);
+          }
         }
       } catch (error) {
         console.error("Error loading template:", error);
@@ -369,7 +376,7 @@ const Builder = () => {
       // Make sure we're saving the latest edited content
       const designsToSave = { ...canvasDesigns };
       // Save the designs
-      await saveCanvasDesigns(currentUser.id, designsToSave);
+      await saveCanvasDesigns(currentUser.id, designsToSave, globalStyles, globalScript);
       toast.success("Designs saved successfully!", toastStyles.success);
     } catch (error) {
       console.error("Error saving designs:", error);
@@ -408,7 +415,9 @@ const Builder = () => {
         templateName,
         canvasDesigns,
         currentUser.displayName || null,
-        previewImageUrl
+        previewImageUrl,
+        globalStyles,
+        globalScript
       );
       setShowTemplateNameInput(false);
       setTemplateName("");
@@ -518,6 +527,8 @@ const Builder = () => {
                 canvasDesigns={canvasDesigns}
                 removeDesignFromCanvas={removeDesignFromCanvas}
                 setCanvasDesigns={setCanvasDesigns}
+                setGlobalStyles={setGlobalStyles}
+                setGlobalScript={setGlobalScript}
               />
             </div>
 

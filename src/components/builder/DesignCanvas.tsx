@@ -14,6 +14,8 @@ interface DesignCanvasProps {
   canvasDesigns: CanvasDesigns;
   removeDesignFromCanvas: (sectionName: string) => void;
   setCanvasDesigns: (designs: CanvasDesigns) => void;
+  setGlobalStyles?: (styles: string) => void;
+  setGlobalScript?: (script: string) => void;
   ref?: React.RefObject<DesignCanvasRef | null>;
 }
 
@@ -27,6 +29,8 @@ const DesignCanvas = ({
   canvasDesigns, 
   removeDesignFromCanvas,
   setCanvasDesigns,
+  setGlobalStyles,
+  setGlobalScript,
   ref
 }: DesignCanvasProps) => {
   const { currentUser } = useAuth();
@@ -201,9 +205,18 @@ const DesignCanvas = ({
       
       if (!templateId && !isNewPortfolio) {
         try {
-          const savedDesigns = await getCanvasDesigns(currentUser.id, designs);
-          if (savedDesigns) {
-            setCanvasDesigns(savedDesigns);
+          const result = await getCanvasDesigns(currentUser.id, designs);
+          if (result.canvasDesigns) {
+            setCanvasDesigns(result.canvasDesigns);
+          }
+          
+          // Set global styles and script if available and setters are provided
+          if (result.globalStyles && setGlobalStyles) {
+            setGlobalStyles(result.globalStyles);
+          }
+          
+          if (result.globalScript && setGlobalScript) {
+            setGlobalScript(result.globalScript);
           }
         } catch (error) {
           console.error('Error loading saved designs:', error);
@@ -212,7 +225,7 @@ const DesignCanvas = ({
     };
 
     loadSavedDesigns();
-  }, [currentUser, designs, setCanvasDesigns, searchParams]);
+  }, [currentUser, designs, setCanvasDesigns, setGlobalStyles, setGlobalScript, searchParams]);
 
   if (sectionsLoading) {
     return <Loading message='Loading sections...' />

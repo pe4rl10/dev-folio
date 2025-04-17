@@ -4,7 +4,7 @@ import { Design, StoredDesign, CanvasData, CanvasDesigns } from '../types';
 import { Collections } from './collections';
 
 // Save canvas designs for a user - only storing essential info
-export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDesigns): Promise<void> => {
+export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDesigns, globalStyles: string = '', globalScript: string = ''): Promise<void> => {
   try {
     // Convert designs to minimal format before saving
     const minimalDesigns: { [key: string]: StoredDesign | null } = {};
@@ -23,6 +23,8 @@ export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDes
     await setDoc(canvasRef, {
       userId,
       sections: minimalDesigns,
+      globalStyles,
+      globalScript,
       updatedAt: new Date()
     });
   } catch (error) {
@@ -32,7 +34,7 @@ export const saveCanvasDesigns = async (userId: string, canvasDesigns: CanvasDes
 };
 
 // Get canvas designs for a user
-export const getCanvasDesigns = async (userId: string, designs: Design[]): Promise<CanvasDesigns | null> => {
+export const getCanvasDesigns = async (userId: string, designs: Design[]): Promise<{ canvasDesigns: CanvasDesigns | null, globalStyles?: string, globalScript?: string }> => {
   try {
     const canvasRef = doc(db, Collections.CANVAS_DESIGNS_COLLECTION, userId);
     const canvasSnap = await getDoc(canvasRef);
@@ -76,10 +78,14 @@ export const getCanvasDesigns = async (userId: string, designs: Design[]): Promi
 
       });
       
-      return fullDesigns;
+      return {
+        canvasDesigns: fullDesigns,
+        globalStyles: data.globalStyles,
+        globalScript: data.globalScript
+      };
     }
     
-    return null;
+    return { canvasDesigns: null };
   } catch (error) {
     console.error('Error getting canvas designs:', error);
     throw error;

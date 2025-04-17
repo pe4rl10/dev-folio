@@ -39,6 +39,9 @@ export interface CanvasData {
   sections: {
     [sectionName: string]: StoredDesign | null;
   };
+  globalStyles?: string;
+  globalScript?: string;
+  updatedAt?: Date;
 }
 
 export interface StoredTemplateDesign {
@@ -63,6 +66,8 @@ export interface Template {
   createdAt: Date;
   userId: string;
   displayName: string | null;
+  globalStyles?: string;
+  globalScript?: string;
 }
 
 export interface ColorPalette {

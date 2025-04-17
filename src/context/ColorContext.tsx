@@ -87,8 +87,8 @@ export const ColorProvider = ({
       }
 
       // Apply a visual indicator
-      selectedElement.style.outline = "2px dashed rgba(59, 130, 246, 0.5)";
-      selectedElement.style.outlineOffset = "2px";
+      selectedElement.style.outline = "3px dashed rgba(217, 70, 239, 1)";
+      selectedElement.style.outlineOffset = "-3px";
     }
 
     return () => {

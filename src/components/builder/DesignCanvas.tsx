@@ -1,15 +1,14 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
-import { useEffect, useRef, useImperativeHandle, useCallback, useState } from 'react';
-import { useAuth, useDesigns, useSections } from '../../context';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { FiEdit, FiX } from 'react-icons/fi';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ColorProvider, useAuth, useDesigns, useSections } from '../../context';
 import { getCanvasDesigns } from '../../services';
-import { makeTextElementsEditable, removeEditability, makeImagesDroppable, updateImageSrc } from '../../utils';
-import EditableToolbar from './EditableToolbar';
+import { CanvasDesigns, Design, Section } from '../../types';
+import { makeImagesDroppable, makeTextElementsEditable, removeEditability, updateImageSrc } from '../../utils';
 import { Loading, Modal, Tooltip } from '../common';
-import { ColorProvider } from '../../context';
 import { DesignEditor } from '../design';
-import { FiEdit, FiEdit2, FiX } from 'react-icons/fi';
+import EditableToolbar from './EditableToolbar';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -355,8 +354,8 @@ const DesignCanvas = ({
                               className="bg-white dark:bg-gray-700 shadow border-x border-b border-gray-200 dark:border-gray-600 relative rounded-b-sm"
                               data-design-container="true"
                             >
-                              <div className="overflow-auto">
-                                <div 
+                              <div className='overflow-auto relative'>
+                                <div
                                   ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
                                   dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
                                   onBlur={() => updateDesignHtml(section.name)}

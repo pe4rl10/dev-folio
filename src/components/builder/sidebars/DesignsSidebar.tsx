@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router-dom";
-import { Section, Design } from "../../../types";
-import { Droppable, Draggable } from "@hello-pangea/dnd";
-import { FaGripVertical, FaChevronDown } from "react-icons/fa";
-import { RxCross1 } from "react-icons/rx";
-import { useState, useRef } from "react";
+import { Draggable, Droppable } from "@hello-pangea/dnd";
 import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { FaChevronDown, FaGripVertical } from "react-icons/fa";
+import { FiX } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { Design, Section } from "../../../types";
 
 interface DesignsSidebarProps {
   isOpen: boolean;
@@ -93,7 +93,7 @@ const DesignsSidebar = ({
           className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
           aria-label="Close sidebar"
         >
-          <RxCross1 size={20} />
+          <FiX size={23} />
         </button>
       </div>
       <div className="p-4 h-full overflow-y-auto pb-23 lg:pb-35">

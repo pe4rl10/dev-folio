@@ -1,13 +1,15 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Section, CanvasDesigns, Design } from '../../types';
 import { Droppable } from '@hello-pangea/dnd';
-import { useEffect, useRef, useImperativeHandle, useCallback } from 'react';
+import { useEffect, useRef, useImperativeHandle, useCallback, useState } from 'react';
 import { useAuth, useDesigns, useSections } from '../../context';
 import { getCanvasDesigns } from '../../services';
 import { makeTextElementsEditable, removeEditability, makeImagesDroppable, updateImageSrc } from '../../utils';
 import EditableToolbar from './EditableToolbar';
-import { Loading } from '../common';
+import { Loading, Modal, Tooltip } from '../common';
 import { ColorProvider } from '../../context';
+import { DesignEditor } from '../design';
+import { FiEdit, FiEdit2, FiX } from 'react-icons/fi';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -39,6 +41,11 @@ const DesignCanvas = ({
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isLoading: sectionsLoading } = useSections();
+  
+  // State for modal editor
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [currentEditSection, setCurrentEditSection] = useState<string | null>(null);
+  const [editHtml, setEditHtml] = useState('');
 
   // Function to get clean HTML for saving/exporting
   const getCleanHtml = useCallback((sectionName: string): string => {
@@ -227,6 +234,54 @@ const DesignCanvas = ({
     loadSavedDesigns();
   }, [currentUser, designs, setCanvasDesigns, setGlobalStyles, setGlobalScript, searchParams]);
 
+  // Handle edit button click
+  const handleEditDesign = (sectionName: string) => {
+    setCurrentEditSection(sectionName);
+    setEditHtml(canvasDesigns[sectionName]?.html || '');
+    setIsEditorOpen(true);
+  };
+
+  // Handle save from editor
+  const handleSaveHtml = () => {
+    if (currentEditSection && editHtml) {
+      const updatedDesign = {
+        ...canvasDesigns[currentEditSection],
+        html: editHtml
+      };
+      
+      setCanvasDesigns({
+        ...canvasDesigns,
+        [currentEditSection]: updatedDesign as Design
+      });
+      
+      // Close the editor modal
+      setIsEditorOpen(false);
+      
+      // Update the design ref after a small delay to ensure DOM is ready
+      setTimeout(() => {
+        if (designRefs.current[currentEditSection]) {
+          // Apply editability to the updated HTML 
+          makeTextElementsEditable(designRefs.current[currentEditSection]!);
+          makeImagesDroppable(designRefs.current[currentEditSection]!, handleUpdateImageSrc);
+        }
+      }, 300);
+    }
+  };
+
+  // Add a useEffect to update the HTML when canvasDesigns changes
+  useEffect(() => {
+    Object.keys(canvasDesigns).forEach(sectionName => {
+      if (designRefs.current[sectionName] && canvasDesigns[sectionName]) {
+        // Update the HTML content
+        designRefs.current[sectionName]!.innerHTML = canvasDesigns[sectionName]?.html || '';
+        
+        // Reapply editability
+        makeTextElementsEditable(designRefs.current[sectionName]!);
+        makeImagesDroppable(designRefs.current[sectionName]!, handleUpdateImageSrc);
+      }
+    });
+  }, [canvasDesigns, handleUpdateImageSrc]);
+
   if (sectionsLoading) {
     return <Loading message='Loading sections...' />
   }
@@ -254,7 +309,7 @@ const DesignCanvas = ({
               {activeSections.map(section => (
                 <div 
                   key={section.docId}
-                  className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700"
+                  className="bg-white dark:bg-gray-800 rounded-md shadow-md p-6 border border-gray-200 dark:border-gray-700"
                 >
                   <h3 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white mb-4">{section.name}</h3>
                   
@@ -272,24 +327,35 @@ const DesignCanvas = ({
                         } transition-colors duration-200`}
                       >
                         {canvasDesigns[section.name] ? (
-                          <div className="space-y-3">
+                          <div>
+                            <div className="relative flex justify-between items-center z-10 w-full bg-white dark:bg-gray-700 rounded-t-md p-2 border border-gray-200 dark:border-gray-600">
+                              <Tooltip content="Remove Section" direction='bottom'>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    removeDesignFromCanvas(section.name);
+                                  }}
+                                  className="text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
+                                >
+                                  <FiX size={23}/>
+                                </button>
+
+                              </Tooltip>
+                              <Tooltip content="Edit Section HTML" direction='bottom'>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditDesign(section.name)}
+                                  className="text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:text-indigo-400 dark:hover:bg-indigo-950/30 transition-all p-2 rounded-md cursor-pointer"
+                                >
+                                  <FiEdit size={23} />
+                                </button>
+                              </Tooltip>
+                            </div>
                             <div 
-                              className="bg-white dark:bg-gray-700 rounded-lg shadow border border-gray-200 dark:border-gray-600 relative"
+                              className="bg-white dark:bg-gray-700 shadow border-x border-b border-gray-200 dark:border-gray-600 relative rounded-b-sm"
                               data-design-container="true"
                             >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  removeDesignFromCanvas(section.name);
-                                }}
-                                className="absolute top-2 left-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all p-2 rounded-md cursor-pointer"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                </svg>
-                              </button>
-                              
-                              <div className="pt-13 force-lg-preview">
+                              <div className="overflow-auto">
                                 <div 
                                   ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
                                   dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
@@ -313,6 +379,52 @@ const DesignCanvas = ({
             </div>
           )}
         </div>
+        
+        {/* Editor Modal */}
+        <Modal 
+          isOpen={isEditorOpen} 
+          onClose={() => {
+            setIsEditorOpen(false);
+            // Use a layout effect to ensure contenteditable is preserved
+            // This runs synchronously after DOM mutations but before browser paint
+            requestAnimationFrame(() => {
+              if (ref?.current) {
+                ref.current.reapplyEditability();
+              }
+            }); 
+          }}
+          title={`Edit ${currentEditSection} HTML`}
+          className='max-w-[95%]!'
+        >
+          <div className="w-full h-full">
+            {currentEditSection && (
+              <DesignEditor
+                html={editHtml}
+                setHtml={setEditHtml}
+                name={currentEditSection}
+                setName={() => {}}
+                sections={[]}
+                sectionId={undefined}
+                setSectionId={() => {}}
+                active={true}
+                setActive={() => {}}
+                onSubmit={() => {
+                  handleSaveHtml();
+                  return Promise.resolve();
+                }}
+                isSubmitting={false}
+                submitButtonText="Save Changes"
+                onCancel={() => setIsEditorOpen(false)}
+                onBackToEditor={() => {}}
+                fieldErrors={{ name: '', html: '', section: '' }}
+                showForm={false}
+                setShowForm={() => {}}
+                isEdit={true}
+                isFromCanvas={true}
+              />
+            )}
+          </div>
+        </Modal>
       </div>
     </ColorProvider>
   );

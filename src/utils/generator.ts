@@ -424,23 +424,55 @@ export default defineConfig({
     .join('\n');
   sectionsFolder.file('index.ts', exportStatements);
   
-  // Add global styles file if provided
-  if (globalStyles.trim()) {
-    srcFolder.file('globalStyles.css', globalStyles);
-  }
-  
-  // Add global script file if provided
+  // Create a React-friendly hooks file for the global script
   if (globalScript.trim()) {
-    srcFolder.file('globalScript.ts', globalScript);
+    // Create the hooks directory
+    const hooksFolder = srcFolder.folder('hooks')!;
+    
+    // Create the useGlobalScript.ts file
+    hooksFolder.file('useGlobalScript.ts', `import { useEffect } from 'react';
+
+/**
+ * Custom hook to safely execute global JavaScript in a React-friendly way
+ * This ensures scripts run only after component mounting and cleanup properly on unmount
+ */
+export const useGlobalScript = () => {
+  useEffect(() => {
+    // Safe wrapper for global script - runs after component mounts
+    const runScript = () => {
+      try {
+${globalScript.split('\n').map(line => `        ${line}`).join('\n')}
+      } catch (error) {
+        console.error("Error executing global script:", error);
+      }
+    };
+
+    // Execute the script
+    runScript();
+
+    // Return cleanup function if needed
+    return () => {
+      // Add any cleanup code here if the script creates resources that need to be released
+      // For example, removing event listeners or timers that were created
+    };
+  }, []); // Empty dependency array ensures the effect runs only once after mount
+};
+`);
+
+    // Create index.ts barrel file for hooks
+    hooksFolder.file('index.ts', `export { useGlobalScript } from './useGlobalScript';
+`);
   }
   
-  // Create App.tsx with proper indentation and include global script if provided
-  const globalScriptImport = globalScript.trim() ? `import './globalScript';\n` : '';
-  const globalStylesImport = globalStyles.trim() ? `import './globalStyles.css';\n` : '';
+  // Create App.tsx with proper indentation and include global script via hook if provided
+  const useGlobalScriptImport = globalScript.trim() ? `import { useGlobalScript } from './hooks';\n` : '';
+  const useGlobalScriptHook = globalScript.trim() ? `  // Use the global script hook to safely execute JS with React
+  useGlobalScript();\n` : '';
   
   srcFolder.file('App.tsx', `import { ${sectionComponents.join(', ')} } from './sections';
-${globalScriptImport}${globalStylesImport}
+${useGlobalScriptImport}
 const App = () => {
+${useGlobalScriptHook}
   return (
     <main className="min-h-screen">
 ${sectionComponents.map(name => `      <${name} />`).join('\n')}
@@ -466,6 +498,7 @@ createRoot(document.getElementById('root')!).render(
 
   // Create index.css
   srcFolder.file('index.css', `@import "tailwindcss";
+${globalStyles}
 `);
 
   // Create vite-env.d.ts

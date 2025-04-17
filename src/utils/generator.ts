@@ -2,7 +2,12 @@ import { CanvasDesigns, Section } from "../types";
 import { cleanHTMLForExport } from "./editableContent";
 import JSZip from 'jszip';
 
-export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Section[]) => {
+export const generateHTML = (
+  canvasDesigns: CanvasDesigns, 
+  activeSections: Section[],
+  globalStyles: string = '', 
+  globalScript: string = ''
+) => {
   // Generate HTML for each section and clean it individually
   const sectionsHTML = activeSections
     .map(section => {
@@ -30,6 +35,19 @@ ${indentedSectionHTML}
     .filter(html => html !== '') // Remove empty sections
     .join('\n');
 
+  // Create the style tag content if globalStyles is provided
+  const styleTag = globalStyles ? `
+  <style type="text/tailwindcss">
+    @import "tailwindcss";
+${globalStyles.split('\n').map(line => `    ${line}`).join('\n')}
+  </style>` : '';
+
+  // Create the script tag content if globalScript is provided
+  const scriptTag = globalScript ? `
+  <script>
+${globalScript.split('\n').map(line => `    ${line}`).join('\n')}
+  </script>` : '';
+
   // Create the full HTML document using the cleaned sections
   return `<!DOCTYPE html>
 <html lang="en" class="antialiased scroll-smooth">
@@ -37,10 +55,11 @@ ${indentedSectionHTML}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Generated Portfolio</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>${styleTag}
 </head>
 <body>
 ${sectionsHTML}
+${scriptTag}
 </body>
 </html>
 `};
@@ -140,7 +159,12 @@ const convertStyleAttributes = (html: string): string => {
 };
 
 // Generate Vite + React + TS project files
-export const generateReactProjectZip = async (canvasDesigns: CanvasDesigns, activeSections: Section[]): Promise<Blob> => {
+export const generateReactProjectZip = async (
+  canvasDesigns: CanvasDesigns, 
+  activeSections: Section[],
+  globalStyles: string = '',
+  globalScript: string = ''
+): Promise<Blob> => {
   const zip = new JSZip();
   const projectName = 'portfolio-app';
   
@@ -400,9 +424,22 @@ export default defineConfig({
     .join('\n');
   sectionsFolder.file('index.ts', exportStatements);
   
-  // Create App.tsx with proper indentation
+  // Add global styles file if provided
+  if (globalStyles.trim()) {
+    srcFolder.file('globalStyles.css', globalStyles);
+  }
+  
+  // Add global script file if provided
+  if (globalScript.trim()) {
+    srcFolder.file('globalScript.ts', globalScript);
+  }
+  
+  // Create App.tsx with proper indentation and include global script if provided
+  const globalScriptImport = globalScript.trim() ? `import './globalScript';\n` : '';
+  const globalStylesImport = globalStyles.trim() ? `import './globalStyles.css';\n` : '';
+  
   srcFolder.file('App.tsx', `import { ${sectionComponents.join(', ')} } from './sections';
-
+${globalScriptImport}${globalStylesImport}
 const App = () => {
   return (
     <main className="min-h-screen">

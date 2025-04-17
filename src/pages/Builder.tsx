@@ -29,6 +29,10 @@ const Builder = () => {
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [imagesSidebarOpen, setImagesSidebarOpen] = useState(false);
+  const [scriptSidebarOpen, setScriptSidebarOpen] = useState(false);
+  const [styleSidebarOpen, setStyleSidebarOpen] = useState(false);
+  const [globalScript, setGlobalScript] = useState("");
+  const [globalStyles, setGlobalStyles] = useState("");
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
   const [templateName, setTemplateName] = useState("");
@@ -44,10 +48,13 @@ const Builder = () => {
   }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
-    if (isMobile && sidebarOpen) {
+    if (isMobile && (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen)) {
       setSidebarOpen(false);
+      setImagesSidebarOpen(false);
+      setScriptSidebarOpen(false);
+      setStyleSidebarOpen(false);
     }
-  }, [isMobile, sidebarOpen]);
+  }, [isMobile, sidebarOpen, imagesSidebarOpen, scriptSidebarOpen, styleSidebarOpen]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -206,7 +213,7 @@ const Builder = () => {
       // Use setTimeout to allow the modal animation to complete first
       setTimeout(() => {
         // Generate HTML from canvas designs in a separate call stack
-        const html = generateHTML(canvasDesigns, activeSections);
+        const html = generateHTML(canvasDesigns, activeSections, globalStyles, globalScript);
         setPreviewHTML(html);
         setIsGeneratingPreview(false);
       }, 300); // 300ms delay to match the modal fade-in animation
@@ -427,7 +434,7 @@ const Builder = () => {
     return Object.values(canvasDesigns).every((design) => design === null);
   };
 
-  // Add this new function to handle downloading React project
+  // Add this new function to handle downloading React project with global script and styles
   const handleDownloadReactProject = async () => {
     try {
       toast.info("Generating React project...", toastStyles.info);
@@ -435,7 +442,9 @@ const Builder = () => {
       // Generate the zip file
       const zipBlob = await generateReactProjectZip(
         canvasDesigns,
-        activeSections
+        activeSections,
+        globalStyles,
+        globalScript
       );
 
       // Create a URL for the blob
@@ -489,11 +498,13 @@ const Builder = () => {
             <div
               onClick={handleCanvasClick}
               className={`flex-1 transition-all duration-300 ${
-                sidebarOpen || imagesSidebarOpen
+                sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen
                   ? isMobile
                     ? "h-[55vh]"
                     : imagesSidebarOpen
                     ? "md:ml-[29rem]"
+                    : scriptSidebarOpen || styleSidebarOpen
+                    ? "md:ml-[34rem]"
                     : "md:ml-[25rem]"
                   : isMobile
                   ? "h-full"
@@ -515,9 +526,18 @@ const Builder = () => {
               activeSections={activeSections}
               sidebarOpen={sidebarOpen}
               imagesSidebarOpen={imagesSidebarOpen}
+              scriptSidebarOpen={scriptSidebarOpen}
+              styleSidebarOpen={styleSidebarOpen}
+              globalScript={globalScript}
+              globalStyles={globalStyles}
               getDesignsBySectionId={getDesignsBySectionId}
               onToggleImagesSidebar={() => {
                 setImagesSidebarOpen(!imagesSidebarOpen);
+                if (!imagesSidebarOpen) {
+                  setSidebarOpen(false);
+                  setScriptSidebarOpen(false);
+                  setStyleSidebarOpen(false);
+                }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
                 requestAnimationFrame(() => {
@@ -528,6 +548,11 @@ const Builder = () => {
               }}
               onToggleSidebar={() => {
                 setSidebarOpen(!sidebarOpen);
+                if (!sidebarOpen) {
+                  setImagesSidebarOpen(false);
+                  setScriptSidebarOpen(false);
+                  setStyleSidebarOpen(false);
+                }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
                 requestAnimationFrame(() => {
@@ -536,6 +561,34 @@ const Builder = () => {
                   }
                 });
               }}
+              onToggleScriptSidebar={() => {
+                setScriptSidebarOpen(!scriptSidebarOpen);
+                if (!scriptSidebarOpen) {
+                  setSidebarOpen(false);
+                  setImagesSidebarOpen(false);
+                  setStyleSidebarOpen(false);
+                }
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
+              onToggleStyleSidebar={() => {
+                setStyleSidebarOpen(!styleSidebarOpen);
+                if (!styleSidebarOpen) {
+                  setSidebarOpen(false);
+                  setImagesSidebarOpen(false);
+                  setScriptSidebarOpen(false);
+                }
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
+              onGlobalScriptChange={setGlobalScript}
+              onGlobalStylesChange={setGlobalStyles}
               isMobile={isMobile}
             />
 

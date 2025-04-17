@@ -14,6 +14,7 @@ import {
 } from "../../../services/uploadedImages";
 import { toastStyles } from "../../../styles";
 import { ImagesLoading } from "../../common";
+import { motion } from "framer-motion";
 
 interface ImagesSidebarProps {
   isOpen: boolean;
@@ -35,6 +36,17 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
   const [loadingImages, setLoadingImages] = useState(true);
   const [searchImage, setSearchImage] = useState("");
   const buttonRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
+
+  // Animation variants for mobile vs desktop
+  const variants = isMobile
+    ? {
+        open: { y: "0", opacity: 1 },
+        closed: { y: "100%", opacity: 0 },
+      }
+    : {
+        open: { x: "0", opacity: 1 },
+        closed: { x: "-100%", opacity: 0 },
+      };
 
   const loadUserImages = useCallback(async () => {
     if (user) {
@@ -162,19 +174,22 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
     };
   }, []);
 
+  if (!isOpen) return null;
+
   return (
-    <div
+    <motion.div
+      initial="closed"
+      animate="open"
+      exit="closed"
+      variants={variants}
+      transition={{ type: "tween", duration: 0.3 }}
       className={`
-        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 transform transition-transform duration-300 ease-in-out
         ${
           isMobile
-            ? `fixed bottom-16 w-full h-[35vh] shadow-black shadow-sidebar pb-20 ${
-                isOpen ? "translate-y-0" : "translate-y-full"
-              }`
-            : `fixed left-16 w-100 h-screen ${
-                isOpen ? "translate-x-0" : "-translate-x-full"
-              }`
+            ? "fixed bottom-20 w-full h-[35vh] left-0 right-0"
+            : "h-full w-100"
         }
+        bg-gray-100 dark:bg-gray-800 overflow-hidden shadow-xl z-40 flex flex-col
       `}
     >
       <div className="h-full">
@@ -191,13 +206,17 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             <RxCross1 size={20} />
           </button>
         </div>
-        <div className={`h-full overflow-y-auto pt-3 p-2 ${loadingImages ? '' : 'lg:pb-32'}`}>
+        <div
+          className={`h-full overflow-y-auto pt-3 p-2 ${
+            loadingImages ? "" : "lg:pb-32"
+          }`}
+        >
           {uploadedImages.length !== 0 && !loadingImages && (
             <div className="group flex flex-row mb-4 font-proxima-nova focus-within:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-500 border border-gray-300 focus-within:border-blue-300 dark:border-gray-600 dark:focus-within:bg-gray-700 focus-within:z-10 rounded-md shadow-md transition-all duration-200">
               <div className="flex flex-col justify-center items-center p-4 rounded-s-md group-focus-within:bg-gray-200 dark:group-focus-within:bg-gray-800 transition-all duration-200">
                 <FaSearch />
               </div>
-              <input 
+              <input
                 type="text"
                 placeholder="Search images by name..."
                 value={searchImage}
@@ -205,7 +224,6 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                 className="bg-white w-full px-3 py-2 rounded-y-md rounded-r-md focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700 transition-all duration-200 text-gray-900 placeholder-gray-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
               />
             </div>
-
           )}
           <div className="mb-4">
             <input
@@ -251,10 +269,10 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                     }}
                     type="button"
                     className={`absolute top-2 right-2 px-1 -translate-y-[200%] group-hover:translate-y-0 rounded-md bg-white/80 backdrop-blur-sm shadow-lg 
-                    hover:bg-white transition-all duration-200 cursor-pointer 
-                    ${
-                      isDragging ? "opacity-0" : "opacity-100"
-                    } group-hover:opacity-100`}
+                      hover:bg-white transition-all duration-200 cursor-pointer 
+                      ${
+                        isDragging ? "opacity-0" : "opacity-100"
+                      } group-hover:opacity-100`}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -282,11 +300,17 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             <div
               ref={menuRef}
               className="fixed bg-white dark:bg-gray-800 shadow-xl rounded-lg p-2 z-50 
-                min-w-[200px] border border-gray-200 dark:border-gray-700 animate-fade-in-fast"
+                  min-w-[200px] border border-gray-200 dark:border-gray-700 animate-fade-in-fast"
               style={{
-                top: `${menuPosition.top + 300 < window.innerHeight ? menuPosition.top+'px' : 'auto'}`,
+                top: `${
+                  menuPosition.top + 300 < window.innerHeight
+                    ? menuPosition.top + "px"
+                    : "auto"
+                }`,
                 left: `${menuPosition.left}px`,
-                bottom: `${menuPosition.top + 300 > window.innerHeight ? '60px' : 'auto'}`,
+                bottom: `${
+                  menuPosition.top + 300 > window.innerHeight ? "60px" : "auto"
+                }`,
               }}
               onMouseLeave={() => setOpenMenuId(null)}
             >
@@ -300,7 +324,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                   <button
                     type="button"
                     className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-gray-100 
-                      dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
+                        dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
                     onClick={() => {
                       const image = uploadedImages.find(
                         (img) => img.id === openMenuId
@@ -321,7 +345,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                   <button
                     type="button"
                     className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-gray-100 
-                      dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
+                        dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors duration-150"
                     onClick={() => {
                       const image = uploadedImages.find(
                         (img) => img.id === openMenuId
@@ -337,7 +361,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
                   <button
                     type="button"
                     className="flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-red-50 
-                      dark:hover:bg-red-900/20 text-red-500 dark:text-red-400 transition-colors duration-150"
+                        dark:hover:bg-red-900/20 text-red-500 dark:text-red-400 transition-colors duration-150"
                     onClick={() => {
                       const image = uploadedImages.find(
                         (img) => img.id === openMenuId
@@ -357,7 +381,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

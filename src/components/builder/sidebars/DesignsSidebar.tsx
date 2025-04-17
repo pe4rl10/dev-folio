@@ -4,6 +4,7 @@ import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { FaGripVertical, FaChevronDown } from "react-icons/fa";
 import { RxCross1 } from "react-icons/rx";
 import { useState, useRef } from "react";
+import { motion } from "framer-motion";
 
 interface DesignsSidebarProps {
   isOpen: boolean;
@@ -23,6 +24,17 @@ const DesignsSidebar = ({
   const navigate = useNavigate();
   const initializedRef = useRef<Record<number, boolean>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<number, boolean>>({});
+
+  // Animation variants for mobile vs desktop
+  const variants = isMobile
+  ? {
+      open: { y: 0, opacity: 1 },
+      closed: { y: "100%", opacity: 0 },
+    }
+  : {
+      open: { x: 0 },
+      closed: { x: -336 }, // 84 * 4 (Tailwind's `w-84` = 21rem = 336px)
+    };
 
   // Function to get the collapsed state, ensuring sections are collapsed by default
   const isCollapsed = (sectionId: number): boolean => {
@@ -52,21 +64,25 @@ const DesignsSidebar = ({
     }));
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div
+      <motion.div
+      initial="closed"
+      animate="open"
+      exit="closed"
+      variants={variants}
+      transition={{ type: "tween", duration: 0.3 }}
       className={`
-        bg-gray-100 dark:bg-gray-800 shadow-lg z-40 transition-all duration-300 ease-in-out
         ${
           isMobile
-            ? `fixed w-full h-[35vh] shadow-black shadow-sidebar ${
-                isOpen ? "bottom-16" : "-bottom-100"
-              }`
-            : `fixed w-84 h-screen ${
-                isOpen ? "left-16" : "-left-84"
-              }`
+            ? "fixed bottom-20 w-full h-[35vh] left-0 right-0"
+            : "h-full w-84"
         }
+        bg-gray-100 dark:bg-gray-800 shadow-xl z-40 flex flex-col
       `}
     >
+
       <div className="flex items-center justify-between sticky top-0 bg-gray-100 dark:bg-gray-800 px-4 py-3 z-10 shadow-3xl">
         <h2 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white">
           Design Elements
@@ -171,7 +187,7 @@ const DesignsSidebar = ({
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

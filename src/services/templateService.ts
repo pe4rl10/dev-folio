@@ -4,7 +4,7 @@ import { Collections } from './collections';
 import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
 
 // Save a template
-export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null): Promise<void> => {
+export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null, globalStyles?: string, globalScript?: string): Promise<void> => {
   try {
     const templateRef = doc(collection(db, Collections.TEMPLATES_COLLECTION));
     
@@ -44,7 +44,9 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
       previewImageUrl: previewImageUrl || null,
       createdAt: new Date(),
       userId,
-      displayName: displayName || null
+      displayName: displayName || null,
+      globalStyles: globalStyles || "",
+      globalScript: globalScript || ""
     };
     
     // Convert Date to Firestore Timestamp before saving

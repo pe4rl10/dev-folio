@@ -2,7 +2,12 @@ import { CanvasDesigns, Section } from "../types";
 import { cleanHTMLForExport } from "./editableContent";
 import JSZip from 'jszip';
 
-export const generateHTML = (canvasDesigns: CanvasDesigns, activeSections: Section[]) => {
+export const generateHTML = (
+  canvasDesigns: CanvasDesigns, 
+  activeSections: Section[],
+  globalStyles: string = '', 
+  globalScript: string = ''
+) => {
   // Generate HTML for each section and clean it individually
   const sectionsHTML = activeSections
     .map(section => {
@@ -30,6 +35,19 @@ ${indentedSectionHTML}
     .filter(html => html !== '') // Remove empty sections
     .join('\n');
 
+  // Create the style tag content if globalStyles is provided
+  const styleTag = globalStyles ? `
+  <style type="text/tailwindcss">
+    @import "tailwindcss";
+${globalStyles.split('\n').map(line => `    ${line}`).join('\n')}
+  </style>` : '';
+
+  // Create the script tag content if globalScript is provided
+  const scriptTag = globalScript ? `
+  <script>
+${globalScript.split('\n').map(line => `    ${line}`).join('\n')}
+  </script>` : '';
+
   // Create the full HTML document using the cleaned sections
   return `<!DOCTYPE html>
 <html lang="en" class="antialiased scroll-smooth">
@@ -37,10 +55,11 @@ ${indentedSectionHTML}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Generated Portfolio</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>${styleTag}
 </head>
 <body>
 ${sectionsHTML}
+${scriptTag}
 </body>
 </html>
 `};
@@ -140,7 +159,12 @@ const convertStyleAttributes = (html: string): string => {
 };
 
 // Generate Vite + React + TS project files
-export const generateReactProjectZip = async (canvasDesigns: CanvasDesigns, activeSections: Section[]): Promise<Blob> => {
+export const generateReactProjectZip = async (
+  canvasDesigns: CanvasDesigns, 
+  activeSections: Section[],
+  globalStyles: string = '',
+  globalScript: string = ''
+): Promise<Blob> => {
   const zip = new JSZip();
   const projectName = 'portfolio-app';
   
@@ -400,10 +424,55 @@ export default defineConfig({
     .join('\n');
   sectionsFolder.file('index.ts', exportStatements);
   
-  // Create App.tsx with proper indentation
-  srcFolder.file('App.tsx', `import { ${sectionComponents.join(', ')} } from './sections';
+  // Create a React-friendly hooks file for the global script
+  if (globalScript.trim()) {
+    // Create the hooks directory
+    const hooksFolder = srcFolder.folder('hooks')!;
+    
+    // Create the useGlobalScript.ts file
+    hooksFolder.file('useGlobalScript.ts', `import { useEffect } from 'react';
 
+/**
+ * Custom hook to safely execute global JavaScript in a React-friendly way
+ * This ensures scripts run only after component mounting and cleanup properly on unmount
+ */
+export const useGlobalScript = () => {
+  useEffect(() => {
+    // Safe wrapper for global script - runs after component mounts
+    const runScript = () => {
+      try {
+${globalScript.split('\n').map(line => `        ${line}`).join('\n')}
+      } catch (error) {
+        console.error("Error executing global script:", error);
+      }
+    };
+
+    // Execute the script
+    runScript();
+
+    // Return cleanup function if needed
+    return () => {
+      // Add any cleanup code here if the script creates resources that need to be released
+      // For example, removing event listeners or timers that were created
+    };
+  }, []); // Empty dependency array ensures the effect runs only once after mount
+};
+`);
+
+    // Create index.ts barrel file for hooks
+    hooksFolder.file('index.ts', `export { useGlobalScript } from './useGlobalScript';
+`);
+  }
+  
+  // Create App.tsx with proper indentation and include global script via hook if provided
+  const useGlobalScriptImport = globalScript.trim() ? `import { useGlobalScript } from './hooks';\n` : '';
+  const useGlobalScriptHook = globalScript.trim() ? `  // Use the global script hook to safely execute JS with React
+  useGlobalScript();\n` : '';
+  
+  srcFolder.file('App.tsx', `import { ${sectionComponents.join(', ')} } from './sections';
+${useGlobalScriptImport}
 const App = () => {
+${useGlobalScriptHook}
   return (
     <main className="min-h-screen">
 ${sectionComponents.map(name => `      <${name} />`).join('\n')}
@@ -429,6 +498,7 @@ createRoot(document.getElementById('root')!).render(
 
   // Create index.css
   srcFolder.file('index.css', `@import "tailwindcss";
+${globalStyles}
 `);
 
   // Create vite-env.d.ts

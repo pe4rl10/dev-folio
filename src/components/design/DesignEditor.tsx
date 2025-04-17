@@ -82,6 +82,7 @@ const DesignEditor = ({
   showForm,
   setShowForm,
   isEdit = false,
+  isFromCanvas = false,
 }: DesignEditorProps) => {
   // const [isEditorReady, setIsEditorReady] = useState(false);
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
@@ -303,7 +304,10 @@ const DesignEditor = ({
 
   // Function to handle save button click
   const handleSaveClick = useCallback(() => {
-    if (isEdit) {
+    if (isFromCanvas) {
+      // If from canvas, call onSubmit directly without an event
+      onSubmit({} as React.FormEvent);
+    } else if (isEdit) {
       // If it's an edit, call onSubmit directly
       const event = {
         preventDefault: () => {},
@@ -313,7 +317,7 @@ const DesignEditor = ({
       // Otherwise open the modal form
       setShowForm(true);
     }
-  }, [isEdit, onSubmit, setShowForm]);
+  }, [isEdit, onSubmit, setShowForm, isFromCanvas]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -481,16 +485,18 @@ const DesignEditor = ({
   }, [html, theme]);
 
   return (
-    <div className={`${isFullScreen ? 'mt-3' : 'mt-16'} bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full h-full`}>
+    <div className={`${isFromCanvas ? 'mt-0' : 'mt-16 p-6'} bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full h-full`}>
       <div>
-        <div className="flex justify-between items-center mb-4">
-          <button type="button" onClick={onCancel} aria-label="Back to Designs" className="hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded-full transition-colors">
-            <FiArrowLeft className="text-2xl cursor-pointer text-gray-600 dark:text-gray-300" />
-          </button>
-          <h2 className="text-xl font-montserrat font-semibold text-gray-800 dark:text-white">
-            Edit HTML Content
-          </h2>
-        </div>
+        {!isFromCanvas && (
+          <div className="flex justify-between items-center mb-4">
+            <button type="button" onClick={onCancel} aria-label="Back to Designs" className="hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded-full transition-colors">
+              <FiArrowLeft className="text-2xl cursor-pointer text-gray-600 dark:text-gray-300" />
+            </button>
+            <h2 className="text-xl font-montserrat font-semibold text-gray-800 dark:text-white">
+              Edit HTML Content
+            </h2>
+          </div>
+        )}
 
         <div className="border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden shadow-md">
           <PanelGroup
@@ -528,9 +534,14 @@ const DesignEditor = ({
               <div className={`relative bg-white dark:bg-gray-800`}>
                 <div className="flex justify-between bg-gray-100 dark:bg-gray-700 h-10 sticky top-0 z-10">
                   <div className="flex flex-row justify-start items-center">
-                    {name && (
+                    {name && !isFromCanvas && (
                       <h2 className="h-full p-2 px-4 text-neutral-600 dark:text-gray-200 font-sans italic bg-gray-200 dark:bg-gray-600 border-r-2 rounded-e border-gray-300 dark:border-gray-500 max-lg:hidden text-nowrap">
                         {name}.html
+                      </h2>
+                    )}
+                    {isFromCanvas && (
+                      <h2 className="h-full p-2 px-4 text-neutral-600 dark:text-gray-200 font-sans italic bg-gray-200 dark:bg-gray-600 border-r-2 rounded-e border-gray-300 dark:border-gray-500 max-lg:hidden text-nowrap">
+                        Editing: {name} Section
                       </h2>
                     )}
                     <Tooltip
@@ -600,7 +611,7 @@ const DesignEditor = ({
                       </button>
                     </Tooltip>
                     <Tooltip
-                      content="Save Design (Ctrl + S)"
+                      content={isFromCanvas ? "Apply Changes (Ctrl + S)" : "Save Design (Ctrl + S)"}
                       direction="bottom"
                     >
                       <button
@@ -616,7 +627,7 @@ const DesignEditor = ({
                       >
                         <CiSaveUp2 size={25} className="-ms-2 me-2" />
                         <p className="dark:text-white-500 font-semibold -me-1.5">
-                          Save
+                          {isFromCanvas ? "Apply" : "Save"}
                         </p>
                       </button>
                     </Tooltip>
@@ -834,93 +845,97 @@ const DesignEditor = ({
           </PanelGroup>
         </div>
       </div>
-      <Modal
-        isOpen={showForm}
-        onClose={() => {
-          setShowForm(false);
-        }}
-        title="Save as Template"
-      >
-        <form onSubmit={onSubmit} className="space-y-5 p-4">
-          <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
-              Design Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
-                fieldErrors.name
-                  ? "border-red-500 ring-1 ring-red-500"
-                  : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
-              } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white transition-all duration-200`}
-              placeholder="Enter design name"
-            />
-            {fieldErrors.name && (
-              <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.name}</p>
-            )}
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
-              Section
-            </label>
-            <select
-              value={sectionId || ""}
-              onChange={(e) =>
-                setSectionId(
-                  e.target.value ? Number(e.target.value) : undefined
-                )
-              }
-              className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
-                fieldErrors.section
-                  ? "border-red-500 ring-1 ring-red-500"
-                  : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
-              } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white appearance-none transition-all duration-200`}
-            >
-              <option value="">Select a section</option>
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.name}
-                </option>
-              ))}
-            </select>
-            {fieldErrors.section && (
-              <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.section}</p>
-            )}
-          </div>
-
-          <div className="mb-4">
-            <label className="flex items-center text-gray-700 dark:text-gray-300 cursor-pointer">
+      
+      {/* Only render the Modal when not in Canvas mode */}
+      {!isFromCanvas && (
+        <Modal
+          isOpen={showForm}
+          onClose={() => {
+            setShowForm(false);
+          }}
+          title="Save as Template"
+        >
+          <form onSubmit={onSubmit} className="space-y-5 p-4">
+            <div className="mb-4">
+              <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
+                Design Name
+              </label>
               <input
-                type="checkbox"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-                className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 transition-colors"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
+                  fieldErrors.name
+                    ? "border-red-500 ring-1 ring-red-500"
+                    : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
+                } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white transition-all duration-200`}
+                placeholder="Enter design name"
               />
-              <span className="ml-2 font-medium">Active</span>
-            </label>
-          </div>
+              {fieldErrors.name && (
+                <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.name}</p>
+              )}
+            </div>
 
-          <div className="flex justify-end space-x-3 pt-2">
-            <button
-              type="button"
-              onClick={onBackToEditor}
-              className="px-5 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-500 cursor-pointer font-medium transition-all duration-200 shadow-sm"
-            >
-              Back to Editor
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg hover:from-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 cursor-pointer font-medium transition-all duration-200 shadow-md hover:shadow-lg"
-            >
-              {isSubmitting ? "Saving..." : submitButtonText}
-            </button>
-          </div>
-        </form>
-      </Modal>
+            <div className="mb-4">
+              <label className="block text-gray-700 dark:text-gray-300 mb-2 font-medium">
+                Section
+              </label>
+              <select
+                value={sectionId || ""}
+                onChange={(e) =>
+                  setSectionId(
+                    e.target.value ? Number(e.target.value) : undefined
+                  )
+                }
+                className={`w-full px-4 py-2.5 border bg-gray-50 text-gray-900 ${
+                  fieldErrors.section
+                    ? "border-red-500 ring-1 ring-red-500"
+                    : "border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500"
+                } rounded-lg shadow-sm focus:outline-none dark:bg-gray-800 dark:text-white appearance-none transition-all duration-200`}
+              >
+                <option value="">Select a section</option>
+                {sections.map((section) => (
+                  <option key={section.id} value={section.id}>
+                    {section.name}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.section && (
+                <p className="mt-1.5 text-red-500 text-sm">{fieldErrors.section}</p>
+              )}
+            </div>
+
+            <div className="mb-4">
+              <label className="flex items-center text-gray-700 dark:text-gray-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={active}
+                  onChange={(e) => setActive(e.target.checked)}
+                  className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 transition-colors"
+                />
+                <span className="ml-2 font-medium">Active</span>
+              </label>
+            </div>
+
+            <div className="flex justify-end space-x-3 pt-2">
+              <button
+                type="button"
+                onClick={onBackToEditor}
+                className="px-5 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-500 cursor-pointer font-medium transition-all duration-200 shadow-sm"
+              >
+                Back to Editor
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg hover:from-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 cursor-pointer font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+              >
+                {isSubmitting ? "Saving..." : submitButtonText}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

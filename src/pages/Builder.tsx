@@ -447,8 +447,6 @@ const Builder = () => {
   // Add this new function to handle downloading React project with global script and styles
   const handleDownloadReactProject = async () => {
     try {
-      toast.info("Generating React project...", toastStyles.info);
-
       // Generate the zip file
       const zipBlob = await generateReactProjectZip(
         canvasDesigns,
@@ -472,11 +470,6 @@ const Builder = () => {
       // Clean up
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      toast.success(
-        "React project downloaded successfully!",
-        toastStyles.success
-      );
     } catch (error) {
       console.error("Error generating React project:", error);
       toast.error(
@@ -696,7 +689,7 @@ const Builder = () => {
                     templateNameError
                       ? "border-red-500 dark:border-red-500"
                       : "border-gray-300 dark:border-gray-600"
-                  } rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white`}
+                  } rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white`}
                 />
                 {templateNameError && (
                   <p className="mt-1 text-sm text-red-500 dark:text-red-400">
@@ -726,7 +719,7 @@ const Builder = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg text-white rounded-md transition-all duration-200 cursor-pointer"
+                  className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
                 >
                   Save Template
                 </button>
@@ -739,7 +732,7 @@ const Builder = () => {
             <AnimatePresence>
               {isPreview && (
                 <motion.div
-                  className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-999999 p-4"
+                  className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-99998 p-4"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}

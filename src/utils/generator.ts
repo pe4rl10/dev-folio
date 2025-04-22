@@ -117,9 +117,9 @@ export const htmlToReactComponent = (sectionName: string, html: string): string 
   
   return `const ${componentName} = () => {
   return (
-    <section className="section-${sectionName.toLowerCase().replace(/\s+/g, '-')}" id="${sectionName.toLowerCase().replace(/\s+/g, '-')}">
+    <>
 ${indentedJSX}
-    </section>
+    </>
   );
 };
 
@@ -201,7 +201,7 @@ dist-ssr
 
   rootFolder.file('README.md', `# Portfolio App
 
-This is a simple portfolio app built with Vite, React, and Tailwind CSS v4.
+This is a portfolio app built with Vite, React, and Tailwind CSS v4 using Portfolio Builder website.
 
 ## 🚀 Installation
 \`\`\`bash

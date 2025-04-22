@@ -64,6 +64,66 @@ ${scriptTag}
 </html>
 `};
 
+// Generate a simple files zip with separate HTML, CSS, and JS files
+export const generateSimpleFilesZip = async (
+  canvasDesigns: CanvasDesigns, 
+  activeSections: Section[],
+  globalStyles: string = '',
+  globalScript: string = ''
+): Promise<Blob> => {
+  const zip = new JSZip();
+  
+  // Generate clean HTML without inline styles and scripts
+  const sectionsHTML = activeSections
+    .map(section => {
+      const design = canvasDesigns[section.name];
+      if (!design) return '';
+      
+      const cleanedSectionHTML = cleanHTMLForExport(design.html);
+      const indentedSectionHTML = cleanedSectionHTML
+        .split('\n')
+        .map(line => `  ${line}`)
+        .join('\n');
+      
+      return `
+  <!-- ${section.name} Section -->
+${indentedSectionHTML}
+`;
+    })
+    .filter(html => html !== '')
+    .join('');
+  
+  // Create the HTML file with links to external CSS and JS
+  const htmlContent = `<!DOCTYPE html>
+<html lang="en" class="antialiased scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generated Portfolio</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+${sectionsHTML}
+  <script src="script.js"></script>
+</body>
+</html>`;
+
+  // Create the CSS file with global styles
+  const cssContent = globalStyles;
+
+  // Create the JS file with global script
+  const jsContent = globalScript;
+  
+  // Add files to the zip
+  zip.file("index.html", htmlContent);
+  zip.file("style.css", cssContent);
+  zip.file("script.js", jsContent);
+  
+  // Generate and return the zip file
+  return await zip.generateAsync({ type: 'blob' });
+};
+
 // Helper function to convert HTML to a React component
 export const htmlToReactComponent = (sectionName: string, html: string): string => {
   const componentName = sectionName

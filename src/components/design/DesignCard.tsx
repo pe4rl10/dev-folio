@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { Design } from "../../types";
-import { useDesigns } from "../../context";
-import { FaPencilAlt, FaTrash, FaExpand } from "react-icons/fa";
-import { Modal, Tooltip } from "../common";
-import { useTheme } from "../../context";
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { FaExpand, FaPencilAlt, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { useDesigns, useTheme } from "../../context";
+import { Design } from "../../types";
+import { Modal, Tooltip } from "../common";
 
 interface DesignCardProps {
   design: Design;
@@ -126,9 +125,19 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
   const handleToggleActive = async () => {
     try {
       setIsTogglingActive(true);
-      await updateDesignById(design.docId!, { active: !design.active });
+      
+      // Optimistically update UI first (to prevent full context refresh)
+      const newActiveState = !design.active;
+      
+      // Update the design object reference directly for the local component state
+      design.active = newActiveState;
+      
+      // Now update in backend/context
+      await updateDesignById(design.docId!, { active: newActiveState });
     } catch (error) {
       console.error("Failed to toggle design active state:", error);
+      // Revert optimistic update on error
+      design.active = !design.active;
     } finally {
       setIsTogglingActive(false);
     }

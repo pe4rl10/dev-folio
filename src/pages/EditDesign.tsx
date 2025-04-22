@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { useDesigns, useSections, useAuth } from '../context';
-import { Design } from '../types';
-import { DesignEditor } from '../components';
-import { toast } from 'react-toastify';
-import { toastStyles } from '../styles';
+import { useState, useEffect } from "react";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useDesigns, useSections, useAuth } from "../context";
+import { Design } from "../types";
+import { DesignEditor } from "../components";
+import { toast } from "react-toastify";
+import { toastStyles } from "../styles";
 
 const EditDesign = () => {
   const navigate = useNavigate();
@@ -13,10 +13,10 @@ const EditDesign = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections } = useSections();
   const { designs, updateDesignById } = useDesigns();
-  
+
   const [design, setDesign] = useState<Design | null>(null);
-  const [name, setName] = useState('');
-  const [html, setHtml] = useState('');
+  const [name, setName] = useState("");
+  const [html, setHtml] = useState("");
   const [sectionId, setSectionId] = useState<number | undefined>(undefined);
   const [active, setActive] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,9 +24,9 @@ const EditDesign = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({
-    name: '',
-    html: '',
-    section: ''
+    name: "",
+    html: "",
+    section: "",
   });
 
   // Get the design from the location state if available, otherwise find it in the designs array
@@ -40,7 +40,7 @@ const EditDesign = () => {
       setActive(designData.active);
       setIsLoading(false);
     } else if (designId) {
-      const foundDesign = designs.find(d => d.docId === designId);
+      const foundDesign = designs.find((d) => d.docId === designId);
       if (foundDesign) {
         setDesign(foundDesign);
         setName(foundDesign.name);
@@ -48,7 +48,7 @@ const EditDesign = () => {
         setSectionId(foundDesign.pageSection.id);
         setActive(foundDesign.active);
       } else {
-        setError('Design not found');
+        setError("Design not found");
       }
       setIsLoading(false);
     }
@@ -56,44 +56,44 @@ const EditDesign = () => {
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
-      navigate('/login');
+      navigate("/login");
     }
   }, [currentUser, authLoading, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!design) {
-      setError('Design not found');
+      setError("Design not found");
       return;
     }
-    
+
     // Reset field errors
     setFieldErrors({
-      name: '',
-      html: '',
-      section: ''
+      name: "",
+      html: "",
+      section: "",
     });
 
     let hasErrors = false;
     const newFieldErrors = {
-      name: '',
-      html: '',
-      section: ''
+      name: "",
+      html: "",
+      section: "",
     };
-    
+
     if (!name.trim()) {
-      newFieldErrors.name = 'Design name is required';
+      newFieldErrors.name = "Design name is required";
       hasErrors = true;
     }
-    
+
     if (!html.trim()) {
-      newFieldErrors.html = 'HTML content is required';
+      newFieldErrors.html = "HTML content is required";
       hasErrors = true;
     }
-    
+
     if (!sectionId) {
-      newFieldErrors.section = 'Please select a section';
+      newFieldErrors.section = "Please select a section";
       hasErrors = true;
     }
 
@@ -101,34 +101,36 @@ const EditDesign = () => {
       setFieldErrors(newFieldErrors);
       return;
     }
-    
-    const selectedSection = sections.find(section => section.id === sectionId);
-    
+
+    const selectedSection = sections.find(
+      (section) => section.id === sectionId
+    );
+
     if (!selectedSection) {
-      setError('Invalid section selected');
+      setError("Invalid section selected");
       return;
     }
-    
+
     try {
       setIsSubmitting(true);
       setError(null);
-      
+
       await updateDesignById(design.docId!, {
         name,
         html,
         active,
-        pageSection: selectedSection
+        pageSection: selectedSection,
       });
-      toast.success('Design updated successfully', toastStyles.success);
-      
-      navigate('/designs');
+      toast.success("Design updated successfully", toastStyles.success);
+
+      navigate("/designs");
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
         toast.error(err.message, toastStyles.error);
       } else {
-        setError('An unexpected error occurred');
-        toast.error('An unexpected error occurred', toastStyles.error);
+        setError("An unexpected error occurred");
+        toast.error("An unexpected error occurred", toastStyles.error);
       }
     } finally {
       setIsSubmitting(false);
@@ -136,51 +138,60 @@ const EditDesign = () => {
   };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading...
+      </div>
+    );
   }
 
   if (!design) {
     return (
       <div className="max-container p-6 mt-16 padding-x">
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          Design not found. <button onClick={() => navigate('/designs')} className="underline">Go back to designs</button>
+          Design not found.{" "}
+          <button type='button' onClick={() => navigate("/designs")} className="underline">
+            Go back to designs
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ms-2 max-h-screen">
-      
-      
+    <>
+      <title>Edit Design - Portfolio Builder</title>
+      <meta name="description" content="Edit existing design for your portfolio" />
+      <div className="ms-2 max-h-screen">
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
             {error}
           </div>
         )}
-        
-      <DesignEditor
-        name={name}
-        setName={setName}
-        html={html}
-        setHtml={setHtml}
-        sectionId={sectionId}
-        setSectionId={setSectionId}
-        active={active}
-        setActive={setActive}
-        sections={sections}
-        onSubmit={handleSubmit}
-        isSubmitting={isSubmitting}
-        submitButtonText="Save Changes"
-        onCancel={() => navigate('/designs')}
-        onBackToEditor={() => setShowForm(false)}
-        fieldErrors={fieldErrors}
-        showForm={showForm}
-        setShowForm={setShowForm}
-        isEdit={true}
-      />
-    </div>
+
+        <DesignEditor
+          name={name}
+          setName={setName}
+          html={html}
+          setHtml={setHtml}
+          sectionId={sectionId}
+          setSectionId={setSectionId}
+          active={active}
+          setActive={setActive}
+          sections={sections}
+          onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
+          submitButtonText="Save Changes"
+          onCancel={() => navigate("/designs")}
+          onBackToEditor={() => setShowForm(false)}
+          fieldErrors={fieldErrors}
+          showForm={showForm}
+          setShowForm={setShowForm}
+          isEdit={true}
+        />
+      </div>
+    </>
   );
 };
 
-export default EditDesign; 
+export default EditDesign;

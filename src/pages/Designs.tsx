@@ -1,21 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiFilter, FiPlus } from "react-icons/fi";
+import { FaChevronDown, FaFilter, FaSearch } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { DesignCard, Loading } from "../components";
 import { useAuth, useDesigns, useSections } from "../context";
 import { Design } from "../types";
+import { FiPlus } from "react-icons/fi";
 
 const Designs = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
-  const { designs, isLoading: designsLoading, getDesignsBySectionId } = useDesigns();
+  const {
+    designs,
+    isLoading: designsLoading,
+    getDesignsBySectionId,
+  } = useDesigns();
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [activeTab, setActiveTab] = useState<string>("all");
   const [filteredDesigns, setFilteredDesigns] = useState<Design[]>([]);
   const [refreshKey, setRefreshKey] = useState(0); // Added for animation refresh
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -24,16 +32,26 @@ const Designs = () => {
   }, [currentUser, authLoading, navigate]);
 
   useEffect(() => {
+    let result: Design[] = [];
+
     if (activeTab === "all") {
-      setFilteredDesigns(designs);
+      result = designs;
     } else {
       const sectionId = Number(activeTab);
-      const sectionDesigns = getDesignsBySectionId(sectionId);
-      setFilteredDesigns(sectionDesigns);
+      result = getDesignsBySectionId(sectionId);
     }
+
+    // Filter by search query if it exists
+    if (searchQuery.trim()) {
+      result = result.filter((design) =>
+        design.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    setFilteredDesigns(result);
     // Refresh the key to restart animations when tab changes
     setRefreshKey((prev) => prev + 1);
-  }, [activeTab, designs, getDesignsBySectionId]);
+  }, [activeTab, designs, getDesignsBySectionId, searchQuery]);
 
   useEffect(() => {
     // Close dropdown when clicking outside
@@ -49,6 +67,31 @@ const Designs = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Debounce search input
+  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInputValue(value);
+
+    // Clear any existing timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // Set a new timer
+    debounceTimerRef.current = setTimeout(() => {
+      setSearchQuery(value);
+    }, 300); // 300ms debounce time
+  };
+
+  // Clean up timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
     };
   }, []);
 
@@ -83,10 +126,13 @@ const Designs = () => {
   return (
     <>
       <title>Designs - Portfolio Builder</title>
-      <meta name="description" content="Designs is a place where you can create, view, edit and delete your designs for different sections of your portfolio" />
+      <meta
+        name="description"
+        content="Designs is a place where you can create, view, edit and delete your designs for different sections of your portfolio"
+      />
       <div className="overflow-y-auto max-h-[91dvh] mt-14">
-        <div className="max-container p-6 md:p-8 padding-x">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+        <div className="max-container pt-8 padding-x">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
             <h1 className="text-3xl font-montserrat font-bold text-gray-800 dark:text-white mb-4 md:mb-0 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text">
               Designs
             </h1>
@@ -100,13 +146,72 @@ const Designs = () => {
             </button>
           </div>
 
-          <p className="font-proxima-nova text-lg text-gray-600 dark:text-gray-400 mb-8">
+          <p className="font-proxima-nova text-lg text-gray-600 dark:text-gray-400 mb-4">
             Browse and manage design templates for different sections of your
             portfolio.
           </p>
 
+          <div className="flex flex-col md:flex-row justify-between gap-4 max-md:mb-4">
+            {/* Dropdown for mobile/tablet */}
+            <div
+              className="md:hidden relative font-proxima-nova w-full"
+              ref={dropdownRef}
+            >
+              <button
+                type="button"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="w-full flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
+              >
+                <div className="flex items-center">
+                  <FaFilter className="mr-2 text-indigo-500" />
+                  <span className="font-medium text-gray-700 dark:text-gray-200">
+                    {getActiveTabName()}
+                  </span>
+                </div>
+                <FaChevronDown
+                  className={`text-gray-500 transition-transform duration-300 ${
+                    dropdownOpen ? "transform rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden transition-all duration-200 transform origin-top scale-100">
+                  <div className="max-h-60 overflow-y-auto py-1">
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange("all")}
+                      className={`w-full text-left px-4 py-3 ${
+                        activeTab === "all"
+                          ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                          : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      }`}
+                    >
+                      All Designs
+                    </button>
+
+                    {sections.map((section) => (
+                      <button
+                        key={section.id}
+                        type="button"
+                        onClick={() => handleTabChange(section.id.toString())}
+                        className={`w-full text-left px-4 py-3 ${
+                          activeTab === section.id.toString()
+                            ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                            : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        }`}
+                      >
+                        {section.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Tabs for desktop */}
-          <div className="border-b border-gray-200 dark:border-gray-700 mb-8 hidden md:block">
+          <div className="border-b border-gray-200 dark:border-gray-700 mb-6 hidden md:block">
             <nav className="flex flex-wrap -mb-px">
               <button
                 type="button"
@@ -136,63 +241,22 @@ const Designs = () => {
               ))}
             </nav>
           </div>
-
-          {/* Dropdown for mobile/tablet */}
-          <div
-            className="md:hidden mb-8 relative font-proxima-nova"
-            ref={dropdownRef}
-          >
-            <button
-              type="button"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="w-full flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
-            >
-              <div className="flex items-center">
-                <FiFilter className="mr-2 text-indigo-500" />
-                <span className="font-medium text-gray-700 dark:text-gray-200">
-                  {getActiveTabName()}
-                </span>
+          <div className="flex flex-col md:flex-row justify-start gap-4 mb-8">
+            {/* Search bar */}
+            <div className="relative w-full md:w-1/3">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <FaSearch className="text-gray-500 dark:text-gray-400" />
               </div>
-              <FiChevronDown
-                className={`text-gray-500 transition-transform duration-300 ${
-                  dropdownOpen ? "transform rotate-180" : ""
-                }`}
+              <input
+                type="text"
+                value={inputValue}
+                onChange={handleSearchInputChange}
+                placeholder="Search designs..."
+                className="pl-10 pr-4 py-2 font-proxima-nova rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
               />
-            </button>
-
-            {dropdownOpen && (
-              <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden transition-all duration-200 transform origin-top scale-100">
-                <div className="max-h-60 overflow-y-auto py-1">
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("all")}
-                    className={`w-full text-left px-4 py-3 ${
-                      activeTab === "all"
-                        ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                    }`}
-                  >
-                    All Designs
-                  </button>
-
-                  {sections.map((section) => (
-                    <button
-                      key={section.id}
-                      type="button"
-                      onClick={() => handleTabChange(section.id.toString())}
-                      className={`w-full text-left px-4 py-3 ${
-                        activeTab === section.id.toString()
-                          ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-                          : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                      }`}
-                    >
-                      {section.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
+
           {/* Design Cards */}
           {filteredDesigns.length > 0 ? (
             <div
@@ -208,9 +272,11 @@ const Designs = () => {
               ))}
             </div>
           ) : (
-            <div className="font-proxima-nova text-center py-14 bg-gray-50/50 dark:bg-gray-800/50 rounded-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
+            <div className="font-proxima-nova text-lg text-center py-14 bg-gray-50/50 dark:bg-gray-800/50 rounded-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
               <p className="text-gray-600 dark:text-gray-400">
-                {activeTab === "all"
+                {searchQuery.trim()
+                  ? "No designs found matching your search. Try different keywords."
+                  : activeTab === "all"
                   ? 'No designs found. Click "Add New Design" to create one.'
                   : `No designs found for this section. Click "Add New Design" to create one.`}
               </p>

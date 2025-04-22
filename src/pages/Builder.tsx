@@ -1,19 +1,22 @@
+import { DragDropContext, DropResult } from "@hello-pangea/dnd";
+import { doc, getDoc } from "firebase/firestore";
+import { AnimatePresence, motion } from "framer-motion";
+import html2canvas from "html2canvas-pro";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaDesktop, FaMobileAlt, FaReact, FaTabletAlt } from "react-icons/fa";
+import { FiX } from "react-icons/fi";
+import { PiFileHtmlDuotone, PiFileZipDuotone } from "react-icons/pi";
+import { TbTemplate } from "react-icons/tb";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
+import { DesignCanvasRef } from "../components/builder/DesignCanvas";
 import { useAuth, useDesigns, useSections } from "../context";
 import { useMediaQuery } from "../hooks";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
-import { DropResult, DragDropContext } from "@hello-pangea/dnd";
-import { doc, getDoc } from "firebase/firestore";
-import html2canvas from "html2canvas-pro";
-import { FaImage, FaReact, FaMobileAlt, FaTabletAlt, FaDesktop } from "react-icons/fa";
-import { toast } from "react-toastify";
-import { Loading, BuilderSidebar, Modal, DesignCanvas, Tooltip } from "../components";
-import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
 import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
 import { toastStyles } from "../styles";
-import { generateHTML, generateReactProjectZip } from "../utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
+import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -479,6 +482,41 @@ const Builder = () => {
     }
   };
 
+  // Add this new function to handle downloading files zip with global script and styles
+  const handleDownloadSeparateFiles = async () => {
+    try {
+      // Generate the zip file
+      const zipBlob = await generateSimpleFilesZip(
+        canvasDesigns,
+        activeSections,
+        globalStyles,
+        globalScript
+      );
+
+      // Create a URL for the blob
+      const url = URL.createObjectURL(zipBlob);
+
+      // Create a temporary anchor element
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "portfolio-files.zip";
+
+      // Trigger the download
+      document.body.appendChild(a);
+      a.click();
+
+      // Clean up
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error generating files zip:", error);
+      toast.error(
+        "Failed to generate files. Please try again.",
+        toastStyles.error
+      );
+    }
+  };
+
   const loading =
     authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
 
@@ -754,48 +792,37 @@ const Builder = () => {
                         className="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Close Preview"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-5 w-5 lg:h-6 lg:w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M6 18L18 6M6 6l12 12"
-                          />
-                        </svg>
+                        <FiX className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
 
                     <Tooltip
-                      content="Download HTML file"
+                      content="Download single HTML file"
                       direction="left"
                       isActive={false}
                     >
                       <button
                         type="button"
                         onClick={downloadHTML}
-                        className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        className="bg-gradient-to-tr from-emerald-700 via-green-600 to-lime-500 hover:from-emerald-800 hover:via-green-700 hover:to-lime-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Download HTML"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-5 w-5 lg:h-6 lg:w-6"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                          />
-                        </svg>
+                        <PiFileHtmlDuotone className="h-5 w-5 lg:h-7 lg:w-7" />
+                      </button>
+                    </Tooltip>
+
+                    <Tooltip
+                      content="Download separate HTML, CSS, and JS files"
+                      direction="left"
+                      isActive={false}
+                    >
+                      <button
+                        type="button"
+                        onClick={handleDownloadSeparateFiles}
+                        className="bg-gradient-to-tr from-teal-900 via-emerald-600 to-cyan-400 hover:from-teal-950 hover:via-emerald-700 hover:to-cyan-500 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        aria-label="Download Separate Files"
+                      >
+                        <PiFileZipDuotone className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
 
@@ -810,7 +837,7 @@ const Builder = () => {
                         className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Download React Project"
                       >
-                        <FaReact className="h-5 w-5 lg:h-6 lg:w-6" />
+                        <FaReact className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
 
@@ -825,7 +852,7 @@ const Builder = () => {
                         className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Save as Template"
                       >
-                        <FaImage className="h-5 w-5 lg:h-6 lg:w-6" />
+                        <TbTemplate className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
                   </div>

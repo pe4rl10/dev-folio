@@ -6,7 +6,7 @@ import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "
 import { DropResult, DragDropContext } from "@hello-pangea/dnd";
 import { doc, getDoc } from "firebase/firestore";
 import html2canvas from "html2canvas-pro";
-import { FaImage, FaReact } from "react-icons/fa";
+import { FaImage, FaReact, FaMobileAlt, FaTabletAlt, FaDesktop } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Loading, BuilderSidebar, Modal, DesignCanvas, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas"; 
@@ -41,6 +41,7 @@ const Builder = () => {
   const [templateNameError, setTemplateNameError] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
+  const [previewMode, setPreviewMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -266,7 +267,7 @@ const Builder = () => {
       }
 
       const iframe = iframeRef.current;
-
+      setPreviewMode('desktop');
       // Wait for iframe to load
       await new Promise((resolve) => {
         if (iframe.contentDocument?.readyState === "complete") {
@@ -748,7 +749,7 @@ const Builder = () => {
                   }}
                 >
                   {/* Floating action buttons - Horizontal for mobile and tablet */}
-                  <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-10 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
+                  <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-14 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
                     <Tooltip
                       content="Close preview"
                       direction="left"
@@ -838,7 +839,7 @@ const Builder = () => {
 
                   {/* Full-size iframe without header padding */}
                   <motion.div
-                    className="relative w-[95%] md:w-[90%] lg:w-[85%] h-[90%] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
+                    className="relative w-[95%] md:w-[90%] -left-5 lg:w-[90%] h-[90%] bg-white dark:bg-gray-900 rounded-md shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col"
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{
@@ -850,19 +851,78 @@ const Builder = () => {
                     }}
                     layoutId="preview-container"
                   >
-                    {isGeneratingPreview ? (
-                      <div className="flex items-center justify-center h-full">
-                        <Loading message="Generating preview..." />
+                    {/* Responsive view buttons */}
+                    <div className="flex items-center justify-center space-x-3 py-1.5 bg-gray-200 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 max-lg:hidden">
+                      <Tooltip content="Mobile view" direction="bottom">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewMode('mobile')}
+                          className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                            previewMode === 'mobile' 
+                              ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30' 
+                              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                          }`}
+                          aria-label="Mobile View"
+                        >
+                          <FaMobileAlt size={18} />
+                        </button>
+                      </Tooltip>
+                      <Tooltip content="Tablet view" direction="bottom">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewMode('tablet')}
+                          className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                            previewMode === 'tablet' 
+                              ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30' 
+                              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                          }`}
+                          aria-label="Tablet View"
+                        >
+                          <FaTabletAlt size={18} />
+                        </button>
+                      </Tooltip>
+                      <Tooltip content="Desktop view" direction="bottom">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewMode('desktop')}
+                          className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                            previewMode === 'desktop' 
+                              ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400 dark:ring-indigo-500/30' 
+                              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                          }`}
+                          aria-label="Desktop View"
+                        >
+                          <FaDesktop size={18} />
+                        </button>
+                      </Tooltip>
+                    </div>
+                    
+                    {/* Iframe container with responsive sizing */}
+                    <div className="flex-1 overflow-y-auto flex justify-center bg-gray-300 dark:bg-gray-700">
+                      <div 
+                        className={`h-full transition-all duration-300 ${
+                          previewMode === 'mobile' 
+                            ? 'w-[375px]' 
+                            : previewMode === 'tablet' 
+                            ? 'w-[768px]' 
+                            : 'w-full'
+                        }`}
+                      >
+                        {isGeneratingPreview ? (
+                          <div className="flex items-center justify-center h-full">
+                            <Loading message="Generating preview..." />
+                          </div>
+                        ) : (
+                          <iframe
+                            ref={iframeRef}
+                            srcDoc={previewHTML}
+                            title="Portfolio Preview"
+                            className="w-full h-full border-0"
+                            sandbox="allow-scripts allow-same-origin"
+                          />
+                        )}
                       </div>
-                    ) : (
-                      <iframe
-                        ref={iframeRef}
-                        srcDoc={previewHTML}
-                        title="Portfolio Preview"
-                        className="w-full h-full border-0 bg-white"
-                        sandbox="allow-scripts allow-same-origin"
-                      />
-                    )}
+                    </div>
                   </motion.div>
                 </motion.div>
               )}

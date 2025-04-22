@@ -115,9 +115,10 @@ const Tooltip = ({
   };
 
   return (
-    <div 
+    <div  
       className={`inline-block relative ${className}`}
       onMouseEnter={handleMouseEnter}
+      onClick={handleMouseLeave}
       onMouseLeave={handleMouseLeave}
       ref={triggerRef}
     >

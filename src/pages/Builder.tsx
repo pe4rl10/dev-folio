@@ -832,7 +832,7 @@ const Builder = () => {
 
                   {/* Full-size iframe without header padding */}
                   <motion.div
-                    className="relative w-[95%] md:w-[90%] -left-5 lg:w-[90%] h-[90%] bg-white dark:bg-gray-900 rounded-md shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col"
+                    className="relative w-[95%] md:w-[90%] lg:-left-5 lg:w-[90%] h-[90%] bg-white dark:bg-gray-900 rounded-md shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col"
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{

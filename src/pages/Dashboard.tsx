@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
+import { FaArrowRight, FaLayerGroup, FaSearch, FaUsers } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context";
-import { getAllTemplates, deleteTemplate } from "../services";
-import { Template } from "../types";
-import { FaLayerGroup, FaArrowRight, FaUsers } from "react-icons/fa";
 import {
   EmptyTemplateState,
+  ListView,
   Loading,
   Modal,
-  TemplateCard,
   PortfolioIllustration,
+  TemplateCard,
   TemplateCardLoading,
+  ViewToggle
 } from "../components";
+import { useAuth } from "../context";
+import { deleteTemplate, getAllTemplates } from "../services";
+import { Template } from "../types";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -22,6 +24,10 @@ const Dashboard = () => {
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
     null
   );
+  const [yourTemplatesSearch, setYourTemplatesSearch] = useState("");
+  const [otherTemplatesSearch, setOtherTemplatesSearch] = useState("");
+  const [yourTemplatesView, setYourTemplatesView] = useState<"grid" | "list">("grid");
+  const [otherTemplatesView, setOtherTemplatesView] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -62,9 +68,26 @@ const Dashboard = () => {
     return <Loading />;
   }
 
-  // Add this function to check if user has any templates
+  // Add this function to check if user has any templates with search filter
   const getUserTemplates = () => {
-    return templates.filter((template) => template.userId === currentUser?.id);
+    const userTemplates = templates.filter((template) => template.userId === currentUser?.id);
+    if (!yourTemplatesSearch.trim()) return userTemplates;
+    
+    return userTemplates.filter((template) => 
+      template.name.toLowerCase().includes(yourTemplatesSearch.toLowerCase()) || 
+      (template.displayName && template.displayName.toLowerCase().includes(yourTemplatesSearch.toLowerCase()))
+    );
+  };
+  
+  // Add this function to get other templates with search filter
+  const getOtherTemplates = () => {
+    const otherTemplates = templates.filter((template) => template.userId !== currentUser?.id);
+    if (!otherTemplatesSearch.trim()) return otherTemplates;
+    
+    return otherTemplates.filter((template) => 
+      template.name.toLowerCase().includes(otherTemplatesSearch.toLowerCase()) ||
+      (template.displayName && template.displayName.toLowerCase().includes(otherTemplatesSearch.toLowerCase()))
+    );
   };
 
   const handleDeleteClick = (template: Template) => {
@@ -101,7 +124,7 @@ const Dashboard = () => {
             {/* Animated shapes with more subtle colors */}
             <div className="absolute top-0 left-0 w-32 h-32 bg-purple-100/50 dark:bg-purple-900/10 rounded-full -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
             <div
-              className="absolute bottom-0 right-0 w-40 h-40 bg-indigo-100/50 dark:bg-indigo-900/10 rounded-full translate-x-1/4 translate-y-1/4 animate-pulse"
+              className="absolute bottom-0 lg:right-0 right-10 w-40 h-40 bg-indigo-100/50 dark:bg-indigo-900/10 rounded-full translate-x-1/4 translate-y-1/4 animate-pulse"
               style={{ animationDelay: "1s" }}
             ></div>
             <div
@@ -138,21 +161,40 @@ const Dashboard = () => {
 
           {/* Your Templates Section */}
           <div className="mb-8">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
               <h2 className="text-2xl font-montserrat font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
                 <FaLayerGroup size={30} className="text-indigo-500 me-2" />
                 Your Templates
               </h2>
+              
+              <div className="flex flex-col-reverse items-start sm:flex-row sm:items-center gap-4 w-full sm:w-auto">
+                {/* View Toggle for Your Templates */}
+                <ViewToggle 
+                  currentView={yourTemplatesView} 
+                  onToggle={setYourTemplatesView} 
+                />
+                {/* Search input for Your Templates */}
+                <div className="relative w-full sm:w-64">
+                  <input
+                    type="text"
+                    placeholder="Search your templates..."
+                    value={yourTemplatesSearch}
+                    onChange={(e) => setYourTemplatesSearch(e.target.value)}
+                    className="pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+                </div>
+              </div>
             </div>
 
             {templatesLoading ? (
               <TemplateCardLoading />
             ) : getUserTemplates().length === 0 ? (
               <EmptyTemplateState
-                message="No Templates Found"
-                subMessage="Start creating your portfolio templates"
+                message={yourTemplatesSearch ? "No matching templates found" : "No Templates Found"}
+                subMessage={yourTemplatesSearch ? "Try a different search term" : "Start creating your portfolio templates"}
               />
-            ) : (
+            ) : yourTemplatesView === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {getUserTemplates().map((template, index) => (
                   <TemplateCard
@@ -165,36 +207,67 @@ const Dashboard = () => {
                   />
                 ))}
               </div>
+            ) : (
+              <ListView
+                templates={getUserTemplates()}
+                isUserTemplates={true}
+                onDelete={handleDeleteClick}
+                onUseTemplate={handleUseTemplate}
+              />
             )}
           </div>
 
           {/* Other Templates Section */}
           <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
               <h2 className="text-2xl font-montserrat font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
                 <FaUsers size={30} className="text-indigo-500 me-2" />
                 Other Templates
               </h2>
+              
+              <div className="flex flex-col-reverse items-start sm:flex-row sm:items-center gap-4 w-full sm:w-auto">
+                {/* View Toggle for Other Templates */}
+                <ViewToggle 
+                  currentView={otherTemplatesView} 
+                  onToggle={setOtherTemplatesView} 
+                />
+                {/* Search input for Other Templates */}
+                <div className="relative w-full sm:w-64">
+                  <input
+                    type="text"
+                    placeholder="Search other templates..."
+                    value={otherTemplatesSearch}
+                    onChange={(e) => setOtherTemplatesSearch(e.target.value)}
+                    className="pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+                </div>
+              </div>
             </div>
 
             {templatesLoading ? (
               <TemplateCardLoading />
-            ) : templates.filter((template) => template.userId !== currentUser?.id)
-              .length === 0 ? (
-              <EmptyTemplateState message="No Other Templates Found" />
-            ) : (
+            ) : getOtherTemplates().length === 0 ? (
+              <EmptyTemplateState 
+                message={otherTemplatesSearch ? "No matching templates found" : "No Other Templates Found"} 
+                subMessage={otherTemplatesSearch ? "Try a different search term" : ""}
+              />
+            ) : otherTemplatesView === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {templates
-                  .filter((template) => template.userId !== currentUser?.id)
-                  .map((template, index) => (
-                    <TemplateCard
-                      key={template.id}
-                      template={template}
-                      index={index}
-                      onUseTemplate={handleUseTemplate}
-                    />
-                  ))}
+                {getOtherTemplates().map((template, index) => (
+                  <TemplateCard
+                    key={template.id}
+                    template={template}
+                    index={index}
+                    onUseTemplate={handleUseTemplate}
+                  />
+                ))}
               </div>
+            ) : (
+              <ListView
+                templates={getOtherTemplates()}
+                onUseTemplate={handleUseTemplate}
+              />
             )}
           </div>
         </div>

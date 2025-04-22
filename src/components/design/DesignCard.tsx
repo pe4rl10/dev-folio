@@ -125,9 +125,19 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
   const handleToggleActive = async () => {
     try {
       setIsTogglingActive(true);
-      await updateDesignById(design.docId!, { active: !design.active });
+      
+      // Optimistically update UI first (to prevent full context refresh)
+      const newActiveState = !design.active;
+      
+      // Update the design object reference directly for the local component state
+      design.active = newActiveState;
+      
+      // Now update in backend/context
+      await updateDesignById(design.docId!, { active: newActiveState });
     } catch (error) {
       console.error("Failed to toggle design active state:", error);
+      // Revert optimistic update on error
+      design.active = !design.active;
     } finally {
       setIsTogglingActive(false);
     }

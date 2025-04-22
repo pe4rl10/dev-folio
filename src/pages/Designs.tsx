@@ -49,9 +49,14 @@ const Designs = () => {
     }
 
     setFilteredDesigns(result);
-    // Refresh the key to restart animations when tab changes
-    setRefreshKey((prev) => prev + 1);
+    
   }, [activeTab, designs, getDesignsBySectionId, searchQuery]);
+
+  // Separate effect to only refresh animations when tab or search changes
+  useEffect(() => {
+    // Refresh the key to restart animations when tab or search changes
+    setRefreshKey((prev) => prev + 1);
+  }, [activeTab, searchQuery]);
 
   useEffect(() => {
     // Close dropdown when clicking outside

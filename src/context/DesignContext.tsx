@@ -68,12 +68,22 @@ export const DesignProvider = ({ children }: DesignProviderProps) => {
 
   const updateDesignById = useCallback(async (docId: string, data: Partial<Omit<Design, 'id' | 'docId'>>) => {
     try {
+      // For active toggle operations, we'll let the component handle the optimistic UI update
+      // and avoid unnecessary re-renders for simple toggles
+      const isActiveToggleOnly = Object.keys(data).length === 1 && 'active' in data;
+      
+      // Update in backend
       await updateDesign(docId, data);
-      setDesigns(prevDesigns => 
-        prevDesigns.map(design => 
-          design.docId === docId ? { ...design, ...data } : design
-        )
-      );
+      
+      // For non-toggle operations or when we have multiple fields to update,
+      // update the state to ensure consistency
+      if (!isActiveToggleOnly) {
+        setDesigns(prevDesigns => 
+          prevDesigns.map(design => 
+            design.docId === docId ? { ...design, ...data } : design
+          )
+        );
+      }
     } catch (err) {
       console.error('Failed to update design:', err);
       setError('Failed to update design. Please try again.');

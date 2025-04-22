@@ -485,7 +485,7 @@ const DesignEditor = ({
   }, [html, theme]);
 
   return (
-    <div className={`${isFromCanvas ? 'mt-0' : 'mt-16 p-6'} bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full h-full`}>
+    <div className={`${isFromCanvas ? 'mt-0' : isFullScreen ? 'mt-1 p-6' : 'mt-16 p-6'} bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full h-full`}>
       <div>
         {!isFromCanvas && (
           <div className="flex justify-between items-center mb-4">

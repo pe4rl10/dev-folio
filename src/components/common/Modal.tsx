@@ -85,7 +85,7 @@ const Modal = ({ isOpen, onClose, title, children, className = '' }: ModalProps)
 
   return createPortal(
     <div 
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ease-in-out ${
+      className={`fixed inset-0 z-99999 flex items-center justify-center p-4 transition-all duration-300 ease-in-out ${
         isAnimating 
           ? 'backdrop-blur-sm bg-black/30 dark:bg-black/50' 
           : 'backdrop-blur-0 bg-transparent'

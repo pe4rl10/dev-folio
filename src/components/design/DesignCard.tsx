@@ -176,7 +176,7 @@ const DesignCard = ({ design, animationDelay = 0 }: DesignCardProps) => {
 
         {/* Info Section (appears on hover) */}
         <motion.div 
-          className="absolute bottom-0 left-0 right-0 bg-gray-100 dark:bg-gray-800/90 p-4 z-20"
+          className="absolute bottom-0 left-0 right-0 bg-gray-100 dark:bg-gray-800 p-4 z-20"
           initial={{ y: "100%" }}
           animate={{ y: isHovered ? "0%" : "100%" }}
           transition={{ 

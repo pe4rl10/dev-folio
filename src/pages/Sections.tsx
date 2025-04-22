@@ -5,14 +5,6 @@ import { Modal, SectionCard, SectionForm, Loading } from '../components';
 import { useAuth, useSections } from '../context';
 import { Section } from '../types';
 import { useState } from 'react';
-import AOS from 'aos';
-
-// Extend Window interface to include AOS
-declare global {
-  interface Window {
-    AOS: typeof AOS;
-  }
-}
 
 const Sections = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -65,70 +57,74 @@ const Sections = () => {
   }
 
   return (
-    <div className="min-h-[91dvh] mt-14 overflow-y-auto">
-      <div className="max-container padding-x pt-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
-          <h1 className="text-2xl sm:text-3xl font-montserrat font-bold text-gray-800 dark:text-white">
-            Sections Manager
-          </h1>
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
-          >
-            <FiPlus className="mr-2" />
-            Add New Section
-          </button>
+    <>
+      <title>Sections - Portfolio Builder</title>
+      <meta name="description" content="Sections is a place where you can manage different sections of your portfolio" />
+      <div className="min-h-[91dvh] mt-14 overflow-y-auto">
+        <div className="max-container padding-x pt-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
+            <h1 className="text-2xl sm:text-3xl font-montserrat font-bold text-gray-800 dark:text-white">
+              Sections Manager
+            </h1>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-lg text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
+            >
+              <FiPlus className="mr-2" />
+              Add New Section
+            </button>
+          </div>
+          
+          <p className="mb-8 font-proxima-nova text-lg text-gray-600 dark:text-gray-400">
+            Manage the different sections of your portfolio here.
+          </p>
+          
+          {sectionsError && (
+            <div 
+              className="p-4 mb-6 rounded-md bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-200"
+            >
+              {sectionsError}
+            </div>
+          )}
+          
+          {sections.length === 0 ? (
+            <div 
+              className="p-8 font-proxima-nova text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+            >
+              <p className="text-lg mb-4">No sections found</p>
+              <p>Click the "Add New Section" button to create your first section.</p>
+            </div>
+          ) : (
+            <div key={refreshKey} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {sections.map((section, index) => (
+                <SectionCard
+                  key={section.docId}
+                  section={section}
+                  onDelete={handleDeleteSection}
+                  onUpdate={handleUpdateSection}
+                  animationDelay={index * 100} // Staggered animation
+                  existingSections={sections}
+                />
+              ))}
+            </div>
+          )}
         </div>
         
-        <p className="mb-8 font-proxima-nova text-lg text-gray-600 dark:text-gray-400">
-          Manage the different sections of your portfolio here.
-        </p>
-        
-        {sectionsError && (
-          <div 
-            className="p-4 mb-6 rounded-md bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-200"
-          >
-            {sectionsError}
-          </div>
-        )}
-        
-        {sections.length === 0 ? (
-          <div 
-            className="p-8 font-proxima-nova text-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
-          >
-            <p className="text-lg mb-4">No sections found</p>
-            <p>Click the "Add New Section" button to create your first section.</p>
-          </div>
-        ) : (
-          <div key={refreshKey} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {sections.map((section, index) => (
-              <SectionCard
-                key={section.docId}
-                section={section}
-                onDelete={handleDeleteSection}
-                onUpdate={handleUpdateSection}
-                animationDelay={index * 100} // Staggered animation
-                existingSections={sections}
-              />
-            ))}
-          </div>
-        )}
+        <Modal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title="Add New Section"
+        >
+          <SectionForm
+            onSubmit={handleCreateSection}
+            onCancel={() => setIsModalOpen(false)}
+            isSubmitting={isSubmitting}
+            existingSections={sections}
+          />
+        </Modal>
       </div>
-      
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Add New Section"
-      >
-        <SectionForm
-          onSubmit={handleCreateSection}
-          onCancel={() => setIsModalOpen(false)}
-          isSubmitting={isSubmitting}
-          existingSections={sections}
-        />
-      </Modal>
-    </div>
+    </>
   );
 };
 

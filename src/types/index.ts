@@ -66,6 +66,7 @@ export interface Template {
   createdAt: Date;
   userId: string;
   displayName: string | null;
+  description?: string | null;
   globalStyles?: string;
   globalScript?: string;
 }

@@ -4,7 +4,7 @@ import { Collections } from './collections';
 import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
 
 // Save a template
-export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null, globalStyles?: string, globalScript?: string): Promise<void> => {
+export const saveTemplate = async (userId: string, name: string, canvasDesigns: CanvasDesigns, displayName?: string | null, previewImageUrl?: string | null, description?: string | null, globalStyles?: string, globalScript?: string): Promise<void> => {
   try {
     const templateRef = doc(collection(db, Collections.TEMPLATES_COLLECTION));
     
@@ -42,6 +42,7 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
       name,
       canvasDesigns: minimalDesigns,
       previewImageUrl: previewImageUrl || null,
+      description: description || "",
       createdAt: new Date(),
       userId,
       displayName: displayName || null,
@@ -65,6 +66,7 @@ export const updateExistingTemplate = async (
   templateId: string,
   canvasDesigns: CanvasDesigns,
   previewImageUrl: string | null | undefined,
+  description?: string | null,
   globalStyles?: string,
   globalScript?: string
 ): Promise<void> => {
@@ -104,6 +106,7 @@ export const updateExistingTemplate = async (
     const updatedFields = {
       canvasDesigns: minimalDesigns,
       previewImageUrl: previewImageUrl ?? null,
+      description: description || "",
       updatedAt: Timestamp.fromDate(new Date()),
       globalStyles: globalStyles || "",
       globalScript: globalScript || ""

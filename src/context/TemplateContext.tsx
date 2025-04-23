@@ -20,6 +20,7 @@ interface TemplateContextType {
     name: string, 
     canvasDesigns: CanvasDesigns, 
     previewImageUrl?: string | null,
+    description?: string | null,
     globalStyles?: string,
     globalScript?: string
   ) => Promise<string>;
@@ -27,6 +28,7 @@ interface TemplateContextType {
     templateId: string,
     canvasDesigns: CanvasDesigns,
     previewImageUrl?: string | null,
+    description?: string | null,
     globalStyles?: string,
     globalScript?: string
   ) => Promise<void>;
@@ -76,6 +78,7 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
     name: string,
     canvasDesigns: CanvasDesigns,
     previewImageUrl?: string | null,
+    description?: string | null,
     globalStyles?: string,
     globalScript?: string
   ): Promise<string> => {
@@ -90,6 +93,7 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
         canvasDesigns,
         currentUser.displayName,
         previewImageUrl,
+        description || "",
         globalStyles,
         globalScript
       );
@@ -106,6 +110,7 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
     templateId: string,
     canvasDesigns: CanvasDesigns,
     previewImageUrl?: string | null,
+    description?: string | null,
     globalStyles?: string,
     globalScript?: string
   ): Promise<void> => {
@@ -130,6 +135,7 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
         templateId,
         canvasDesigns,
         previewImageUrl ?? template.previewImageUrl ?? null,
+        description ?? template.description ?? null,
         globalStyles,
         globalScript
       );

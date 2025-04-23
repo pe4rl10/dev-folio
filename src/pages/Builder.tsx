@@ -48,6 +48,7 @@ const Builder = () => {
   const [isUpdatingTemplate, setIsUpdatingTemplate] = useState(false);
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const [templateNewName, setTemplateNewName] = useState("");
+  const [templateDescription, setTemplateDescription] = useState("");
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -125,6 +126,7 @@ const Builder = () => {
 
         setCanvasDesigns(loadedDesigns);
         setTemplateName(templateData.name);
+        setTemplateDescription(templateData.description || "");
         
         // Set global styles and script from template data if available
         if (templateData.globalStyles) {
@@ -427,6 +429,7 @@ const Builder = () => {
         templateNewName,
         canvasDesigns,
         previewImageUrl,
+        templateDescription,
         globalStyles,
         globalScript
       );
@@ -548,6 +551,7 @@ const Builder = () => {
         templateId,
         canvasDesigns,
         previewImageUrl,
+        templateDescription,
         globalStyles,
         globalScript
       );
@@ -759,7 +763,7 @@ const Builder = () => {
               setIsUpdatingTemplate(false);
               setTemplateNameError("");
             }}
-            title={isUserTemplate ? "Update Template" : "Save as Template"}
+            title={isUpdatingTemplate ? "Update Template" : "Save as Template"}
           >
             <form className="p-4" onSubmit={isUpdatingTemplate ? handleUpdateTemplate : handleSaveTemplate}>
               <div className="mb-4 font-proxima-nova">
@@ -800,6 +804,17 @@ const Builder = () => {
                     )}
                   </>
                 )}
+
+                <label className="text-sm text-gray-600 dark:text-gray-300 mb-1 block mt-4">Description</label>
+                <input
+                  type="text"
+                  value={templateDescription}
+                  onChange={(e) => {
+                    setTemplateDescription(e.target.value);
+                  }}
+                  placeholder="Enter a description for your template"
+                  className="w-full px-3 py-2 border bg-gray-50 text-gray-900 border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
+                />
               </div>
               <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                 <p className="text-sm my-2 leading-4">Preview:</p>

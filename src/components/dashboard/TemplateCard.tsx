@@ -7,7 +7,7 @@ interface TemplateCardProps {
   index: number;
   isUserTemplate?: boolean;
   onDelete?: (template: Template) => void;
-  onUseTemplate: (templateId: string, isUserTemplate: boolean) => void;
+  onUseTemplate: (templateId: string) => void;
 }
 
 const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate }: TemplateCardProps) => (
@@ -54,7 +54,7 @@ const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate
       )}
       <button
         type="button"
-        onClick={() => onUseTemplate(template.id, isUserTemplate || false)}
+        onClick={() => onUseTemplate(template.id)}
         className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova font-semibold text-white py-2 px-4 rounded-lg transition-colors duration-300 cursor-pointer"
       >
         Use Template

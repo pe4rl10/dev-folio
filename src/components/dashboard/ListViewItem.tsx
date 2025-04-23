@@ -11,7 +11,7 @@ const ListViewItem = ({
   template: Template;
   isUserTemplate?: boolean;
   onDelete?: (template: Template) => void;
-  onUseTemplate: (templateId: string, isUserTemplate: boolean) => void;
+  onUseTemplate: (templateId: string) => void;
 }) => (
   <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150">
     {/* Thumbnail */}
@@ -68,7 +68,7 @@ const ListViewItem = ({
         <Tooltip content="Use Template">
           <button
             type="button"
-            onClick={() => onUseTemplate(template.id, isUserTemplate)}
+            onClick={() => onUseTemplate(template.id)}
             aria-label="Use template"
             className="inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-800/30 hover:bg-indigo-100 dark:hover:bg-indigo-700/50 text-indigo-600 dark:text-indigo-400 font-proxima-nova text-sm font-medium py-2 px-3 rounded-md transition-colors duration-200 cursor-pointer"
           >

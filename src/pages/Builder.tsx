@@ -1,5 +1,4 @@
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { AnimatePresence, motion } from "framer-motion";
 import html2canvas from "html2canvas-pro";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,9 +10,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
-import { useAuth, useDesigns, useSections } from "../context";
+import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
-import { Collections, db, deleteTemplateImage, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
+import { saveCanvasDesigns } from "../services";
 import { toastStyles } from "../styles";
 import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
@@ -22,6 +21,7 @@ const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading } = useDesigns();
+  const { templates, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -75,67 +75,68 @@ const Builder = () => {
       const templateId = searchParams.get("template");
       if (!templateId || isLoadingTemplate) return;
 
-      // Check if it's a user template
-      const isUserTemplateParam = searchParams.get("isUserTemplate") === "true";
-      setIsUserTemplate(isUserTemplateParam);
-
       try {
         setIsLoadingTemplate(true);
-        const templateRef = doc(
-          db,
-          Collections.TEMPLATES_COLLECTION,
-          templateId
-        );
-        const templateDoc = await getDoc(templateRef);
+        
+        // Find the template in the templates array
+        const templateData = templates.find(t => t.id === templateId);
+        
+        if (!templateData) {
+          toast.error("Template not found.", toastStyles.error);
+          return;
+        }
 
-        if (templateDoc.exists()) {
-          const templateData = templateDoc.data() as Template;
+        // Start with all active sections from the sections context
+        const allSections = sections
+          .filter((section) => section.active)
+          .sort((a, b) => a.order - b.order);
 
-          // Start with all active sections from the sections context
-          const allSections = sections
-            .filter((section) => section.active)
-            .sort((a, b) => a.order - b.order);
+        // Set all sections as active sections
+        setActiveSections(allSections);
 
-          // Set all sections as active sections
-          setActiveSections(allSections);
-
-          // Initialize canvas designs with null for all sections
-          const loadedDesigns: CanvasDesigns = {};
-          allSections.forEach((section) => {
-            loadedDesigns[section.name] = null;
-          });
-          if (templateData.canvasDesigns as Template["canvasDesigns"]) {
-            Object.entries(templateData.canvasDesigns).forEach(
-              ([sectionName, storedDesign]: [
-                string,
-                StoredTemplateDesign | null
-              ]) => {
-                if (storedDesign) {
-                  // Find the full design from designs array
-                  const fullDesign = designs.find(
-                    (d) => d.id === storedDesign.id
-                  );
-                  if (fullDesign) {
-                    loadedDesigns[sectionName] = {
-                      ...fullDesign,
-                      html: storedDesign.html || fullDesign.html,
-                      pageSection: storedDesign.pageSection,
-                    };
-                  }
+        // Initialize canvas designs with null for all sections
+        const loadedDesigns: CanvasDesigns = {};
+        allSections.forEach((section) => {
+          loadedDesigns[section.name] = null;
+        });
+        
+        if (templateData.canvasDesigns as Template["canvasDesigns"]) {
+          Object.entries(templateData.canvasDesigns).forEach(
+            ([sectionName, storedDesign]: [
+              string,
+              StoredTemplateDesign | null
+            ]) => {
+              if (storedDesign) {
+                // Find the full design from designs array
+                const fullDesign = designs.find(
+                  (d) => d.id === storedDesign.id
+                );
+                if (fullDesign) {
+                  loadedDesigns[sectionName] = {
+                    ...fullDesign,
+                    html: storedDesign.html || fullDesign.html,
+                    pageSection: storedDesign.pageSection,
+                  };
                 }
               }
-            );
-          }
+            }
+          );
+        }
 
-          setCanvasDesigns(loadedDesigns);
-          setTemplateName(templateData.name);
-          // Set global styles and script from template data if available
-          if (templateData.globalStyles) {
-            setGlobalStyles(templateData.globalStyles);
-          }
-          if (templateData.globalScript) {
-            setGlobalScript(templateData.globalScript);
-          }
+        setCanvasDesigns(loadedDesigns);
+        setTemplateName(templateData.name);
+        
+        // Set global styles and script from template data if available
+        if (templateData.globalStyles) {
+          setGlobalStyles(templateData.globalStyles);
+        }
+        if (templateData.globalScript) {
+          setGlobalScript(templateData.globalScript);
+        }
+        
+        // Check if this is the user's template
+        if (templateData.userId === currentUser?.id) {
+          setIsUserTemplate(true);
         }
       } catch (error) {
         console.error("Error loading template:", error);
@@ -148,10 +149,10 @@ const Builder = () => {
       }
     };
 
-    if (sections.length > 0 && designs.length > 0) {
+    if (sections.length > 0 && designs.length > 0 && templates.length > 0) {
       loadTemplate();
     }
-  }, [searchParams, sections, designs]);
+  }, [searchParams, sections, designs, templates, currentUser, isLoadingTemplate]);
 
   // Only initialize empty canvas if no template is being loaded
   useEffect(() => {
@@ -415,20 +416,21 @@ const Builder = () => {
     }
 
     try {
-      //save the templates
-      const previewImageUrl = await uploadCanvasImage(
+      // Upload the preview image first
+      const previewImageUrl = await uploadTemplateImage(
         previewImage!,
         templateNewName
       );
-      await saveTemplate(
-        currentUser.id,
+      
+      // Then save the template with the image URL
+      await saveNewTemplate(
         templateNewName,
         canvasDesigns,
-        currentUser.displayName || null,
         previewImageUrl,
         globalStyles,
         globalScript
       );
+      
       setIsUpdatingTemplate(false);
       setIsSavingTemplate(false);
       setTemplateNameError("");
@@ -532,52 +534,24 @@ const Builder = () => {
     if (!templateId || !isUserTemplate) return;
     
     try {
-      
-      // First get the existing template to get the current image URL
-      const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
-      const templateDoc = await getDoc(templateRef);
-      
-      if (!templateDoc.exists()) {
-        throw new Error("Template not found");
+      // Upload preview image if we have one
+      let previewImageUrl: string | null = null;
+      if (previewImage) {
+        previewImageUrl = await uploadTemplateImage(
+          previewImage,
+          templateName || "updated_template"
+        );
       }
       
-      const existingTemplate = templateDoc.data() as Template;
-      const previousImageUrl = existingTemplate.previewImageUrl;
-      
-      // Delete previous image if it exists
-      if (previousImageUrl) {
-        try {
-          console.log("Deleting previous image:", previousImageUrl);
-          const success = await deleteTemplateImage(previousImageUrl);
-          if (!success) {
-            console.warn("Failed to delete previous image, but continuing with update");
-          }
-        } catch (deleteError) {
-          console.error("Error deleting previous image:", deleteError);
-          // Continue with upload even if delete fails
-        }
-      }
-      
-      // Verify we have a valid preview image before uploading
-      if (!previewImage) {
-        toast.error("No preview image available for upload", toastStyles.error);
-        return;
-      }
-      
-      // Upload the new preview image
-      const previewImageUrl = await uploadCanvasImage(
-        previewImage,
-        existingTemplate.name || "updated_template"
+      // Update the template
+      await updateTemplate(
+        templateId,
+        canvasDesigns,
+        previewImageUrl,
+        globalStyles,
+        globalScript
       );
       
-      // Update the template in Firestore
-      await updateDoc(templateRef, {
-        canvasDesigns,
-        globalStyles,
-        globalScript,
-        previewImageUrl,
-        updatedAt: new Date().toISOString()
-      });
       setIsUpdatingTemplate(false);
       setIsSavingTemplate(false);
       
@@ -591,8 +565,7 @@ const Builder = () => {
     }
   };
 
-  const loading =
-    authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
+  const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
     return <Loading />;

@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, getDocs, query, orderBy, Timestamp, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, collection, getDocs, query, orderBy, Timestamp, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { Collections } from './collections';
 import { CanvasDesigns , StoredTemplateDesign, Template} from '../types';
@@ -56,6 +56,63 @@ export const saveTemplate = async (userId: string, name: string, canvasDesigns: 
     });
   } catch (error) {
     console.error('Error saving template:', error);
+    throw error;
+  }
+};
+
+// Update an existing template
+export const updateExistingTemplate = async (
+  templateId: string,
+  canvasDesigns: CanvasDesigns,
+  previewImageUrl: string | null | undefined,
+  globalStyles?: string,
+  globalScript?: string
+): Promise<void> => {
+  try {
+    const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+    
+    // Convert designs to minimal format before saving
+    const minimalDesigns: { [key: string]: StoredTemplateDesign | null } = {};
+    
+    Object.entries(canvasDesigns).forEach(([sectionName, design]) => {
+      if (design) {
+        const templateDesign: StoredTemplateDesign = {
+          id: design.id,
+          name: design.name,
+          active: design.active,
+          html: design.html,
+          pageSection: {
+            id: design.pageSection.id,
+            name: design.pageSection.name,
+            active: design.pageSection.active,
+            order: design.pageSection.order
+          }
+        };
+        
+        // Only add docId if it exists
+        if (design.docId) {
+          templateDesign.docId = design.docId;
+        }
+        
+        minimalDesigns[sectionName] = templateDesign;
+      } else {
+        minimalDesigns[sectionName] = null;
+      }
+    });
+
+    // Update only the fields that need to be updated
+    const updatedFields = {
+      canvasDesigns: minimalDesigns,
+      previewImageUrl: previewImageUrl ?? null,
+      updatedAt: Timestamp.fromDate(new Date()),
+      globalStyles: globalStyles || "",
+      globalScript: globalScript || ""
+    };
+    
+    // Update the existing document
+    await updateDoc(templateRef, updatedFields);
+  } catch (error) {
+    console.error('Error updating template:', error);
     throw error;
   }
 };

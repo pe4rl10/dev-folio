@@ -11,7 +11,7 @@ const ListView = ({
   templates: Template[];
   isUserTemplates?: boolean;
   onDelete?: (template: Template) => void;
-  onUseTemplate: (templateId: string, isUserTemplate: boolean) => void;
+  onUseTemplate: (templateId: string) => void;
 }) => (
   <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
     <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-700">

@@ -561,6 +561,7 @@ const Builder = () => {
                 setCanvasDesigns={setCanvasDesigns}
                 setGlobalStyles={setGlobalStyles}
                 setGlobalScript={setGlobalScript}
+                isSidebarOpen={sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen}
               />
             </div>
 
@@ -780,7 +781,7 @@ const Builder = () => {
                   }}
                 >
                   {/* Floating action buttons - Horizontal for mobile and tablet */}
-                  <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-14 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
+                  <div className="absolute flex flex-row-reverse gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-14 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
                     <Tooltip
                       content="Close preview"
                       direction="left"
@@ -804,7 +805,7 @@ const Builder = () => {
                       <button
                         type="button"
                         onClick={downloadHTML}
-                        className="bg-gradient-to-tr from-emerald-700 via-green-600 to-lime-500 hover:from-emerald-800 hover:via-green-700 hover:to-lime-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        className="bg-gradient-to-tr from-red-700 via-orange-500 to-yellow-400 hover:from-red-800 hover:via-orange-600 hover:to-yellow-500 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Download HTML"
                       >
                         <PiFileHtmlDuotone className="h-5 w-5 lg:h-7 lg:w-7" />

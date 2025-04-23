@@ -402,15 +402,6 @@ body.light .is-autofilled {
   @apply shadow-sm;
 }
 
-/* ID badge hover animations */
-.id-badge {
-  @apply transition-all duration-300 ease-in-out;
-}
-
-.card-hover:hover .id-badge {
-  @apply transform -translate-x-0.5 scale-105 shadow-sm;
-}
-
 /* Image dragging styles */
 img.image-drag-over {
   @apply filter brightness-80 outline-2 outline-dashed outline-blue-500 outline-offset-8 transition-all duration-300 ease-in-out;

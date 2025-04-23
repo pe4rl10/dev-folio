@@ -23,7 +23,7 @@ export const generateHTML = (
       // Ensure proper indentation of section content by adding 4 spaces to each line
       const indentedSectionHTML = cleanedSectionHTML
         .split('\n')
-        .map(line => `    ${line}`)
+        .map(line => `  ${line}`)
         .join('\n');
       
       // Create a wrapper for each section
@@ -33,7 +33,7 @@ ${indentedSectionHTML}
 `;
     })
     .filter(html => html !== '') // Remove empty sections
-    .join('\n');
+    .join('');
 
   // Create the style tag content if globalStyles is provided
   const styleTag = globalStyles ? `

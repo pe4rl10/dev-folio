@@ -12,17 +12,19 @@ interface TemplateCardProps {
 
 const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate }: TemplateCardProps) => (
   <div
-    className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group animate-fade-in-up [animation-fill-mode:forwards] opacity-0"
+    className="group bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 group animate-fade-in-up [animation-fill-mode:forwards] opacity-0"
     style={{
       animationDelay: `${index * 100}ms`,
     }}
   >
     {template.previewImageUrl && (
-      <img
-        src={template.previewImageUrl}
-        alt={template.name}
-        className="w-full h-43 object-cover object-center"
-      />
+      <div className="relative w-full h-43 overflow-hidden">
+        <img
+          src={template.previewImageUrl}
+          alt={template.name}
+          className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-300"
+        />
+      </div>
     )}
     {!template.previewImageUrl && (
       <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">

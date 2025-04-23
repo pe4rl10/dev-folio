@@ -1,19 +1,19 @@
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { AnimatePresence, motion } from "framer-motion";
 import html2canvas from "html2canvas-pro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaDesktop, FaMobileAlt, FaReact, FaTabletAlt } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
+import { MdOutlineSave, MdOutlineSystemUpdateAlt } from "react-icons/md";
 import { PiFileHtmlDuotone, PiFileZipDuotone } from "react-icons/pi";
-import { TbTemplate } from "react-icons/tb";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
 import { useAuth, useDesigns, useSections } from "../context";
 import { useMediaQuery } from "../hooks";
-import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
+import { Collections, db, deleteTemplateImage, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
 import { toastStyles } from "../styles";
 import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
@@ -39,12 +39,15 @@ const Builder = () => {
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
   const [templateName, setTemplateName] = useState("");
-  const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [templateNameError, setTemplateNameError] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [previewMode, setPreviewMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
+  const [isUserTemplate, setIsUserTemplate] = useState(false);
+  const [isUpdatingTemplate, setIsUpdatingTemplate] = useState(false);
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
+  const [templateNewName, setTemplateNewName] = useState("");
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -71,6 +74,10 @@ const Builder = () => {
     const loadTemplate = async () => {
       const templateId = searchParams.get("template");
       if (!templateId || isLoadingTemplate) return;
+
+      // Check if it's a user template
+      const isUserTemplateParam = searchParams.get("isUserTemplate") === "true";
+      setIsUserTemplate(isUserTemplateParam);
 
       try {
         setIsLoadingTemplate(true);
@@ -394,7 +401,6 @@ const Builder = () => {
   const handleGenerateTemplate = async () => {
     if (!currentUser) return;
     await generatePreviewImage();
-    setShowTemplateNameInput(true);
     setTemplateNameError("");
   };
 
@@ -403,7 +409,7 @@ const Builder = () => {
     if (!currentUser) return;
 
     // Validate template name
-    if (!templateName.trim()) {
+    if (!templateNewName.trim()) {
       setTemplateNameError("Please enter a template name");
       return;
     }
@@ -412,19 +418,19 @@ const Builder = () => {
       //save the templates
       const previewImageUrl = await uploadCanvasImage(
         previewImage!,
-        templateName
+        templateNewName
       );
       await saveTemplate(
         currentUser.id,
-        templateName,
+        templateNewName,
         canvasDesigns,
         currentUser.displayName || null,
         previewImageUrl,
         globalStyles,
         globalScript
       );
-      setShowTemplateNameInput(false);
-      setTemplateName("");
+      setIsUpdatingTemplate(false);
+      setIsSavingTemplate(false);
       setTemplateNameError("");
       toast.success("Template saved successfully!", toastStyles.success);
     } catch (error) {
@@ -512,6 +518,74 @@ const Builder = () => {
       console.error("Error generating files zip:", error);
       toast.error(
         "Failed to generate files. Please try again.",
+        toastStyles.error
+      );
+    }
+  };
+
+  // Add this new function to handle updating existing templates
+  const handleUpdateTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    
+    const templateId = searchParams.get("template");
+    if (!templateId || !isUserTemplate) return;
+    
+    try {
+      
+      // First get the existing template to get the current image URL
+      const templateRef = doc(db, Collections.TEMPLATES_COLLECTION, templateId);
+      const templateDoc = await getDoc(templateRef);
+      
+      if (!templateDoc.exists()) {
+        throw new Error("Template not found");
+      }
+      
+      const existingTemplate = templateDoc.data() as Template;
+      const previousImageUrl = existingTemplate.previewImageUrl;
+      
+      // Delete previous image if it exists
+      if (previousImageUrl) {
+        try {
+          console.log("Deleting previous image:", previousImageUrl);
+          const success = await deleteTemplateImage(previousImageUrl);
+          if (!success) {
+            console.warn("Failed to delete previous image, but continuing with update");
+          }
+        } catch (deleteError) {
+          console.error("Error deleting previous image:", deleteError);
+          // Continue with upload even if delete fails
+        }
+      }
+      
+      // Verify we have a valid preview image before uploading
+      if (!previewImage) {
+        toast.error("No preview image available for upload", toastStyles.error);
+        return;
+      }
+      
+      // Upload the new preview image
+      const previewImageUrl = await uploadCanvasImage(
+        previewImage,
+        existingTemplate.name || "updated_template"
+      );
+      
+      // Update the template in Firestore
+      await updateDoc(templateRef, {
+        canvasDesigns,
+        globalStyles,
+        globalScript,
+        previewImageUrl,
+        updatedAt: new Date().toISOString()
+      });
+      setIsUpdatingTemplate(false);
+      setIsSavingTemplate(false);
+      
+      toast.success("Template updated successfully!", toastStyles.success);
+    } catch (error) {
+      console.error("Error updating template:", error);
+      toast.error(
+        "Failed to update template. Please try again.",
         toastStyles.error
       );
     }
@@ -706,34 +780,52 @@ const Builder = () => {
 
           {/* Template Name Input Modal */}
           <Modal
-            isOpen={showTemplateNameInput}
+            isOpen={isSavingTemplate || isUpdatingTemplate}
             onClose={() => {
-              setShowTemplateNameInput(false);
-              setTemplateName("");
+              setIsSavingTemplate(false);
+              setIsUpdatingTemplate(false);
               setTemplateNameError("");
             }}
-            title="Save as Template"
+            title={isUserTemplate ? "Update Template" : "Save as Template"}
           >
-            <form onSubmit={handleSaveTemplate} className="p-4">
+            <form className="p-4" onSubmit={isUpdatingTemplate ? handleUpdateTemplate : handleSaveTemplate}>
               <div className="mb-4 font-proxima-nova">
-                <input
-                  type="text"
-                  value={templateName}
-                  onChange={(e) => {
-                    setTemplateName(e.target.value);
-                    setTemplateNameError("");
-                  }}
-                  placeholder="Enter template name"
-                  className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
-                    templateNameError
-                      ? "border-red-500 dark:border-red-500"
-                      : "border-gray-300 dark:border-gray-600"
-                  } rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white`}
-                />
-                {templateNameError && (
-                  <p className="mt-1 text-sm text-red-500 dark:text-red-400">
-                    {templateNameError}
-                  </p>
+                {isUserTemplate && isUpdatingTemplate ? (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm text-gray-600 dark:text-gray-300">Template name</label>
+                    <div className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-md">
+                      {templateName}
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      You are updating an existing template
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <label className="text-sm text-gray-600 dark:text-gray-300 mb-1 block">Template name</label>
+                    <input
+                      type="text"
+                      value={templateNewName}
+                      onChange={(e) => {
+                        setTemplateNewName(e.target.value);
+                        setTemplateNameError("");
+                      }}
+                      placeholder="Enter a new template name"
+                      className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+                        templateNameError
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                      } rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white`}
+                    />
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Template name must be unique
+                    </p>
+                    {templateNameError && (
+                      <p className="mt-1 text-sm text-red-500 dark:text-red-400">
+                        {templateNameError}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
               <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
@@ -748,20 +840,29 @@ const Builder = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setShowTemplateNameInput(false);
-                    setTemplateName("");
+                    setIsUpdatingTemplate(false);
+                    setIsSavingTemplate(false);
                     setTemplateNameError("");
                   }}
-                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
+                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
-                >
-                  Save Template
-                </button>
+                {isUserTemplate && isUpdatingTemplate ? (
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
+                  >
+                    Update Template
+                  </button>
+                ) : isSavingTemplate ? (
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
+                  >
+                    Save Template
+                  </button>
+                ) : null}
               </div>
             </form>
           </Modal>
@@ -842,18 +943,41 @@ const Builder = () => {
                       </button>
                     </Tooltip>
 
+                    {isUserTemplate && (
+                      <Tooltip
+                        content="Update existing template"
+                        direction="left"
+                        isActive={false}
+                      >
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await handleGenerateTemplate();
+                            setIsUpdatingTemplate(true);
+                          }}
+                          className="bg-gradient-to-tr from-emerald-700 via-green-600 to-lime-500 hover:from-emerald-800 hover:via-green-700 hover:to-lime-500 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                          aria-label="Update Template"
+                        >
+                          <MdOutlineSystemUpdateAlt className="h-5 w-5 lg:h-7 lg:w-7" />
+                        </button>
+                      </Tooltip>
+                    )}
+                    
                     <Tooltip
-                      content="Save as template"
+                      content="Save as new template"
                       direction="left"
-                      isActive={showTemplateNameInput}
+                      isActive={false}
                     >
                       <button
                         type="button"
-                        onClick={handleGenerateTemplate}
+                        onClick={async () => {
+                          await handleGenerateTemplate();
+                          setIsSavingTemplate(true);
+                        }}
                         className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Save as Template"
                       >
-                        <TbTemplate className="h-5 w-5 lg:h-7 lg:w-7" />
+                        <MdOutlineSave className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
                   </div>

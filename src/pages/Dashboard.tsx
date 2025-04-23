@@ -109,8 +109,8 @@ const Dashboard = () => {
     }
   };
 
-  const handleUseTemplate = (templateId: string) => {
-    navigate(`/builder?template=${templateId}`);
+  const handleUseTemplate = (templateId: string, isUserTemplate: boolean) => {
+    navigate(`/builder?template=${templateId}&isUserTemplate=${isUserTemplate}`);
   };
 
   return (

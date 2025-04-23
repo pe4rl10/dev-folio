@@ -358,6 +358,18 @@ body.light .is-autofilled {
   @apply sm:pb-24 pb-12;
 }
 
+.preview-container > .absolute {
+  position: relative !important;
+}
+
+.preview-container > .fixed {
+  position: relative !important;
+}
+
+.preview-container > .sticky {
+  position: relative !important;
+}
+
 /* Card hover animations */
 .card-hover {
   @apply transition-all duration-300 ease-in-out;

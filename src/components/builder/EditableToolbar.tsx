@@ -533,7 +533,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
       <button
         type="button"
         onClick={handleClose}
-        className="absolute right-1 top-1 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400 max-lg:hidden block"
+        className="absolute right-1 top-1 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400 max-lg:hidden inline-block"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -863,7 +863,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Quick action buttons */}
         {quickActions.map((action) => (
-          <div key={action.id} className="relative max-lg:hidden">
+          <div key={action.id} className="relative max-lg:hidden -mb-2.5">
             <Tooltip content={action.title} direction="bottom">
               <button
                 type="button"

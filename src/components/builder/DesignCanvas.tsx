@@ -358,6 +358,7 @@ const DesignCanvas = ({
                             >
                               <div className='overflow-auto relative'>
                                 <div
+                                  className='preview-container'
                                   ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
                                   dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
                                   onBlur={() => updateDesignHtml(section.name)}

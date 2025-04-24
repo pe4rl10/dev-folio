@@ -138,3 +138,11 @@ export interface Hint {
   content: React.ReactNode;
   keywords: string[];
 }
+
+// Added type for RGBA color
+export interface RGBAColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}

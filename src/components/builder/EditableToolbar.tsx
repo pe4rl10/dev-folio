@@ -15,21 +15,13 @@ import { IoText } from "react-icons/io5";
 import { MdLensBlur, MdOutlineFormatColorText } from "react-icons/md";
 import { colorPalette, MAX_BORDER_WIDTH, MIN_BORDER_WIDTH, opacityValues, quickActions } from "../../constants";
 import { useColorSelection } from "../../context";
-import { BorderDirection, BorderRadiusDirection, BorderRadiusSize, QuickActionId, TextDecorationOption, TextTransformOption } from "../../types";
+import { BorderDirection, BorderRadiusDirection, BorderRadiusSize, QuickActionId, RGBAColor, TextDecorationOption, TextTransformOption } from "../../types";
 import { getColorClass, getPreviewClass } from "../../utils";
 import { Tooltip } from "../common";
 
 interface EditableToolbarProps {
   onClose?: () => void;
   isSidebarOpen: boolean;
-}
-
-// Added type for RGBA color
-interface RGBAColor {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
 }
 
 const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
@@ -725,7 +717,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
   return (
     <div
       ref={toolbarRef}
-      className={`fixed max-md:left-1/5 max-sm:left-2 ${isSidebarOpen ? "lg:left-1/2" : "lg:left-1/3"} top-24 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 font-proxima-nova pointer-events-auto animate-fade-in-fast`}
+      className={`fixed max-md:left-1/5 max-sm:left-2 ${isSidebarOpen ? "lg:left-1/2" : "lg:left-1/3"} top-20 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 font-proxima-nova pointer-events-auto animate-fade-in-fast`}
       onMouseDown={(e) => {
         // Only prevent default for non-input elements
         const target = e.target as HTMLElement;
@@ -757,7 +749,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
       <div className="flex items-center justify-center gap-4 px-2">
         {/* Bold button */}
         <div className="relative">
-          <Tooltip content="Bold" direction="bottom">
+          <Tooltip content="Bold" direction="top">
             <button
               type="button"
               data-toolbar-button="bold"
@@ -775,7 +767,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Italic button */}
         <div className="relative">
-          <Tooltip content="Italic" direction="bottom">
+          <Tooltip content="Italic" direction="top">
             <button
               type="button"
               data-toolbar-button="italic"
@@ -793,7 +785,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Text Decoration dropdown button */}
         <div className="relative">
-          <Tooltip content="Text Decoration" direction="bottom">
+          <Tooltip content="Text Decoration" direction="top">
             <button
               type="button"
               data-toolbar-button="text-decoration"
@@ -873,7 +865,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Text Transform dropdown button */}
         <div className="relative">
-          <Tooltip content="Text Transform" direction="bottom">
+          <Tooltip content="Text Transform" direction="top">
             <button
               type="button"
               data-toolbar-button="text-transform"
@@ -959,7 +951,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Text color button */}
         <div className="relative">
-          <Tooltip content="Text color" direction="bottom">
+          <Tooltip content="Text color" direction="top">
             <button
               type="button"
               data-toolbar-button="text"
@@ -997,7 +989,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Background color button */}
         <div className="relative">
-          <Tooltip content="Background color" direction="bottom">
+          <Tooltip content="Background color" direction="top">
             <button
               type="button"
               data-toolbar-button="bg"
@@ -1031,7 +1023,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
 
         {/* Border button */}
         <div className="relative">
-          <Tooltip content="Border color" direction="bottom">
+          <Tooltip content="Border color" direction="top">
             <button
               type="button"
               data-toolbar-button="border"
@@ -1069,7 +1061,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
         {/* Quick action buttons */}
         {quickActions.map((action) => (
           <div key={action.id} className="relative max-lg:hidden -mb-2.5">
-            <Tooltip content={action.title} direction="bottom">
+            <Tooltip content={action.title} direction="top">
               <button
                 type="button"
                 data-toolbar-button={`quick-${action.id}`}
@@ -1091,7 +1083,7 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
                   <FaRemoveFormat size={16} className="text-black" />
                 )}
                 {action.id === 'transparent' && (
-                  <MdLensBlur size={16} className="text-black" />
+                  <MdLensBlur size={20} className="text-black" />
                 )}
                 {quickTypeDropdown === action.id ? (
                   <FiChevronUp className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
@@ -1674,39 +1666,6 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
             </div>
           )}
 
-          {/* Opacity selector - only shown for Tailwind colors */}
-          {colorMode === "tailwind" && (
-            <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-gray-600 dark:text-gray-400">
-                  Opacity: {selectedOpacity}%
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1 mt-1">
-                {opacityValues.map((opacity) => (
-                  <Tooltip
-                    content={`${opacity}%`}
-                    direction="bottom"
-                    key={opacity}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedOpacity(opacity)}
-                      className={`text-xs px-1.5 py-0.5 rounded cursor-pointer
-                        ${
-                          selectedOpacity === opacity
-                            ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-                            : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                        }`}
-                    >
-                      {opacity}
-                    </button>
-                  </Tooltip>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Color mode selector */}
           <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between mb-1">
@@ -1741,6 +1700,39 @@ const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
               </button>
             </div>
           </div>
+
+          {/* Opacity selector - only shown for Tailwind colors */}
+          {colorMode === "tailwind" && (
+            <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs text-gray-600 dark:text-gray-400">
+                  Opacity: {selectedOpacity}%
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {opacityValues.map((opacity) => (
+                  <Tooltip
+                    content={`${opacity}%`}
+                    direction="bottom"
+                    key={opacity}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOpacity(opacity)}
+                      className={`text-xs px-1.5 py-0.5 rounded cursor-pointer
+                        ${
+                          selectedOpacity === opacity
+                            ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                            : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                        }`}
+                    >
+                      {opacity}
+                    </button>
+                  </Tooltip>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Color grid or color picker based on selected mode */}
           {colorMode === "tailwind" ? (

@@ -76,7 +76,7 @@ export interface ColorPalette {
   values: string[];
 }
 
-export type QuickActionId = 'white' | 'black' | 'remove';
+export type QuickActionId = 'white' | 'black' | 'remove' | 'transparent';
 
 export interface QuickAction {
   id: QuickActionId;

@@ -13,8 +13,11 @@ export const applyColorClass = (
   colorType: ColorType
 ): void => {
   
-  // Get a regex pattern for matching color classes of the given type
-  const colorPattern = new RegExp(`^${colorType}-(white|black|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|transparent)(-\\d+)?(/\\d+)?$`);
+  // Get a regex pattern for matching standard Tailwind color classes of the given type
+  const tailwindColorPattern = new RegExp(`^${colorType}-(white|black|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|transparent)(-\\d+)?(/\\d+)?$`);
+  
+  // Get a regex pattern for matching custom color classes
+  const customColorPattern = new RegExp(`^${colorType}-\\[#[0-9a-fA-F]{3,6}\\](/\\d+)?$`);
   
   // Get all the classes as an array to work with
   const classes = Array.from(element.classList);
@@ -22,7 +25,7 @@ export const applyColorClass = (
   // Find and remove existing color classes of the same type
   const removedClasses: string[] = [];
   classes.forEach(className => {
-    if (colorPattern.test(className)) {
+    if (tailwindColorPattern.test(className) || customColorPattern.test(className)) {
       element.classList.remove(className);
       removedClasses.push(className);
     }
@@ -58,27 +61,51 @@ export const getCurrentColors = (element: HTMLElement): Record<ColorType, string
   // Get all the classes as an array to work with
   const classes = Array.from(element.classList);
   
-  // Check for text color classes - now with support for opacity and white/black
+  // Check for text color classes - standard Tailwind colors
   const textColorClass = classes.find(cls => 
     /^text-(white|black|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|transparent)(-\d+)?(\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
   );
-  if (textColorClass) {
+  
+  // Check for custom text color classes with hex values
+  const customTextColorClass = classes.find(cls => 
+    /^text-\[#[0-9a-fA-F]{3,8}\](\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
+  );
+  
+  if (customTextColorClass) {
+    colors.text = customTextColorClass;
+  } else if (textColorClass) {
     colors.text = textColorClass;
   }
   
-  // Check for background color classes - now with support for opacity and white/black
+  // Check for background color classes - standard Tailwind colors
   const bgColorClass = classes.find(cls => 
     /^bg-(white|black|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|transparent)(-\d+)?(\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
   );
-  if (bgColorClass) {
+  
+  // Check for custom background color classes with hex values
+  const customBgColorClass = classes.find(cls => 
+    /^bg-\[#[0-9a-fA-F]{3,8}\](\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
+  );
+  
+  if (customBgColorClass) {
+    colors.bg = customBgColorClass;
+  } else if (bgColorClass) {
     colors.bg = bgColorClass;
   }
   
-  // Check for border color classes - now with support for opacity and white/black
+  // Check for border color classes - standard Tailwind colors
   const borderColorClass = classes.find(cls => 
     /^border-(white|black|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|transparent)(-\d+)?(\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
   );
-  if (borderColorClass) {
+  
+  // Check for custom border color classes with hex values
+  const customBorderColorClass = classes.find(cls => 
+    /^border-\[#[0-9a-fA-F]{3,8}\](\/(10|20|30|40|50|60|70|80|90|100))?$/.test(cls)
+  );
+  
+  if (customBorderColorClass) {
+    colors.border = customBorderColorClass;
+  } else if (borderColorClass) {
     colors.border = borderColorClass;
   }
 

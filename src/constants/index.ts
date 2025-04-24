@@ -47,6 +47,13 @@ export const quickActions: QuickAction[] = [
     colorClass: 'black'
   },
   {
+    id: 'transparent',
+    title: 'Transparent',
+    className: 'bg-white border border-gray-300',
+    icon: false,
+    colorClass: 'transparent'
+  },
+  {
     id: 'remove',
     title: 'Remove color',
     className: 'bg-gray-200',

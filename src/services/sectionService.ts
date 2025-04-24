@@ -24,8 +24,6 @@ const getNextId = async (): Promise<number> => {
     
     // If collection is empty, start from 1
     if (snapshot.empty) {
-      console.log("Collection is empty, starting ID from 1");
-      
       // Reset the counter to 1
       const counterRef = doc(db, CounterCollections.SECTIONS_COUNTER);
       await setDoc(counterRef, { currentId: 1 }, { merge: true });
@@ -46,8 +44,6 @@ const getNextId = async (): Promise<number> => {
     
     // Update the counter with the new value
     await setDoc(counterRef, { currentId: nextId }, { merge: true });
-    
-    console.log(`Next ID will be: ${nextId}`);
     return nextId;
   } catch (error) {
     console.error("Error getting next ID:", error);
@@ -90,8 +86,6 @@ export const createSection = async (sectionData: Omit<Section, 'id' | 'docId'>):
       id: nextId
     });
     
-    console.log(`Created section with ID: ${nextId}`);
-    
     return {
       ...sectionData,
       id: nextId,
@@ -124,8 +118,6 @@ export const getSections = async (): Promise<Section[]> => {
         docId: doc.id
       };
     });
-    
-    console.log("Retrieved sections:", sections);
     return sections;
   } catch (error) {
     console.error("Error getting sections:", error);

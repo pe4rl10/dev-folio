@@ -406,6 +406,15 @@ body.dark .w-color-alpha {
   position: relative !important;
 }
 
+body.light .preview-container > .bg-transparent {
+  background-color: #ccc !important;
+}
+
+body.dark .preview-container > .bg-transparent {
+  background-color: #525252 !important;
+  filter: brightness(0.8) !important;
+}
+
 /* Card hover animations */
 .card-hover {
   @apply transition-all duration-300 ease-in-out;

@@ -484,12 +484,6 @@ const ColorPicker = ({
         ? `${colorClass}/${selectedOpacity}`
         : colorClass;
     
-    console.log('Directly applying color:', {
-      colorWithOpacity,
-      type,
-      element: currentElement
-    });
-    
     // Apply the color using context
     updateColor(colorWithOpacity, type);
     

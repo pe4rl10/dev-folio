@@ -25,7 +25,6 @@ const getNextId = async (): Promise<number> => {
     
     // If collection is empty, start from 1
     if (snapshot.empty) {
-      console.log("Collection is empty, starting ID from 1");
       
       // Reset the counter to 1
       const counterRef = doc(db, CounterCollections.DESIGNS_COUNTER);
@@ -47,8 +46,6 @@ const getNextId = async (): Promise<number> => {
     
     // Update the counter with the new value
     await setDoc(counterRef, { currentId: nextId }, { merge: true });
-    
-    console.log(`Next ID will be: ${nextId}`);
     return nextId;
   } catch (error) {
     console.error("Error getting next ID:", error);
@@ -84,8 +81,6 @@ export const createDesign = async (designData: Omit<Design, 'id' | 'docId'>): Pr
       id: nextId
     });
     
-    console.log(`Created design with ID: ${nextId}`);
-    
     return {
       ...designData,
       id: nextId,
@@ -119,8 +114,6 @@ export const getDesigns = async (): Promise<Design[]> => {
         docId: doc.id
       };
     });
-    
-    console.log("Retrieved designs:", designs);
     return designs;
   } catch (error) {
     console.error("Error getting designs:", error);
@@ -151,8 +144,6 @@ export const getDesignsBySection = async (sectionId: number): Promise<Design[]> 
         docId: doc.id
       };
     });
-    
-    console.log(`Retrieved designs for section ${sectionId}:`, designs);
     return designs;
   } catch (error) {
     console.error(`Error getting designs for section ${sectionId}:`, error);

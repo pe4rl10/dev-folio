@@ -133,11 +133,9 @@ export const findTargetElement = (
 
   // Skip text-related tags (h1-h6, span, p, label, etc.)
   const textTags = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SPAN', 'P', 'LABEL', 'EM', 'STRONG', 'B', 'I', 'SMALL', 'MARK'];
-  console.log('Clicked element:', clickedElement);
   
   // Check if the clicked element is a text tag
   if (textTags.includes(clickedElement.tagName)) {
-    console.log('Clicked on a text tag, finding parent container');
     // Find the closest container element
     return findClosestColorableElement(clickedElement.parentElement as HTMLElement);
   }

@@ -54,7 +54,7 @@ const HintsSidebar: React.FC<HintsSidebarProps> = ({ isOpen, onClose, isMobile =
       className={`
         ${isMobile 
           ? 'fixed bottom-0 left-0 right-0 h-[55vh] w-full rounded-t-xl pb-20' 
-          : 'h-full w-80'
+          : 'h-full w-84'
         } 
         bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 overflow-hidden shadow-xl flex flex-col
       `}

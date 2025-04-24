@@ -16,7 +16,7 @@
     "@tailwindcss/vite": "^4.1.4",
     "emmet-monaco-es": "^5.5.0",
     "firebase": "^11.4.0",
-    "framer-motion": "^12.5.0",
+    "framer-motion": "^12.7.4",
     "html2canvas-pro": "^1.5.8",
     "jszip": "^3.10.1",
     "react": "^19.0.0",

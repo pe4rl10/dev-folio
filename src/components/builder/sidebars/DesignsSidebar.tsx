@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { FaChevronDown, FaGripVertical } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
+import { PiPalette } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
 import { Design, Section } from "../../../types";
 
@@ -84,9 +85,12 @@ const DesignsSidebar = ({
     >
 
       <div className="flex items-center justify-between sticky top-0 bg-gray-100 dark:bg-gray-800 px-4 py-3 z-10 shadow-3xl">
-        <h2 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white">
-          Design Elements
-        </h2>
+        <div className="flex items-center space-x-3">
+            <PiPalette className="text-indigo-600 dark:text-indigo-400" size={28} />
+            <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
+              Design Elements
+            </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}

@@ -1,19 +1,18 @@
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { doc, getDoc } from "firebase/firestore";
 import { AnimatePresence, motion } from "framer-motion";
 import html2canvas from "html2canvas-pro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaDesktop, FaMobileAlt, FaReact, FaTabletAlt } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
+import { MdOutlineSave, MdOutlineSystemUpdateAlt } from "react-icons/md";
 import { PiFileHtmlDuotone, PiFileZipDuotone } from "react-icons/pi";
-import { TbTemplate } from "react-icons/tb";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
-import { useAuth, useDesigns, useSections } from "../context";
+import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
-import { Collections, db, saveCanvasDesigns, saveTemplate, uploadCanvasImage } from "../services";
+import { saveCanvasDesigns } from "../services";
 import { toastStyles } from "../styles";
 import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
@@ -22,6 +21,7 @@ const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading } = useDesigns();
+  const { templates, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -34,17 +34,22 @@ const Builder = () => {
   const [imagesSidebarOpen, setImagesSidebarOpen] = useState(false);
   const [scriptSidebarOpen, setScriptSidebarOpen] = useState(false);
   const [styleSidebarOpen, setStyleSidebarOpen] = useState(false);
+  const [hintsSidebarOpen, setHintsSidebarOpen] = useState(false);
   const [globalScript, setGlobalScript] = useState("");
   const [globalStyles, setGlobalStyles] = useState("");
   const [isPreview, setIsPreview] = useState(false);
   const [previewHTML, setPreviewHTML] = useState("");
   const [templateName, setTemplateName] = useState("");
-  const [showTemplateNameInput, setShowTemplateNameInput] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [templateNameError, setTemplateNameError] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [previewMode, setPreviewMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
+  const [isUserTemplate, setIsUserTemplate] = useState(false);
+  const [isUpdatingTemplate, setIsUpdatingTemplate] = useState(false);
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
+  const [templateNewName, setTemplateNewName] = useState("");
+  const [templateDescription, setTemplateDescription] = useState("");
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -52,13 +57,14 @@ const Builder = () => {
   }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
-    if (isMobile && (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen)) {
+    if (isMobile && (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen)) {
       setSidebarOpen(false);
       setImagesSidebarOpen(false);
       setScriptSidebarOpen(false);
       setStyleSidebarOpen(false);
+      setHintsSidebarOpen(false);
     }
-  }, [isMobile, sidebarOpen, imagesSidebarOpen, scriptSidebarOpen, styleSidebarOpen]);
+  }, [isMobile, sidebarOpen, imagesSidebarOpen, scriptSidebarOpen, styleSidebarOpen, hintsSidebarOpen]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -74,61 +80,67 @@ const Builder = () => {
 
       try {
         setIsLoadingTemplate(true);
-        const templateRef = doc(
-          db,
-          Collections.TEMPLATES_COLLECTION,
-          templateId
-        );
-        const templateDoc = await getDoc(templateRef);
+        
+        // Find the template in the templates array
+        const templateData = templates.find(t => t.id === templateId);
+        
+        if (!templateData) {
+          toast.error("Template not found.", toastStyles.error);
+          return;
+        }
 
-        if (templateDoc.exists()) {
-          const templateData = templateDoc.data() as Template;
+        // Start with all active sections from the sections context
+        const allSections = sections
+          .filter((section) => section.active)
+          .sort((a, b) => a.order - b.order);
 
-          // Start with all active sections from the sections context
-          const allSections = sections
-            .filter((section) => section.active)
-            .sort((a, b) => a.order - b.order);
+        // Set all sections as active sections
+        setActiveSections(allSections);
 
-          // Set all sections as active sections
-          setActiveSections(allSections);
-
-          // Initialize canvas designs with null for all sections
-          const loadedDesigns: CanvasDesigns = {};
-          allSections.forEach((section) => {
-            loadedDesigns[section.name] = null;
-          });
-          if (templateData.canvasDesigns as Template["canvasDesigns"]) {
-            Object.entries(templateData.canvasDesigns).forEach(
-              ([sectionName, storedDesign]: [
-                string,
-                StoredTemplateDesign | null
-              ]) => {
-                if (storedDesign) {
-                  // Find the full design from designs array
-                  const fullDesign = designs.find(
-                    (d) => d.id === storedDesign.id
-                  );
-                  if (fullDesign) {
-                    loadedDesigns[sectionName] = {
-                      ...fullDesign,
-                      html: storedDesign.html || fullDesign.html,
-                      pageSection: storedDesign.pageSection,
-                    };
-                  }
+        // Initialize canvas designs with null for all sections
+        const loadedDesigns: CanvasDesigns = {};
+        allSections.forEach((section) => {
+          loadedDesigns[section.name] = null;
+        });
+        
+        if (templateData.canvasDesigns as Template["canvasDesigns"]) {
+          Object.entries(templateData.canvasDesigns).forEach(
+            ([sectionName, storedDesign]: [
+              string,
+              StoredTemplateDesign | null
+            ]) => {
+              if (storedDesign) {
+                // Find the full design from designs array
+                const fullDesign = designs.find(
+                  (d) => d.id === storedDesign.id
+                );
+                if (fullDesign) {
+                  loadedDesigns[sectionName] = {
+                    ...fullDesign,
+                    html: storedDesign.html || fullDesign.html,
+                    pageSection: storedDesign.pageSection,
+                  };
                 }
               }
-            );
-          }
+            }
+          );
+        }
 
-          setCanvasDesigns(loadedDesigns);
-          setTemplateName(templateData.name);
-          // Set global styles and script from template data if available
-          if (templateData.globalStyles) {
-            setGlobalStyles(templateData.globalStyles);
-          }
-          if (templateData.globalScript) {
-            setGlobalScript(templateData.globalScript);
-          }
+        setCanvasDesigns(loadedDesigns);
+        setTemplateName(templateData.name);
+        setTemplateDescription(templateData.description || "");
+        
+        // Set global styles and script from template data if available
+        if (templateData.globalStyles) {
+          setGlobalStyles(templateData.globalStyles);
+        }
+        if (templateData.globalScript) {
+          setGlobalScript(templateData.globalScript);
+        }
+        
+        // Check if this is the user's template
+        if (templateData.userId === currentUser?.id) {
+          setIsUserTemplate(true);
         }
       } catch (error) {
         console.error("Error loading template:", error);
@@ -141,10 +153,10 @@ const Builder = () => {
       }
     };
 
-    if (sections.length > 0 && designs.length > 0) {
+    if (sections.length > 0 && designs.length > 0 && templates.length > 0) {
       loadTemplate();
     }
-  }, [searchParams, sections, designs]);
+  }, [searchParams, sections, designs, templates, currentUser, isLoadingTemplate]);
 
   // Only initialize empty canvas if no template is being loaded
   useEffect(() => {
@@ -394,7 +406,6 @@ const Builder = () => {
   const handleGenerateTemplate = async () => {
     if (!currentUser) return;
     await generatePreviewImage();
-    setShowTemplateNameInput(true);
     setTemplateNameError("");
   };
 
@@ -403,28 +414,30 @@ const Builder = () => {
     if (!currentUser) return;
 
     // Validate template name
-    if (!templateName.trim()) {
+    if (!templateNewName.trim()) {
       setTemplateNameError("Please enter a template name");
       return;
     }
 
     try {
-      //save the templates
-      const previewImageUrl = await uploadCanvasImage(
+      // Upload the preview image first
+      const previewImageUrl = await uploadTemplateImage(
         previewImage!,
-        templateName
+        templateNewName
       );
-      await saveTemplate(
-        currentUser.id,
-        templateName,
+      
+      // Then save the template with the image URL
+      await saveNewTemplate(
+        templateNewName,
         canvasDesigns,
-        currentUser.displayName || null,
         previewImageUrl,
+        templateDescription,
         globalStyles,
         globalScript
       );
-      setShowTemplateNameInput(false);
-      setTemplateName("");
+      
+      setIsUpdatingTemplate(false);
+      setIsSavingTemplate(false);
       setTemplateNameError("");
       toast.success("Template saved successfully!", toastStyles.success);
     } catch (error) {
@@ -517,8 +530,48 @@ const Builder = () => {
     }
   };
 
-  const loading =
-    authLoading || sectionsLoading || designsLoading || isLoadingTemplate;
+  // Add this new function to handle updating existing templates
+  const handleUpdateTemplate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    
+    const templateId = searchParams.get("template");
+    if (!templateId || !isUserTemplate) return;
+    
+    try {
+      // Upload preview image if we have one
+      let previewImageUrl: string | null = null;
+      if (previewImage) {
+        previewImageUrl = await uploadTemplateImage(
+          previewImage,
+          templateName || "updated_template"
+        );
+      }
+      
+      // Update the template
+      await updateTemplate(
+        templateId,
+        canvasDesigns,
+        previewImageUrl,
+        templateDescription,
+        globalStyles,
+        globalScript
+      );
+      
+      setIsUpdatingTemplate(false);
+      setIsSavingTemplate(false);
+      
+      toast.success("Template updated successfully!", toastStyles.success);
+    } catch (error) {
+      console.error("Error updating template:", error);
+      toast.error(
+        "Failed to update template. Please try again.",
+        toastStyles.error
+      );
+    }
+  };
+
+  const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
     return <Loading />;
@@ -539,7 +592,7 @@ const Builder = () => {
             <div
               onClick={handleCanvasClick}
               className={`flex-1 transition-all duration-300 ${
-                sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen
+                sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen
                   ? isMobile
                     ? "h-[55vh]"
                     : imagesSidebarOpen
@@ -561,6 +614,7 @@ const Builder = () => {
                 setCanvasDesigns={setCanvasDesigns}
                 setGlobalStyles={setGlobalStyles}
                 setGlobalScript={setGlobalScript}
+                isSidebarOpen={sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen}
               />
             </div>
 
@@ -571,15 +625,31 @@ const Builder = () => {
               imagesSidebarOpen={imagesSidebarOpen}
               scriptSidebarOpen={scriptSidebarOpen}
               styleSidebarOpen={styleSidebarOpen}
+              hintsSidebarOpen={hintsSidebarOpen}
               globalScript={globalScript}
               globalStyles={globalStyles}
               getDesignsBySectionId={getDesignsBySectionId}
+              onToggleHintsSidebar={() => {
+                setHintsSidebarOpen(!hintsSidebarOpen);
+                if (!hintsSidebarOpen) {
+                  setSidebarOpen(false);
+                  setImagesSidebarOpen(false);
+                  setScriptSidebarOpen(false);
+                  setStyleSidebarOpen(false);
+                }
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
               onToggleImagesSidebar={() => {
                 setImagesSidebarOpen(!imagesSidebarOpen);
                 if (!imagesSidebarOpen) {
                   setSidebarOpen(false);
                   setScriptSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
@@ -595,6 +665,7 @@ const Builder = () => {
                   setImagesSidebarOpen(false);
                   setScriptSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
@@ -610,6 +681,7 @@ const Builder = () => {
                   setSidebarOpen(false);
                   setImagesSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 requestAnimationFrame(() => {
                   if (canvasRef.current) {
@@ -623,6 +695,7 @@ const Builder = () => {
                   setSidebarOpen(false);
                   setImagesSidebarOpen(false);
                   setScriptSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 requestAnimationFrame(() => {
                   if (canvasRef.current) {
@@ -705,35 +778,64 @@ const Builder = () => {
 
           {/* Template Name Input Modal */}
           <Modal
-            isOpen={showTemplateNameInput}
+            isOpen={isSavingTemplate || isUpdatingTemplate}
             onClose={() => {
-              setShowTemplateNameInput(false);
-              setTemplateName("");
+              setIsSavingTemplate(false);
+              setIsUpdatingTemplate(false);
               setTemplateNameError("");
             }}
-            title="Save as Template"
+            title={isUpdatingTemplate ? "Update Template" : "Save as Template"}
           >
-            <form onSubmit={handleSaveTemplate} className="p-4">
+            <form className="p-4" onSubmit={isUpdatingTemplate ? handleUpdateTemplate : handleSaveTemplate}>
               <div className="mb-4 font-proxima-nova">
+                {isUserTemplate && isUpdatingTemplate ? (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm text-gray-600 dark:text-gray-300">Template name</label>
+                    <div className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-md">
+                      {templateName}
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      You are updating an existing template
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <label className="text-sm text-gray-600 dark:text-gray-300 mb-1 block">Template name</label>
+                    <input
+                      type="text"
+                      value={templateNewName}
+                      onChange={(e) => {
+                        setTemplateNewName(e.target.value);
+                        setTemplateNameError("");
+                      }}
+                      placeholder="Enter a new template name"
+                      className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
+                        templateNameError
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                      } rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white`}
+                    />
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Template name must be unique
+                    </p>
+                    {templateNameError && (
+                      <p className="mt-1 text-sm text-red-500 dark:text-red-400">
+                        {templateNameError}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                <label className="text-sm text-gray-600 dark:text-gray-300 mb-1 block mt-4">Description</label>
                 <input
                   type="text"
-                  value={templateName}
+                  value={templateDescription}
                   onChange={(e) => {
-                    setTemplateName(e.target.value);
-                    setTemplateNameError("");
+                    setTemplateDescription(e.target.value);
                   }}
-                  placeholder="Enter template name"
-                  className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${
-                    templateNameError
-                      ? "border-red-500 dark:border-red-500"
-                      : "border-gray-300 dark:border-gray-600"
-                  } rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white`}
+                  placeholder="Enter a description for your template"
+                  className="w-full px-3 py-2 border bg-gray-50 text-gray-900 border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
                 />
-                {templateNameError && (
-                  <p className="mt-1 text-sm text-red-500 dark:text-red-400">
-                    {templateNameError}
-                  </p>
-                )}
               </div>
               <div className="font-proxima-nova mb-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                 <p className="text-sm my-2 leading-4">Preview:</p>
@@ -747,20 +849,29 @@ const Builder = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setShowTemplateNameInput(false);
-                    setTemplateName("");
+                    setIsUpdatingTemplate(false);
+                    setIsSavingTemplate(false);
                     setTemplateNameError("");
                   }}
-                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500  cursor-pointer"
+                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-lg text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
-                >
-                  Save Template
-                </button>
+                {isUserTemplate && isUpdatingTemplate ? (
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
+                  >
+                    Update Template
+                  </button>
+                ) : isSavingTemplate ? (
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-lg text-white rounded-md transition-colors duration-200 cursor-pointer"
+                  >
+                    Save Template
+                  </button>
+                ) : null}
               </div>
             </form>
           </Modal>
@@ -780,7 +891,7 @@ const Builder = () => {
                   }}
                 >
                   {/* Floating action buttons - Horizontal for mobile and tablet */}
-                  <div className="absolute flex flex-row gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-14 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
+                  <div className="absolute flex flex-row-reverse gap-2 top-4 right-4 lg:flex-col lg:gap-3 lg:top-14 lg:right-10 z-20 animate-float-in transition-delay-500 opacity-0 animation-fill-mode-forwards">
                     <Tooltip
                       content="Close preview"
                       direction="left"
@@ -804,7 +915,7 @@ const Builder = () => {
                       <button
                         type="button"
                         onClick={downloadHTML}
-                        className="bg-gradient-to-tr from-emerald-700 via-green-600 to-lime-500 hover:from-emerald-800 hover:via-green-700 hover:to-lime-600 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                        className="bg-gradient-to-tr from-red-700 via-orange-500 to-yellow-400 hover:from-red-800 hover:via-orange-600 hover:to-yellow-500 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Download HTML"
                       >
                         <PiFileHtmlDuotone className="h-5 w-5 lg:h-7 lg:w-7" />
@@ -841,18 +952,41 @@ const Builder = () => {
                       </button>
                     </Tooltip>
 
+                    {isUserTemplate && (
+                      <Tooltip
+                        content="Update existing template"
+                        direction="left"
+                        isActive={false}
+                      >
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await handleGenerateTemplate();
+                            setIsUpdatingTemplate(true);
+                          }}
+                          className="bg-gradient-to-tr from-emerald-700 via-green-600 to-lime-500 hover:from-emerald-800 hover:via-green-700 hover:to-lime-500 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
+                          aria-label="Update Template"
+                        >
+                          <MdOutlineSystemUpdateAlt className="h-5 w-5 lg:h-7 lg:w-7" />
+                        </button>
+                      </Tooltip>
+                    )}
+                    
                     <Tooltip
-                      content="Save as template"
+                      content="Save as new template"
                       direction="left"
-                      isActive={showTemplateNameInput}
+                      isActive={false}
                     >
                       <button
                         type="button"
-                        onClick={handleGenerateTemplate}
+                        onClick={async () => {
+                          await handleGenerateTemplate();
+                          setIsSavingTemplate(true);
+                        }}
                         className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-2 lg:p-3 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform hover:scale-110 cursor-pointer"
                         aria-label="Save as Template"
                       >
-                        <TbTemplate className="h-5 w-5 lg:h-7 lg:w-7" />
+                        <MdOutlineSave className="h-5 w-5 lg:h-7 lg:w-7" />
                       </button>
                     </Tooltip>
                   </div>

@@ -15,11 +15,13 @@ import { Tooltip } from '../common';
 interface ColorPickerProps {
   isOpen: boolean;
   onClose: () => void;
+  isSidebarOpen: boolean;
 }
 
 const ColorPicker = ({ 
   isOpen, 
-  onClose
+  onClose,
+  isSidebarOpen
 } : ColorPickerProps) => {
   // Get context directly
   const { currentElement, currentColors, updateColor } = useColorSelection();
@@ -391,8 +393,7 @@ const ColorPicker = ({
   return (
     <div 
       ref={pickerRef}
-      className="fixed left-1/2 lg:translate-x-1/12 md:translate-x-3/12 -translate-x-1/2 top-22 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit pointer-events-auto animate-fade-in-fast"
-      style={{ maxWidth: expandedPalette ? '90%' : 'fit-content' }}
+      className={`fixed max-md:left-11/12 max-sm:left-1/16 ${isSidebarOpen ? "lg:left-4/7" : "lg:left-5/12"} top-24 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit pointer-events-auto animate-fade-in-fast`}
       onMouseDown={(e) => e.preventDefault()}
     >
       {/* Close button - small x in the corner */}

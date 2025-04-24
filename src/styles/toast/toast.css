@@ -1,3 +1,7 @@
+.Toastify__toast-container {
+  z-index: 999999;
+}
+
 .toast-white-icon svg {
   fill: white !important;
 }

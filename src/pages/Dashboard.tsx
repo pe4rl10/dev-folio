@@ -11,15 +11,13 @@ import {
   TemplateCardLoading,
   ViewToggle
 } from "../components";
-import { useAuth } from "../context";
-import { deleteTemplate, getAllTemplates } from "../services";
+import { useAuth, useTemplates } from "../context";
 import { Template } from "../types";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
+  const { userTemplates, otherTemplates, isLoading: templatesLoading, deleteTemplate } = useTemplates();
   const navigate = useNavigate();
-  const [templates, setTemplates] = useState<Template[]>([]);
-  const [templatesLoading, setTemplatesLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
     null
@@ -35,42 +33,13 @@ const Dashboard = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-    const loadTemplates = async () => {
-      if (authLoading) return;
-      try {
-        setTemplatesLoading(true);
-        const allTemplates = await getAllTemplates();
-        setTemplates(allTemplates);
-      } catch (error) {
-        console.error("Error loading templates:", error);
-      } finally {
-        timeoutId = setTimeout(() => {
-          setTemplatesLoading(false);
-        }, 1500);
-      }
-    };
-
-    if (currentUser) {
-      loadTemplates();
-    }
-    return () => {
-      // Cleanup timeout if the component unmounts before it resolves
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-    }
-  }, [currentUser, authLoading]);
-
   // Show loading when either authentication or templates are loading
   if (authLoading) {
     return <Loading />;
   }
 
-  // Add this function to check if user has any templates with search filter
+  // Add this function to filter user templates with search
   const getUserTemplates = () => {
-    const userTemplates = templates.filter((template) => template.userId === currentUser?.id);
     if (!yourTemplatesSearch.trim()) return userTemplates;
     
     return userTemplates.filter((template) => 
@@ -79,9 +48,8 @@ const Dashboard = () => {
     );
   };
   
-  // Add this function to get other templates with search filter
+  // Add this function to filter other templates with search
   const getOtherTemplates = () => {
-    const otherTemplates = templates.filter((template) => template.userId !== currentUser?.id);
     if (!otherTemplatesSearch.trim()) return otherTemplates;
     
     return otherTemplates.filter((template) => 
@@ -99,8 +67,7 @@ const Dashboard = () => {
     if (!templateToDelete) return;
 
     try {
-      await deleteTemplate(templateToDelete.id);
-      setTemplates(templates.filter((t) => t.id !== templateToDelete.id));
+      await deleteTemplate(templateToDelete.id, templateToDelete.previewImageUrl);
       setDeleteModalOpen(false);
       setTemplateToDelete(null);
     } catch (error) {

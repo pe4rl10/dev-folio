@@ -4,7 +4,7 @@ import { Route, BrowserRouter as Router, Routes, useLocation } from 'react-route
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Loading, Navbar, PageTransition, ProtectedRoute } from './components';
-import { AuthProvider, DesignProvider, SectionProvider, ThemeProvider } from './context';
+import { AuthProvider, DesignProvider, SectionProvider, TemplateProvider, ThemeProvider } from './context';
 import { useToastConfig } from './hooks';
 import './styles/toast/toast.css';
 
@@ -29,15 +29,17 @@ const App = () => {
       <Router>
         <ThemeProvider>
           <AuthProvider>
-            <SectionProvider>
-              <DesignProvider>
-                <Navbar/>
-                <Suspense fallback={<Loading/>}>
-                  <AppRoutes />
-                </Suspense>
-                <ToastContainer {...toastConfig} />
-              </DesignProvider>
-            </SectionProvider>
+            <TemplateProvider>
+              <SectionProvider>
+                <DesignProvider>
+                  <Navbar/>
+                  <Suspense fallback={<Loading/>}>
+                    <AppRoutes />
+                  </Suspense>
+                  <ToastContainer {...toastConfig} />
+                </DesignProvider>
+              </SectionProvider>
+            </TemplateProvider>
           </AuthProvider>
         </ThemeProvider>
       </Router>

@@ -18,6 +18,7 @@ interface DesignCanvasProps {
   setGlobalStyles?: (styles: string) => void;
   setGlobalScript?: (script: string) => void;
   ref?: React.RefObject<DesignCanvasRef | null>;
+  isSidebarOpen: boolean;
 }
 
 export interface DesignCanvasRef {
@@ -32,7 +33,8 @@ const DesignCanvas = ({
   setCanvasDesigns,
   setGlobalStyles,
   setGlobalScript,
-  ref
+  ref,
+  isSidebarOpen
 }: DesignCanvasProps) => {
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
@@ -288,8 +290,8 @@ const DesignCanvas = ({
   return (
     <ColorProvider>
       <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full relative">
-        <EditableToolbar />
-        <div className="max-w-screen mx-auto min-h-full">
+        <EditableToolbar isSidebarOpen={isSidebarOpen}/>
+        <div className="max-w-screen max-lg:max-w-[88vw] mx-auto min-h-full">
           {activeSections.length === 0 ? (
             <div className="p-8 text-center font-proxima-nova rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
               <h1 className="text-2xl font-montserrat font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>
@@ -356,6 +358,7 @@ const DesignCanvas = ({
                             >
                               <div className='overflow-auto relative'>
                                 <div
+                                  className='preview-container'
                                   ref={(el: HTMLDivElement | null) => { designRefs.current[section.name] = el; }}
                                   dangerouslySetInnerHTML={{ __html: canvasDesigns[section.name]?.html || '' }}
                                   onBlur={() => updateDesignHtml(section.name)}

@@ -20,11 +20,12 @@ import { Tooltip } from "../common";
 
 interface EditableToolbarProps {
   onClose?: () => void;
+  isSidebarOpen: boolean;
 }
 
-const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
+const EditableToolbar = ({ onClose, isSidebarOpen }: EditableToolbarProps) => {
   const [isVisible, setIsVisible] = useState(false);
-  const { selectElement, currentElement, currentColors, applyBorderWidth, handleDirectColorApply } = useColorSelection();
+  const { selectElement, currentElement, currentColors, applyBorderWidth, handleDirectColorApply, setIsSidebarOpen } = useColorSelection();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const originalElementRef = useRef<HTMLElement | null>(null);
 
@@ -60,6 +61,10 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
       onClose();
     }
   };
+
+  useEffect(() => {
+    setIsSidebarOpen(isSidebarOpen);
+  }, [isSidebarOpen, setIsSidebarOpen]);
 
   // Monitor focus events on contenteditable elements
   useEffect(() => {
@@ -519,8 +524,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
   return (
     <div
       ref={toolbarRef}
-      className="fixed left-1/2 lg:translate-x-1/12 md:translate-x-3/12 -translate-x-1/2 top-22 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 w-fit font-proxima-nova pointer-events-auto animate-fade-in-fast"
-      style={{ maxWidth: expandedPalette ? "90%" : "fit-content" }}
+      className={`fixed max-md:left-1/5 max-sm:left-2 ${isSidebarOpen ? "lg:left-1/2" : "lg:left-1/3"} top-24 z-[9998] bg-gray-50/50 dark:bg-gray-950/60 shadow-lg border border-gray-200 dark:border-gray-600 backdrop-blur-sm rounded-lg p-2 flex flex-col items-center justify-center gap-2 font-proxima-nova pointer-events-auto animate-fade-in-fast`}
       onMouseDown={(e) => {
         e.preventDefault();
       }}
@@ -529,7 +533,7 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
       <button
         type="button"
         onClick={handleClose}
-        className="absolute right-1 top-1 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
+        className="absolute right-1 top-1 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400 max-lg:hidden inline-block"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -855,11 +859,11 @@ const EditableToolbar = ({ onClose }: EditableToolbarProps) => {
         </div>
 
         {/* Separator */}
-        <div className="h-6 w-px bg-gray-300 dark:bg-gray-600"></div>
+        <div className="h-6 w-px bg-gray-300 dark:bg-gray-600 max-lg:hidden block"></div>
 
         {/* Quick action buttons */}
         {quickActions.map((action) => (
-          <div key={action.id} className="relative">
+          <div key={action.id} className="relative max-lg:hidden -mb-2.5">
             <Tooltip content={action.title} direction="bottom">
               <button
                 type="button"

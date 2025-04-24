@@ -123,10 +123,6 @@ const SectionCard = ({
         <div className="flex justify-between items-center mb-2">
           <div className="flex-grow">
             <div className="flex items-center">
-              <span className="inline-block px-2 py-1 w-10.5 text-xs font-semibold rounded-full mr-2 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 id-badge">
-                ID: {section.id}
-              </span>
-              
               {isEditing ? (
                 <div className="flex-grow">
                   <input
@@ -199,7 +195,7 @@ const SectionCard = ({
           </div>
         </div>
         
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4 gap-2 sm:gap-0">
+        <div className="flex flex-row justify-between items-start sm:items-center mt-4 gap-2 sm:gap-0">
           <div className="flex items-center">
             {isEditing ? (
               <div>
@@ -212,7 +208,7 @@ const SectionCard = ({
                     value={editOrder}
                     onChange={(e) => setEditOrder(parseInt(e.target.value) || 0)}
                     className="w-16 px-2 py-1 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 bg-white border-gray-300 text-gray-900 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    min="0"
+                    min="1"
                   />
                 </div>
                 {errors.order && (

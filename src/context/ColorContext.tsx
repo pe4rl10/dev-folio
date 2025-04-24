@@ -27,6 +27,8 @@ interface ColorContextType {
     selectedOpacity: number,
     e: React.MouseEvent
   ) => void;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (isSidebarOpen: boolean) => void;
 }
 
 const ColorContext = createContext<ColorContextType | null>(
@@ -50,6 +52,7 @@ interface ColorSelectionProviderProps {
 export const ColorProvider = ({
   children,
 }: ColorSelectionProviderProps) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(null);
   const [currentContainer, setCurrentContainer] = useState<HTMLElement | null>(null);
@@ -87,7 +90,7 @@ export const ColorProvider = ({
       }
 
       // Apply a visual indicator
-      selectedElement.style.outline = "3px dashed rgba(217, 70, 239, 1)";
+      selectedElement.style.outline = "3px dashed rgba(0, 150, 239, 1)";
       selectedElement.style.outlineOffset = "-3px";
     }
 
@@ -325,8 +328,10 @@ export const ColorProvider = ({
     currentColors,
     updateColor: handleColorSelect,
     applyBorderWidth,
-    handleDirectColorApply
-  }), [selectElement, selectedElement, currentColors, handleColorSelect, applyBorderWidth, handleDirectColorApply]);
+    handleDirectColorApply,
+    isSidebarOpen,
+    setIsSidebarOpen
+  }), [selectElement, selectedElement, currentColors, handleColorSelect, applyBorderWidth, handleDirectColorApply, isSidebarOpen, setIsSidebarOpen]);
 
   return (
     <ColorContext value={contextValue}>
@@ -334,6 +339,7 @@ export const ColorProvider = ({
       <ColorPicker
         isOpen={isColorPickerOpen}
         onClose={handleCloseColorPicker}
+        isSidebarOpen={isSidebarOpen}
       />
     </ColorContext>
   );

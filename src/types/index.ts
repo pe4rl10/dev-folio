@@ -66,6 +66,7 @@ export interface Template {
   createdAt: Date;
   userId: string;
   displayName: string | null;
+  description?: string | null;
   globalStyles?: string;
   globalScript?: string;
 }
@@ -129,4 +130,11 @@ export interface DesignEditorProps {
   setShowForm: (show: boolean) => void;
   isEdit?: boolean;
   isFromCanvas?: boolean;
+}
+
+export interface Hint {
+  id: string;
+  title: string;
+  content: React.ReactNode;
+  keywords: string[];
 }

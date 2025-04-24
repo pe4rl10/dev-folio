@@ -91,7 +91,7 @@ export const deleteUserImage = async (imageUrl: string): Promise<boolean> => {
     // Delete the file from storage
     const { error } = await supabase.storage
       .from(Buckets.UPLOADED_IMAGES_BUCKET)
-      .remove([fileName]);
+      .remove([decodeURIComponent(fileName)]);
 
     if (error) {
       console.error('Error deleting image:', error.message);
@@ -101,6 +101,44 @@ export const deleteUserImage = async (imageUrl: string): Promise<boolean> => {
     return true;
   } catch (error) {
     console.error('Error in delete function:', error);
+    return false;
+  }
+};
+
+export const deleteTemplateImage = async (imageUrl: string): Promise<boolean> => {
+  try {
+    if (!imageUrl) {
+      console.error('No image URL provided for deletion');
+      return false;
+    }
+    
+    console.log('Attempting to delete template image:', imageUrl);
+    
+    // Extract the file path from the URL
+    const urlParts = imageUrl.split('/');
+    const fileName = urlParts[urlParts.length - 1];
+    
+    console.log('Extracted filename:', fileName);
+    
+    if (!fileName) {
+      console.error('Could not extract filename from URL:', imageUrl);
+      return false;
+    }
+    
+    // Delete the file from storage
+    const { error, data } = await supabase.storage
+      .from(Buckets.TEMPLATE_BUCKET)
+      .remove([decodeURIComponent(fileName)]);
+
+    if (error) {
+      console.error('Error deleting template image:', error.message);
+      return false;
+    }
+    
+    console.log('Template image deleted successfully, response:', data);
+    return true;
+  } catch (error) {
+    console.error('Error in delete template image function:', error);
     return false;
   }
 };

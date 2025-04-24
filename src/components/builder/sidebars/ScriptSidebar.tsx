@@ -1,6 +1,7 @@
 import Editor from "@monaco-editor/react";
-import { FiX } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { FiX } from "react-icons/fi";
+import { IoCodeSlashOutline } from "react-icons/io5";
 import { useTheme } from "../../../context";
 
 interface ScriptSidebarProps {
@@ -66,7 +67,12 @@ export const ScriptSidebar = ({
       `}
     >
       <div className="p-2 px-4 bg-gray-100 dark:bg-gray-800 flex justify-between items-center">
-        <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">Global JavaScript</h2>
+        <div className="flex items-center space-x-3">
+          <IoCodeSlashOutline className="text-indigo-600 dark:text-indigo-400" size={28} />
+          <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
+            Global JavaScript
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}

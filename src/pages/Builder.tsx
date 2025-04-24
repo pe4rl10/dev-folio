@@ -34,6 +34,7 @@ const Builder = () => {
   const [imagesSidebarOpen, setImagesSidebarOpen] = useState(false);
   const [scriptSidebarOpen, setScriptSidebarOpen] = useState(false);
   const [styleSidebarOpen, setStyleSidebarOpen] = useState(false);
+  const [hintsSidebarOpen, setHintsSidebarOpen] = useState(false);
   const [globalScript, setGlobalScript] = useState("");
   const [globalStyles, setGlobalStyles] = useState("");
   const [isPreview, setIsPreview] = useState(false);
@@ -56,13 +57,14 @@ const Builder = () => {
   }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
-    if (isMobile && (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen)) {
+    if (isMobile && (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen)) {
       setSidebarOpen(false);
       setImagesSidebarOpen(false);
       setScriptSidebarOpen(false);
       setStyleSidebarOpen(false);
+      setHintsSidebarOpen(false);
     }
-  }, [isMobile, sidebarOpen, imagesSidebarOpen, scriptSidebarOpen, styleSidebarOpen]);
+  }, [isMobile, sidebarOpen, imagesSidebarOpen, scriptSidebarOpen, styleSidebarOpen, hintsSidebarOpen]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -590,7 +592,7 @@ const Builder = () => {
             <div
               onClick={handleCanvasClick}
               className={`flex-1 transition-all duration-300 ${
-                sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen
+                sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen
                   ? isMobile
                     ? "h-[55vh]"
                     : imagesSidebarOpen
@@ -612,7 +614,7 @@ const Builder = () => {
                 setCanvasDesigns={setCanvasDesigns}
                 setGlobalStyles={setGlobalStyles}
                 setGlobalScript={setGlobalScript}
-                isSidebarOpen={sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen}
+                isSidebarOpen={sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen || hintsSidebarOpen}
               />
             </div>
 
@@ -623,15 +625,31 @@ const Builder = () => {
               imagesSidebarOpen={imagesSidebarOpen}
               scriptSidebarOpen={scriptSidebarOpen}
               styleSidebarOpen={styleSidebarOpen}
+              hintsSidebarOpen={hintsSidebarOpen}
               globalScript={globalScript}
               globalStyles={globalStyles}
               getDesignsBySectionId={getDesignsBySectionId}
+              onToggleHintsSidebar={() => {
+                setHintsSidebarOpen(!hintsSidebarOpen);
+                if (!hintsSidebarOpen) {
+                  setSidebarOpen(false);
+                  setImagesSidebarOpen(false);
+                  setScriptSidebarOpen(false);
+                  setStyleSidebarOpen(false);
+                }
+                requestAnimationFrame(() => {
+                  if (canvasRef.current) {
+                    canvasRef.current.reapplyEditability();
+                  }
+                });
+              }}
               onToggleImagesSidebar={() => {
                 setImagesSidebarOpen(!imagesSidebarOpen);
                 if (!imagesSidebarOpen) {
                   setSidebarOpen(false);
                   setScriptSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
@@ -647,6 +665,7 @@ const Builder = () => {
                   setImagesSidebarOpen(false);
                   setScriptSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 // Use a layout effect to ensure contenteditable is preserved
                 // This runs synchronously after DOM mutations but before browser paint
@@ -662,6 +681,7 @@ const Builder = () => {
                   setSidebarOpen(false);
                   setImagesSidebarOpen(false);
                   setStyleSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 requestAnimationFrame(() => {
                   if (canvasRef.current) {
@@ -675,6 +695,7 @@ const Builder = () => {
                   setSidebarOpen(false);
                   setImagesSidebarOpen(false);
                   setScriptSidebarOpen(false);
+                  setHintsSidebarOpen(false);
                 }
                 requestAnimationFrame(() => {
                   if (canvasRef.current) {

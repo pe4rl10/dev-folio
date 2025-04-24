@@ -14,6 +14,7 @@ import {
 } from "../../../services/uploadedImages";
 import { toastStyles } from "../../../styles";
 import { ImagesLoading } from "../../common";
+import { IoImageOutline } from "react-icons/io5";
 
 interface ImagesSidebarProps {
   isOpen: boolean;
@@ -193,9 +194,12 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
     >
       <div className="h-full">
         <div className="sticky top-0 bg-gray-100 dark:bg-gray-800 flex items-center justify-between px-4 py-3 shadow-3xl rounded-sm">
-          <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
-            Uploaded Images
-          </h2>
+          <div className="flex items-center space-x-3">
+            <IoImageOutline className="text-indigo-600 dark:text-indigo-400" size={28} />
+            <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
+              Uploaded Images 
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}

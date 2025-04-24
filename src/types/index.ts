@@ -131,3 +131,10 @@ export interface DesignEditorProps {
   isEdit?: boolean;
   isFromCanvas?: boolean;
 }
+
+export interface Hint {
+  id: string;
+  title: string;
+  content: React.ReactNode;
+  keywords: string[];
+}

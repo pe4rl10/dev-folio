@@ -1,5 +1,5 @@
 import { Section, Design } from "../../types";
-import { PermanentSidebar, DesignsSidebar, ImagesSidebar, ScriptSidebar, StyleSidebar } from "./sidebars";
+import { PermanentSidebar, DesignsSidebar, ImagesSidebar, ScriptSidebar, StyleSidebar, HintsSidebar } from "./sidebars";
 
 interface DesignSidebarProps {
   activeSections: Section[];
@@ -7,6 +7,7 @@ interface DesignSidebarProps {
   imagesSidebarOpen: boolean;
   scriptSidebarOpen: boolean;
   styleSidebarOpen: boolean;
+  hintsSidebarOpen: boolean;
   globalScript: string;
   globalStyles: string;
   getDesignsBySectionId: (sectionId: number) => Design[];
@@ -14,6 +15,7 @@ interface DesignSidebarProps {
   onToggleImagesSidebar: () => void;
   onToggleScriptSidebar: () => void;
   onToggleStyleSidebar: () => void;
+  onToggleHintsSidebar: () => void;
   onGlobalScriptChange: (script: string) => void;
   onGlobalStylesChange: (styles: string) => void;
   isMobile: boolean;
@@ -25,6 +27,7 @@ const BuilderSidebar = ({
   imagesSidebarOpen,
   scriptSidebarOpen,
   styleSidebarOpen,
+  hintsSidebarOpen,
   globalScript,
   globalStyles,
   getDesignsBySectionId,
@@ -32,6 +35,7 @@ const BuilderSidebar = ({
   onToggleImagesSidebar,
   onToggleScriptSidebar,
   onToggleStyleSidebar,
+  onToggleHintsSidebar,
   onGlobalScriptChange,
   onGlobalStylesChange,
   isMobile,
@@ -54,14 +58,22 @@ const BuilderSidebar = ({
         imagesSidebarOpen={imagesSidebarOpen}
         scriptSidebarOpen={scriptSidebarOpen}
         styleSidebarOpen={styleSidebarOpen}
+        hintsSidebarOpen={hintsSidebarOpen}
         onToggleSidebar={onToggleSidebar}
         onToggleImagesSidebar={onToggleImagesSidebar}
         onToggleScriptSidebar={onToggleScriptSidebar}
         onToggleStyleSidebar={onToggleStyleSidebar}
+        onToggleHintsSidebar={onToggleHintsSidebar}
         isMobile={isMobile}
       />
 
       {/* expandable sidebars */}
+      <HintsSidebar
+        isOpen={hintsSidebarOpen}
+        onClose={onToggleHintsSidebar}
+        isMobile={isMobile}
+      />
+
       <StyleSidebar
         isOpen={styleSidebarOpen}
         onClose={onToggleStyleSidebar}

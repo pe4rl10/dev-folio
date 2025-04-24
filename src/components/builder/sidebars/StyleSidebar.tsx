@@ -1,6 +1,7 @@
 import Editor from "@monaco-editor/react";
-import { FiX } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { FiX } from "react-icons/fi";
+import { RiCss3Line } from "react-icons/ri";
 import { useTheme } from "../../../context";
 
 interface StyleSidebarProps {
@@ -66,7 +67,12 @@ export const StyleSidebar = ({
       `}
     >
       <div className="p-2 px-4 bg-gray-100 dark:bg-gray-800 flex justify-between items-center">
-        <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">Global CSS Styles</h2>
+        <div className="flex items-center space-x-3">
+          <RiCss3Line className="text-indigo-600 dark:text-indigo-400" size={28} />
+          <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
+            Global CSS Styles
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}

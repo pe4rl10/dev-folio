@@ -1,14 +1,17 @@
-import { FaPalette, FaImage, FaCode, FaCss3 } from "react-icons/fa";
+import { FaCode, FaCss3, FaImage, FaPalette } from "react-icons/fa";
+import { MdTipsAndUpdates } from "react-icons/md";
 
 interface PermanentSidebarProps {
   sidebarOpen: boolean;
   imagesSidebarOpen: boolean;
   scriptSidebarOpen: boolean;
   styleSidebarOpen: boolean;
+  hintsSidebarOpen: boolean;
   onToggleSidebar: () => void;
   onToggleImagesSidebar: () => void;
   onToggleScriptSidebar: () => void;
   onToggleStyleSidebar: () => void;
+  onToggleHintsSidebar: () => void;
   isMobile: boolean;
 }
 
@@ -17,10 +20,12 @@ const PermanentSidebar = ({
   imagesSidebarOpen,
   scriptSidebarOpen,
   styleSidebarOpen,
+  hintsSidebarOpen,
   onToggleSidebar,
   onToggleImagesSidebar,
   onToggleScriptSidebar,
   onToggleStyleSidebar,
+  onToggleHintsSidebar,
   isMobile,
 }: PermanentSidebarProps) => {
   return (
@@ -123,6 +128,30 @@ const PermanentSidebar = ({
           <FaCss3 size={20} />
         </button>
         <span className="text-xs text-gray-400 min-lg:mt-1">Styles</span>
+      </div>
+      
+      <div className="flex flex-col items-center pb-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (sidebarOpen || imagesSidebarOpen || scriptSidebarOpen || styleSidebarOpen) {
+              onToggleSidebar();
+              onToggleImagesSidebar();
+              onToggleScriptSidebar();
+              onToggleStyleSidebar();
+              onToggleHintsSidebar();
+            } else {
+              onToggleHintsSidebar();
+            }
+          }}
+          className={`p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-all duration-200 cursor-pointer ${
+            hintsSidebarOpen ? "text-white bg-gray-700" : ""
+          }`}
+          aria-label="Toggle Hints"
+        >
+          <MdTipsAndUpdates size={25} />
+        </button>
+        <span className="text-xs text-gray-400 min-lg:mt-1">Hints</span>
       </div>
     </div>
   );

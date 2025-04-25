@@ -130,28 +130,12 @@ export const ColorProvider = ({
     const customEvent = event as CustomEvent;
     const { x, y, container, colorType, targetElement } = customEvent.detail;
 
-    console.log("Show color picker event received:", {
-      x,
-      y,
-      container,
-      colorType,
-      hasTargetElement: !!targetElement,
-      targetElementInfo: targetElement
-        ? {
-            tagName: targetElement.tagName,
-            id: targetElement.id,
-            className: targetElement.className,
-          }
-        : null,
-    });
-
     // If a target element was provided directly (from toolbar), use it
     // Otherwise find the target element near the click coordinates
     const element = targetElement || findTargetElement(container, x, y);
 
     if (element) {
       // Set the selected element
-      console.log("Setting selected element:", element);
       setSelectedElement(element);
       setIsColorPickerOpen(true);
       setCurrentContainer(container);
@@ -228,24 +212,9 @@ export const ColorProvider = ({
       return;
     }
 
-    console.log("Applying color class from picker:", {
-      colorClass,
-      colorType,
-      element: selectedElement,
-      elementId: selectedElement.id,
-      tagName: selectedElement.tagName,
-      before: selectedElement.className,
-    });
-
     try {
       // Apply the color class directly
       applyColorClass(selectedElement, colorClass, colorType);
-
-      // Log the resulting classes to debug
-      console.log(
-        "Element classes after color application:",
-        selectedElement.className
-      );
 
       // Update our internal state to keep UI in sync
       setCurrentColors((prevColors) => ({

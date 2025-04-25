@@ -1,14 +1,15 @@
+import { Chrome as ChromePicker, ColorResult, Slider as SliderPicker } from '@uiw/react-color';
 import React, { useEffect, useRef, useState } from 'react';
 import { BsBorder, BsBorderBottom, BsBorderLeft, BsBorderRight, BsBorderTop } from 'react-icons/bs';
 import { FaRemoveFormat } from 'react-icons/fa';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { HiMinusSm, HiPlusSm } from 'react-icons/hi';
 import { IoMdColorFill } from 'react-icons/io';
-import { MdOutlineFormatColorText } from 'react-icons/md';
+import { MdLensBlur, MdOutlineFormatColorText } from 'react-icons/md';
 import { RiRoundedCorner } from 'react-icons/ri';
 import { colorPalette, MAX_BORDER_WIDTH, MIN_BORDER_WIDTH, opacityValues, quickActions } from '../../constants';
 import { useColorSelection } from '../../context';
-import { BorderRadiusDirection, BorderDirection, BorderRadiusSize, QuickActionId } from '../../types';
+import { BorderDirection, BorderRadiusDirection, BorderRadiusSize, QuickActionId, RGBAColor } from '../../types';
 import { ColorType } from '../../utils';
 import { Tooltip } from '../common';
 
@@ -39,6 +40,59 @@ const ColorPicker = ({
   const [borderRadiusSize, setBorderRadiusSize] = useState<BorderRadiusSize>('none');
   const [borderRadiusDirection, setBorderRadiusDirection] = useState<BorderRadiusDirection>('all');
   const [customBorderRadius, setCustomBorderRadius] = useState<number>(8);
+
+  // Added state for color mode
+  const [colorMode, setColorMode] = useState<"tailwind" | "custom">("tailwind");
+  const [customColor, setCustomColor] = useState<string>("#000000");
+  const [customColorRGBA, setCustomColorRGBA] = useState<RGBAColor>({
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 1
+  });
+  const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
+  
+  // Added function to validate hex color input
+  const isValidHexColor = (hex: string): boolean => {
+    return /^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/.test(hex);
+  };
+
+  // Handle manual hex input change
+  const handleHexInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    
+    // Always update the displayed value
+    setCustomColor(value);
+    
+    // If it's a valid hex color, update the color state
+    if (isValidHexColor(value)) {
+      // Convert hex to RGBA
+      let r = 0, g = 0, b = 0, a = 1;
+      
+      // Remove the # at the beginning
+      const hex = value.substring(1);
+      
+      if (hex.length === 3 || hex.length === 4) {
+        // Handle 3-digit and 4-digit hex
+        r = parseInt(hex[0] + hex[0], 16);
+        g = parseInt(hex[1] + hex[1], 16);
+        b = parseInt(hex[2] + hex[2], 16);
+        if (hex.length === 4) {
+          a = parseInt(hex[3] + hex[3], 16) / 255;
+        }
+      } else {
+        // Handle 6-digit and 8-digit hex
+        r = parseInt(hex.substring(0, 2), 16);
+        g = parseInt(hex.substring(2, 4), 16);
+        b = parseInt(hex.substring(4, 6), 16);
+        if (hex.length === 8) {
+          a = parseInt(hex.substring(6, 8), 16) / 255;
+        }
+      }
+      
+      setCustomColorRGBA({ r, g, b, a });
+    }
+  };
   
   // Reset selected color when color picker closes
   useEffect(() => {
@@ -46,6 +100,7 @@ const ColorPicker = ({
       setQuickTypeDropdown(null);
       setExpandedPalette(null);
       setSelectedOpacity(100);
+      setShowColorPicker(false);
     } else if (currentElement) {
       // Check if there's a preferred color type in the dataset
       const preferredType = currentElement.dataset.preferredColorType as ColorType;
@@ -78,20 +133,85 @@ const ColorPicker = ({
   useEffect(() => {
     if (expandedPalette && currentColors[expandedPalette]) {
       const currentColor = currentColors[expandedPalette] || '';
-      if (currentColor && currentColor !== 'none') {
-        const parts = currentColor.split('/');
-        if (parts.length > 1) {
-          const opacityValue = parseInt(parts[1], 10);
-          if (!isNaN(opacityValue)) {
-            setSelectedOpacity(opacityValue);
-            return;
+      
+      // Check if it's a custom color class (like text-[#ff0000])
+      const customColorMatch = currentColor?.match(/^(?:text|bg|border)-\[(#[0-9a-fA-F]{3,8})\]/);
+      
+      if (customColorMatch && customColorMatch[1]) {
+        const hexColor = customColorMatch[1];
+        setCustomColor(hexColor);
+        
+        // Also convert the hex to RGBA for the color picker
+        let r = 0, g = 0, b = 0, a = 1;
+        
+        // Remove the # at the beginning
+        const hex = hexColor.substring(1);
+        
+        if (hex.length === 3 || hex.length === 4) {
+          // Handle 3-digit and 4-digit hex
+          r = parseInt(hex[0] + hex[0], 16);
+          g = parseInt(hex[1] + hex[1], 16);
+          b = parseInt(hex[2] + hex[2], 16);
+          if (hex.length === 4) {
+            a = parseInt(hex[3] + hex[3], 16) / 255;
+          }
+        } else {
+          // Handle 6-digit and 8-digit hex
+          r = parseInt(hex.substring(0, 2), 16);
+          g = parseInt(hex.substring(2, 4), 16);
+          b = parseInt(hex.substring(4, 6), 16);
+          if (hex.length === 8) {
+            a = parseInt(hex.substring(6, 8), 16) / 255;
           }
         }
+        
+        setCustomColorRGBA({ r, g, b, a });
+        setColorMode("custom");
+      } else {
+        setColorMode("tailwind");
+        
+        // For tailwind colors, handle opacity
+        if (currentColor && currentColor !== 'none') {
+          const parts = currentColor.split('/');
+          if (parts.length > 1) {
+            const opacityValue = parseInt(parts[1], 10);
+            if (!isNaN(opacityValue)) {
+              setSelectedOpacity(opacityValue);
+              return;
+            }
+          }
+        }
+        // Default to 100% if no opacity found
+        setSelectedOpacity(100);
       }
-      // Default to 100% if no opacity found
-      setSelectedOpacity(100);
     }
   }, [expandedPalette, currentColors]);
+
+  // Function to convert RGBA to hex with alpha
+  const rgbaToHex = (rgba: RGBAColor): string => {
+    const r = rgba.r.toString(16).padStart(2, '0');
+    const g = rgba.g.toString(16).padStart(2, '0');
+    const b = rgba.b.toString(16).padStart(2, '0');
+    const a = Math.round(rgba.a * 255).toString(16).padStart(2, '0');
+    return `#${r}${g}${b}${rgba.a < 1 ? a : ''}`;
+  };
+
+  // Function to handle color change from @uiw/react-color
+  const handleColorChange = (color: ColorResult) => {
+    setCustomColorRGBA({
+      r: color.rgba.r,
+      g: color.rgba.g,
+      b: color.rgba.b,
+      a: color.rgba.a || 1
+    });
+    // Set the hex value for the UI
+    setCustomColor(rgbaToHex({
+      r: color.rgba.r,
+      g: color.rgba.g,
+      b: color.rgba.b,
+      a: color.rgba.a || 1
+    }));
+  };
   
   // Detect current border width when element changes
   useEffect(() => {
@@ -364,12 +484,6 @@ const ColorPicker = ({
         ? `${colorClass}/${selectedOpacity}`
         : colorClass;
     
-    console.log('Directly applying color:', {
-      colorWithOpacity,
-      type,
-      element: currentElement
-    });
-    
     // Apply the color using context
     updateColor(colorWithOpacity, type);
     
@@ -385,6 +499,58 @@ const ColorPicker = ({
         });
       }
     } else if (type === 'border' && colorClass !== 'none') {
+      // When applying a border color, ensure the current border width and direction are preserved
+      applyBorderWidth(borderWidth, borderDirection);
+    }
+  };
+  
+  // Function to apply custom color, using 8-digit hex for alpha
+  const applyCustomColor = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!expandedPalette || !currentElement) return;
+    
+    // First, remove any existing color classes for this property type
+    const classes = Array.from(currentElement.classList);
+    
+    // Remove standard Tailwind color classes (like bg-blue-500)
+    const tailwindColorPattern = new RegExp(`^${expandedPalette}-[a-z]+-\\d+$`);
+    classes.forEach(cls => {
+      if (tailwindColorPattern.test(cls) || cls === `${expandedPalette}-white` || cls === `${expandedPalette}-black`) {
+        currentElement.classList.remove(cls);
+      }
+    });
+    
+    // Remove any existing custom color classes (like bg-[#50d71e])
+    const customColorPattern = new RegExp(`^${expandedPalette}-\\[#[0-9a-fA-F]{3,8}\\](/\\d+)?$`);
+    classes.forEach(cls => {
+      if (customColorPattern.test(cls)) {
+        currentElement.classList.remove(cls);
+      }
+    });
+    
+    // Generate full hex color with alpha if needed
+    const fullHexColor = rgbaToHex(customColorRGBA);
+    
+    // Create the tailwind custom color class with potential alpha
+    const customColorClass = `${expandedPalette}-[${fullHexColor}]`;
+    
+    // Apply the color using context
+    updateColor(customColorClass, expandedPalette);
+    
+    // If we're removing border color, also reset border width
+    if (expandedPalette === 'border' && customColorClass === 'none') {
+      if (currentElement) {
+        const classes = Array.from(currentElement.classList);
+        const borderWidthPattern = /^border(?:-(x|y|t|b|l|r))?(?:-\d+)?$/;
+        classes.forEach(cls => {
+          if (borderWidthPattern.test(cls)) {
+            currentElement.classList.remove(cls);
+          }
+        });
+      }
+    } else if (expandedPalette === 'border' && customColorClass !== 'none') {
       // When applying a border color, ensure the current border width and direction are preserved
       applyBorderWidth(borderWidth, borderDirection);
     }
@@ -409,7 +575,7 @@ const ColorPicker = ({
 
       <div className="flex items-center justify-center gap-4 px-2">
         {/* Text color button */}
-        <Tooltip content="Text color" direction="bottom">
+        <Tooltip content="Text color" direction="top">
           <div className="relative">
             <button
               type="button"
@@ -438,7 +604,7 @@ const ColorPicker = ({
         </Tooltip>
         
         {/* Background color button */}
-        <Tooltip content="Background color" direction="bottom">
+        <Tooltip content="Background color" direction="top">
           <div className="relative">
             <button
               type="button"
@@ -467,7 +633,7 @@ const ColorPicker = ({
         </Tooltip>
         
         {/* Border color button */}
-        <Tooltip content="Border color" direction="bottom">
+        <Tooltip content="Border color" direction="top">
           <div className="relative">
             <button
               type="button"
@@ -500,7 +666,7 @@ const ColorPicker = ({
         
         {/* Quick action buttons */}
         {quickActions.map(action => (
-          <Tooltip key={action.id} content={action.title} direction="bottom">
+          <Tooltip key={action.id} content={action.title} direction="top">
             <div key={action.id} className="relative">
               <button
                 type="button"
@@ -516,6 +682,9 @@ const ColorPicker = ({
                 aria-label={action.title}
               >
                 {action.icon && <FaRemoveFormat size={16} className='text-black'/>}
+                {action.id === 'transparent' && (
+                  <MdLensBlur size={20} className="text-black" />
+                )}
                 <FiChevronDown className="absolute -bottom-1 -right-1 text-xs bg-white dark:bg-gray-800 rounded-full" />
               </button>
               {quickTypeDropdown === action.id && (
@@ -1022,60 +1191,187 @@ const ColorPicker = ({
             </div>
           )}
           
-          {/* Opacity selector */}
+          {/* Color Mode Selection */}
           <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-proxima-nova text-xs text-gray-600 dark:text-gray-400">Opacity: {selectedOpacity}%</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Color Mode
+              </span>
             </div>
-            <div className="flex flex-wrap gap-1 mt-1">
-              {opacityValues.map((opacity: number) => (
-                <Tooltip key={opacity} content={`${opacity}%`} direction="bottom">
-                  <button
-                    key={opacity}
-                    type="button"
-                    onClick={() => setSelectedOpacity(opacity)}
-                    className={`font-proxima-nova text-xs px-1.5 py-0.5 rounded cursor-pointer 
-                      ${selectedOpacity === opacity 
-                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' 
-                        : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'
-                      }`}
-                  >
-                    {opacity}
-                  </button>
-                </Tooltip>
-              ))}
+            <div className="flex gap-2 mt-1">
+              <button
+                type="button"
+                onClick={() => setColorMode("tailwind")}
+                className={`text-sm px-3 py-1 rounded cursor-pointer
+                  ${
+                    colorMode === "tailwind"
+                      ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                      : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                  }`}
+              >
+                Tailwind Colors
+              </button>
+              <button
+                type="button"
+                onClick={() => setColorMode("custom")}
+                className={`text-sm px-3 py-1 rounded cursor-pointer
+                  ${
+                    colorMode === "custom"
+                      ? "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+                      : "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                  }`}
+              >
+                Custom Color
+              </button>
             </div>
           </div>
           
-          {/* Color grid */}
-          <div className="grid grid-cols-11 auto-rows-min gap-2 overflow-y-auto max-h-60">
-            {colorPalette.map(color => (
-              <div key={color.name} className="flex flex-col items-center gap-1">
-                {color.values.map(shade => {
-                  const colorClass = getColorClass(color.name, shade, expandedPalette);
-                  const previewClass = getPreviewClass(color.name, shade);
-                  
-                  // Check if this color is currently selected
-                  const currentColorBase = currentColors[expandedPalette]?.split('/')[0] || '';
-                  const isSelected = currentColorBase === colorClass;
-                  
-                  return (
-                    <Tooltip key={`${color.name}-${shade || 'base'}`} content={`${color.name}${shade ? `-${shade}` : ''}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`} direction="top">
-                      <button
-                        key={`${color.name}-${shade || 'base'}`}
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={(e) => handleDirectColorApply(colorClass, expandedPalette, e)}
-                        className={`w-6 h-6 rounded-full cursor-pointer ${previewClass} ${isSelected ? 'ring-2 ring-offset-1 ring-blue-500 animate-color-pulse' : 'hover:ring-1 hover:ring-offset-1 hover:ring-gray-400'}`}
-                        aria-label={`${color.name}${shade ? `-${shade}` : ''}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`}
-                      >
-                      </button>
-                  </Tooltip>
-                  );
-                })}
+          {/* Opacity selector - only shown for Tailwind colors */}
+          {colorMode === "tailwind" && (
+            <div className="mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-proxima-nova text-xs text-gray-600 dark:text-gray-400">Opacity: {selectedOpacity}%</span>
               </div>
-            ))}
-          </div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {opacityValues.map((opacity: number) => (
+                  <Tooltip key={opacity} content={`${opacity}%`} direction="bottom">
+                    <button
+                      key={opacity}
+                      type="button"
+                      onClick={() => setSelectedOpacity(opacity)}
+                      className={`font-proxima-nova text-xs px-1.5 py-0.5 rounded cursor-pointer 
+                        ${selectedOpacity === opacity 
+                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' 
+                          : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'
+                        }`}
+                    >
+                      {opacity}
+                    </button>
+                  </Tooltip>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Color grid or custom color picker based on selected mode */}
+          {colorMode === "tailwind" ? (
+            <div className="grid grid-cols-11 auto-rows-min gap-2 overflow-y-auto max-h-60">
+              {colorPalette.map(color => (
+                <div key={color.name} className="flex flex-col items-center gap-1">
+                  {color.values.map(shade => {
+                    const colorClass = getColorClass(color.name, shade, expandedPalette);
+                    const previewClass = getPreviewClass(color.name, shade);
+                    
+                    // Check if this color is currently selected
+                    const currentColorBase = currentColors[expandedPalette]?.split('/')[0] || '';
+                    const isSelected = currentColorBase === colorClass;
+                    
+                    return (
+                      <Tooltip key={`${color.name}-${shade || 'base'}`} content={`${color.name}${shade ? `-${shade}` : ''}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`} direction="top">
+                        <button
+                          key={`${color.name}-${shade || 'base'}`}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={(e) => handleDirectColorApply(colorClass, expandedPalette, e)}
+                          className={`w-6 h-6 rounded-full cursor-pointer ${previewClass} ${isSelected ? 'ring-2 ring-offset-1 ring-blue-500 animate-color-pulse' : 'hover:ring-1 hover:ring-offset-1 hover:ring-gray-400'}`}
+                          aria-label={`${color.name}${shade ? `-${shade}` : ''}${selectedOpacity < 100 ? ` (${selectedOpacity}%)` : ''}`}
+                        >
+                        </button>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="relative">
+                {/* Color preview and toggle button */}
+                <div 
+                  className="h-10 w-full rounded border border-gray-300 dark:border-gray-600 cursor-pointer flex items-center justify-between px-2"
+                  onClick={() => setShowColorPicker(!showColorPicker)}
+                  style={{ 
+                    background: `rgba(${customColorRGBA.r}, ${customColorRGBA.g}, ${customColorRGBA.b}, ${customColorRGBA.a})`,
+                    color: (customColorRGBA.r + customColorRGBA.g + customColorRGBA.b) / 3 > 128 ? '#000' : '#fff'
+                  }}
+                >
+                  <span className="text-sm font-mono">
+                    {customColor.toUpperCase()}
+                  </span>
+                  <button 
+                    type="button"
+                    className="-mr-1 p-1 px-4 rounded hover:bg-gray-200/20"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowColorPicker(!showColorPicker);
+                    }}
+                  >
+                    {showColorPicker ? "Close" : "Open"}
+                  </button>
+                </div>
+                
+                {/* Manual hex input field */}
+                <div className="mt-2">
+                  <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    Hex Value (3-4-6-8 digits):
+                  </label>
+                  <input
+                    type="text"
+                    value={customColor}
+                    onChange={handleHexInputChange}
+                    placeholder="#RRGGBBAA"
+                    className={`w-full px-2 py-1 border rounded focus:outline-none focus:ring-1 font-mono
+                      ${isValidHexColor(customColor) 
+                        ? 'border-gray-300 dark:border-gray-600 focus:ring-blue-500' 
+                        : 'border-red-300 dark:border-red-600 focus:ring-red-500'}`}
+                    maxLength={9} // # + 8 hex chars
+                    onFocus={(e) => e.stopPropagation()}
+                  />
+                  {!isValidHexColor(customColor) && customColor !== '' && (
+                    <p className="text-xs text-red-500 mt-1">
+                      Enter a valid hex color (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA)
+                    </p>
+                  )}
+                </div>
+                
+                {/* Chrome picker with alpha support */}
+                {showColorPicker && (
+                  <div className="absolute z-[9999] mt-2">
+                    <div 
+                      className="fixed inset-0" 
+                      onClick={() => setShowColorPicker(false)}
+                    />
+                    <ChromePicker 
+                      color={customColor}
+                      onChange={handleColorChange}
+                      onClick={(e) => e.stopPropagation()}
+                      onMouseDown={(e) => e.preventDefault()}
+                      showEditableInput={true}
+                      showTriangle={false}
+                    />
+                  </div>
+                )}
+              </div>
+              
+              {/* Slider for quick adjustments */}
+              <div className="py-2">
+                <SliderPicker 
+                  color={customColor}
+                  onChange={handleColorChange}
+                />
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={applyCustomColor}
+                  className="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white rounded text-sm w-full transition-colors cursor-pointer"
+                  disabled={!isValidHexColor(customColor)}
+                >
+                  Apply Custom Color
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

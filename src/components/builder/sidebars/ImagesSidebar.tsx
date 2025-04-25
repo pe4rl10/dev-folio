@@ -2,8 +2,9 @@ import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BiCopy } from "react-icons/bi";
 import { BsThreeDots } from "react-icons/bs";
-import { FaSearch, FaTrash } from "react-icons/fa";
-import { FiDownload, FiX } from "react-icons/fi";
+import { FaTrash } from "react-icons/fa";
+import { FiDownload, FiSearch, FiX } from "react-icons/fi";
+import { IoImageOutline } from "react-icons/io5";
 import { toast } from "react-toastify";
 import { useAuth } from "../../../context";
 import {
@@ -14,7 +15,6 @@ import {
 } from "../../../services/uploadedImages";
 import { toastStyles } from "../../../styles";
 import { ImagesLoading } from "../../common";
-import { IoImageOutline } from "react-icons/io5";
 
 interface ImagesSidebarProps {
   isOpen: boolean;
@@ -193,41 +193,49 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
       `}
     >
       <div className="h-full">
-        <div className="sticky top-0 bg-gray-100 dark:bg-gray-800 flex items-center justify-between px-4 py-3 shadow-3xl rounded-sm">
-          <div className="flex items-center space-x-3">
-            <IoImageOutline className="text-indigo-600 dark:text-indigo-400" size={28} />
-            <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
-              Uploaded Images 
-            </h2>
+        <div className="sticky top-0 bg-white dark:bg-gray-800 px-4 shadow-3xl rounded-sm">
+          <div className="flex items-center justify-between w-full py-3">
+            <div className="flex items-center space-x-3">
+              <IoImageOutline
+                className="text-indigo-600 dark:text-indigo-400"
+                size={28}
+              />
+              <h2 className="text-xl font-montserrat font-bold text-gray-800 dark:text-white">
+                Uploaded Images
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
+              aria-label="Close sidebar"
+            >
+              <FiX size={24} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
-            aria-label="Close sidebar"
-          >
-            <FiX size={24} />
-          </button>
+          {uploadedImages.length !== 0 && !loadingImages && (
+            <div className="relative z-10 bg-white dark:bg-gray-800 pb-4">
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-2 text-gray-500 dark:text-gray-400">
+                  <FiSearch size={16} />
+                </span>
+                <input
+                  type="text"
+                  placeholder="Search images by name..."
+                  className="w-full pl-8 pr-2 py-2 rounded-md bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-600"
+                  value={searchImage}
+                  onChange={(e) => setSearchImage(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
         </div>
+
         <div
           className={`h-full overflow-y-auto pt-3 p-2 ${
             loadingImages ? "" : "lg:pb-32"
           }`}
         >
-          {uploadedImages.length !== 0 && !loadingImages && (
-            <div className="group flex flex-row mb-4 font-proxima-nova focus-within:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-500 border border-gray-300 focus-within:border-blue-300 dark:border-gray-600 dark:focus-within:bg-gray-700 focus-within:z-10 rounded-md shadow-md transition-all duration-200">
-              <div className="flex flex-col justify-center items-center p-4 rounded-s-md group-focus-within:bg-gray-200 dark:group-focus-within:bg-gray-800 transition-all duration-200">
-                <FaSearch />
-              </div>
-              <input
-                type="text"
-                placeholder="Search images by name..."
-                value={searchImage}
-                onChange={(e) => setSearchImage(e.target.value)}
-                className="bg-white w-full px-3 py-2 rounded-y-md rounded-r-md focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700 transition-all duration-200 text-gray-900 placeholder-gray-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
-              />
-            </div>
-          )}
           <div className="mb-4">
             <input
               type="file"

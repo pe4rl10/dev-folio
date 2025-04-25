@@ -1,10 +1,11 @@
 import Editor from "@monaco-editor/react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import { emmetCSS, emmetHTML } from "emmet-monaco-es";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 // @ts-expect-error - Monaco types are complex and handled by @monaco-editor/react
 import * as monaco from "monaco-editor";
 import { CiSaveUp2 } from "react-icons/ci";
 import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiMaximize, FiMinimize } from "react-icons/fi";
+import { MdComputer, MdSmartphone, MdTabletMac } from "react-icons/md";
 import {
   ImperativePanelHandle,
   Panel,
@@ -12,10 +13,9 @@ import {
   PanelResizeHandle,
 } from "react-resizable-panels";
 import { useTheme } from "../../context";
-import { useScrollPosition, useMediaQuery } from "../../hooks";
+import { useMediaQuery } from "../../hooks";
 import { DesignEditorProps } from "../../types";
 import { Modal, Tooltip } from "../common";
-import { MdComputer, MdSmartphone, MdTabletMac } from "react-icons/md";
 
 // Extend Window interface for Monaco
 declare global {
@@ -102,11 +102,6 @@ const DesignEditor = ({
   const { theme, toggleTheme } = useTheme();
   const [isDarkMode, setIsDarkMode] = useState(theme === "dark");
 
-  // Track scroll position for the preview panel
-  const previewScrollPosition = useScrollPosition(
-    previewRef as React.RefObject<HTMLElement>
-  );
-
   useEffect(() => {
     if (isMobile) {
       // Set the editor to be maximized on mobile
@@ -118,11 +113,6 @@ const DesignEditor = ({
       }
     }
   }, [isMobile]);
-
-  // Log scroll positions (optional, for debugging)
-  useEffect(() => {
-    console.log("Preview scroll position:", previewScrollPosition);
-  }, [previewScrollPosition]);
 
   useEffect(() => {
     if (theme === "dark") {
@@ -177,22 +167,6 @@ const DesignEditor = ({
     editorRef.current = editor;
     emmetHTML(window.monaco);
     emmetCSS(window.monaco);
-    // setIsEditorReady(true);
-
-    // Set up scroll tracking for the editor
-    const editorDom = editor.getDomNode();
-    if (editorDom) {
-      editorDom.addEventListener(
-        "scroll",
-        () => {
-          console.log("Editor scroll position:", {
-            x: editorDom.scrollLeft,
-            y: editorDom.scrollTop,
-          });
-        },
-        { passive: true }
-      );
-    }
   };
 
   // Toggle functions for the panels
@@ -373,7 +347,9 @@ const DesignEditor = ({
     document.addEventListener("fullscreenchange", handleFullScreenChange);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      restoreNavbar();
+      if (isFullScreen) {
+        restoreNavbar();
+      }
       document.removeEventListener("fullscreenchange", handleFullScreenChange);
       window.removeEventListener("keydown", handleKeyDown);
     };

@@ -112,13 +112,9 @@ export const deleteTemplateImage = async (imageUrl: string): Promise<boolean> =>
       return false;
     }
     
-    console.log('Attempting to delete template image:', imageUrl);
-    
     // Extract the file path from the URL
     const urlParts = imageUrl.split('/');
     const fileName = urlParts[urlParts.length - 1];
-    
-    console.log('Extracted filename:', fileName);
     
     if (!fileName) {
       console.error('Could not extract filename from URL:', imageUrl);
@@ -126,7 +122,7 @@ export const deleteTemplateImage = async (imageUrl: string): Promise<boolean> =>
     }
     
     // Delete the file from storage
-    const { error, data } = await supabase.storage
+    const { error } = await supabase.storage
       .from(Buckets.TEMPLATE_BUCKET)
       .remove([decodeURIComponent(fileName)]);
 
@@ -134,8 +130,6 @@ export const deleteTemplateImage = async (imageUrl: string): Promise<boolean> =>
       console.error('Error deleting template image:', error.message);
       return false;
     }
-    
-    console.log('Template image deleted successfully, response:', data);
     return true;
   } catch (error) {
     console.error('Error in delete template image function:', error);

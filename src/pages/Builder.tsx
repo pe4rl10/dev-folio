@@ -362,7 +362,6 @@ const Builder = () => {
       try {
         const canvas = await html2canvas(iframeDocument.body, options);
         const dataUrl = canvas.toDataURL("image/png", 1.0);
-        console.log("Generated image URL:", dataUrl);
         setPreviewImage(dataUrl); // Set the preview image state
       } catch (error) {
         console.error("Error during canvas creation:", error);
@@ -416,6 +415,12 @@ const Builder = () => {
     // Validate template name
     if (!templateNewName.trim()) {
       setTemplateNameError("Please enter a template name");
+      return;
+    }
+    
+    // Check if template name already exists
+    if (templates.some(template => template.name.toLowerCase() === templateNewName.toLowerCase())) {
+      setTemplateNameError("A template with this name already exists");
       return;
     }
 
@@ -805,8 +810,17 @@ const Builder = () => {
                       type="text"
                       value={templateNewName}
                       onChange={(e) => {
-                        setTemplateNewName(e.target.value);
-                        setTemplateNameError("");
+                        const newName = e.target.value;
+                        setTemplateNewName(newName);
+                        
+                        // Validate against existing template names
+                        if (newName.trim() === "") {
+                          setTemplateNameError("Please enter a template name");
+                        } else if (templates.some(template => template.name.toLowerCase() === newName.toLowerCase())) {
+                          setTemplateNameError("A template with this name already exists");
+                        } else {
+                          setTemplateNameError("");
+                        }
                       }}
                       placeholder="Enter a new template name"
                       className={`w-full px-3 py-2 border bg-gray-50 text-gray-900 ${

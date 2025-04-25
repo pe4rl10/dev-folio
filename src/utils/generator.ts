@@ -15,9 +15,6 @@ export const generateHTML = (
       if (!design) return '';
 
       // const formattedName = section.name.toLowerCase().replace(/\s+/g, '-');
-      
-      // Clean each section's HTML separately
-      console.log(design.html);
       const cleanedSectionHTML = cleanHTMLForExport(design.html);
       
       // Ensure proper indentation of section content by adding 4 spaces to each line

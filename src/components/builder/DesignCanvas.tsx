@@ -154,7 +154,6 @@ const DesignCanvas = ({
 
     // Cleanup function to remove editability when component unmounts
     return () => {
-      console.log('removing editability');
       Object.keys(currentRefs).forEach(key => {
         const container = currentRefs[key];
         if (container) {

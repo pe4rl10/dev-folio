@@ -76,7 +76,7 @@ export interface ColorPalette {
   values: string[];
 }
 
-export type QuickActionId = 'white' | 'black' | 'remove';
+export type QuickActionId = 'white' | 'black' | 'remove' | 'transparent';
 
 export interface QuickAction {
   id: QuickActionId;
@@ -137,4 +137,12 @@ export interface Hint {
   title: string;
   content: React.ReactNode;
   keywords: string[];
+}
+
+// Added type for RGBA color
+export interface RGBAColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
 }

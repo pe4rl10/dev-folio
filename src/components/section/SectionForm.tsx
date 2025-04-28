@@ -11,7 +11,7 @@ interface SectionFormProps {
 const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }: SectionFormProps) => {
   const [name, setName] = useState('');
   const [order, setOrder] = useState(0);
-  const [active, setActive] = useState(true);
+  const [active] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isVisible, setIsVisible] = useState(false);
 
@@ -20,6 +20,16 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
     const timer = setTimeout(() => setIsVisible(true), 50);
     return () => clearTimeout(timer);
   }, []);
+  
+  // Calculate default order based on existing sections
+  useEffect(() => {
+    if (existingSections.length > 0) {
+      const maxOrder = Math.max(...existingSections.map(section => section.order));
+      setOrder(maxOrder + 1);
+    } else {
+      setOrder(1);
+    }
+  }, [existingSections]);
   
   // Handle autofill styling for dark mode
   useEffect(() => {
@@ -64,16 +74,6 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
       // Check if name contains spaces, special characters, or numbers
       if (/[\s\W\d]/.test(name)) {
         newErrors.name = 'Name cannot contain spaces, special characters, or numbers';
-      }
-    }
-    
-    if (order < 0) {
-      newErrors.order = 'Order must be a positive number';
-    } else {
-      // Check if order is unique
-      const isDuplicateOrder = existingSections.some(section => section.order === order);
-      if (isDuplicateOrder) {
-        newErrors.order = 'Order must be unique. This order is already in use.';
       }
     }
     
@@ -128,46 +128,6 @@ const SectionForm = ({ onSubmit, onCancel, isSubmitting, existingSections = [] }
               {errors.name}
             </p>
           )}
-        </div>
-        
-        <div>
-          <label 
-            htmlFor="order" 
-            className="block mb-1 font-proxima-nova text-lg text-gray-700 dark:text-gray-200"
-          >
-            Order
-          </label>
-          <input
-            id="order"
-            type="number"
-            value={order}
-            onChange={(e) => setOrder(parseInt(e.target.value) || 0)}
-            className={inputClasses}
-            min="0"
-          />
-          {errors.order && (
-            <p 
-              className="mt-1 text-sm text-red-500"
-            >
-              {errors.order}
-            </p>
-          )}
-        </div>
-        
-        <div className="flex items-center">
-          <input
-            id="active"
-            type="checkbox"
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 transition-colors duration-200"
-          />
-          <label 
-            htmlFor="active" 
-            className="ml-2 font-proxima-nova text-lg text-gray-700 dark:text-gray-200"
-          >
-            Active
-          </label>
         </div>
       </div>
       

@@ -198,4 +198,30 @@ export const deleteSection = async (sectionId: number): Promise<void> => {
     console.error("Error deleting section:", error);
     throw error;
   }
+};
+
+// Update multiple sections at once (used for reordering)
+export const updateSectionsOrder = async (updatedSections: Section[]): Promise<void> => {
+  try {
+    const userId = getCurrentUserId();
+    const sectionsRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    
+    // Get existing sections
+    const userSections = await getUserSectionsDoc(userId);
+    
+    // Update only the order property of matching sections
+    const finalSections = userSections.map((section: Section) => {
+      const updatedSection = updatedSections.find(s => s.id === section.id);
+      if (updatedSection) {
+        return { ...section, order: updatedSection.order };
+      }
+      return section;
+    });
+    
+    // Update the sections document
+    await updateDoc(sectionsRef, { sections: finalSections });
+  } catch (error) {
+    console.error("Error updating sections order:", error);
+    throw error;
+  }
 }; 

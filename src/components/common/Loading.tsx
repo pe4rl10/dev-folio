@@ -6,7 +6,7 @@ const Loading = ({
   message = 'Loading...'
 } : LoadingProps) => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-50px)]">
       <div className="animate-spin text-blue-600 mb-4">
         <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>

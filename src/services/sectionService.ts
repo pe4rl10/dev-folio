@@ -1,58 +1,61 @@
 import { 
-  collection, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
   doc, 
-  getDocs, 
-  query, 
-  orderBy,
   getDoc,
-  setDoc
+  setDoc,
+  updateDoc
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { Collections, CounterCollections } from './collections';
+import { Collections } from './collections';
 import { Section } from '../types';
+import { getAuth } from 'firebase/auth';
+import { DEFAULT_SECTIONS } from '../constants';
 
-// Get the next ID from a counter document or by checking the collection
-const getNextId = async (): Promise<number> => {
+// Helper to get the current user ID
+const getCurrentUserId = (): string => {
+  const auth = getAuth();
+  const user = auth.currentUser;
+  if (!user) throw new Error('No authenticated user found');
+  return user.uid;
+};
+
+// Initialize sections for a new user during registration
+// This should be called in the user registration flow
+export const initializeUserSections = async (userId: string): Promise<void> => {
   try {
-    // First, check if there are any documents in the collection
-    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
-    const docsQuery = query(sectionsCollection);
-    const snapshot = await getDocs(docsQuery);
+    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    const sectionDoc = await getDoc(sectionRef);
     
-    // If collection is empty, start from 1
-    if (snapshot.empty) {
-      // Reset the counter to 1
-      const counterRef = doc(db, CounterCollections.SECTIONS_COUNTER);
-      await setDoc(counterRef, { currentId: 1 }, { merge: true });
-      return 1;
+    // Only initialize if the document doesn't exist
+    if (!sectionDoc.exists()) {
+      // Create default sections with IDs
+      const defaultSections = DEFAULT_SECTIONS.map((section, index) => ({
+        ...section,
+        id: index + 1
+      }));
+      
+      // Create the user's section document with default sections
+      await setDoc(sectionRef, { sections: defaultSections });
     }
-    
-    // If collection has documents, use the counter
-    const counterRef = doc(db, CounterCollections.SECTIONS_COUNTER);
-    const counterSnap = await getDoc(counterRef);
-    
-    let nextId = 1; // Default to 1
-    
-    if (counterSnap.exists()) {
-      // Get current counter value
-      const data = counterSnap.data();
-      nextId = (data.currentId || 0) + 1;
-    }
-    
-    // Update the counter with the new value
-    await setDoc(counterRef, { currentId: nextId }, { merge: true });
-    return nextId;
   } catch (error) {
-    console.error("Error getting next ID:", error);
+    console.error("Error initializing user sections:", error);
     throw error;
   }
 };
 
+// Get user sections document - doesn't create if missing
+const getUserSectionsDoc = async (userId: string): Promise<Section[]> => {
+  const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+  const sectionDoc = await getDoc(sectionRef);
+  
+  if (!sectionDoc.exists()) {
+    return [];
+  }
+  
+  return sectionDoc.data().sections || [];
+};
+
 // Create a new section
-export const createSection = async (sectionData: Omit<Section, 'id' | 'docId'>): Promise<Section> => {
+export const createSection = async (sectionData: Omit<Section, 'id'>): Promise<Section> => {
   try {
     // Validate section name
     if (!sectionData.name.trim()) {
@@ -69,55 +72,59 @@ export const createSection = async (sectionData: Omit<Section, 'id' | 'docId'>):
       throw new Error('Section name cannot contain spaces, special characters, or numbers');
     }
     
+    const userId = getCurrentUserId();
+    const sectionsRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    
+    // Get existing sections
+    const userSections = await getUserSectionsDoc(userId);
+    
     // Check if order is unique
-    const existingSections = await getSections();
-    const isDuplicateOrder = existingSections.some(section => section.order === sectionData.order);
+    const isDuplicateOrder = userSections.some((section: Section) => section.order === sectionData.order);
     if (isDuplicateOrder) {
       throw new Error('Section order must be unique');
     }
     
-    // Get the next ID
-    const nextId = await getNextId();
+    // Find the next ID
+    const nextId = userSections.length > 0 
+      ? Math.max(...userSections.map((section: Section) => section.id)) + 1 
+      : 1;
     
-    // Add the new section with the auto-incremented id
-    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
-    const docRef = await addDoc(sectionsCollection, {
+    const newSection: Section = {
       ...sectionData,
       id: nextId
+    };
+    
+    // Add the new section to the array
+    await updateDoc(sectionsRef, {
+      sections: [...userSections, newSection]
     });
     
-    return {
-      ...sectionData,
-      id: nextId,
-      docId: docRef.id
-    };
+    return newSection;
   } catch (error) {
     console.error("Error creating section:", error);
     throw error;
   }
 };
 
-// Get all sections
+// Get all sections for the current user
 export const getSections = async (): Promise<Section[]> => {
   try {
-    const sectionsCollection = collection(db, Collections.SECTIONS_COLLECTION);
-    const q = query(
-      sectionsCollection, 
-      orderBy('id', 'asc')
-    );
+    const userId = getCurrentUserId();
+    const sections = await getUserSectionsDoc(userId);
     
-    const querySnapshot = await getDocs(q);
+    // If no sections are found, it might be due to missing initialization
+    // This is a fallback for existing users who haven't had sections initialized
+    if (sections.length === 0) {
+      const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+      const sectionDoc = await getDoc(sectionRef);
+      
+      // Only initialize if the document doesn't exist
+      if (!sectionDoc.exists()) {
+        await initializeUserSections(userId);
+        return await getUserSectionsDoc(userId);
+      }
+    }
     
-    const sections = querySnapshot.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: Number(data.id), // Convert to number
-        name: data.name,
-        active: data.active,
-        order: data.order,
-        docId: doc.id
-      };
-    });
     return sections;
   } catch (error) {
     console.error("Error getting sections:", error);
@@ -126,7 +133,7 @@ export const getSections = async (): Promise<Section[]> => {
 };
 
 // Update a section
-export const updateSection = async (docId: string, sectionData: Partial<Omit<Section, 'id' | 'docId'>>): Promise<void> => {
+export const updateSection = async (sectionId: number, sectionData: Partial<Omit<Section, 'id'>>): Promise<void> => {
   try {
     // Validate section name if provided
     if (sectionData.name !== undefined) {
@@ -145,20 +152,29 @@ export const updateSection = async (docId: string, sectionData: Partial<Omit<Sec
       }
     }
     
+    const userId = getCurrentUserId();
+    const sectionsRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    
+    // Get existing sections
+    const userSections = await getUserSectionsDoc(userId);
+    
     // Check if order is unique if provided
     if (sectionData.order !== undefined) {
-      const existingSections = await getSections();
-      const isDuplicateOrder = existingSections
-        .filter(section => section.docId !== docId) // Exclude current section
-        .some(section => section.order === sectionData.order);
+      const isDuplicateOrder = userSections
+        .filter((section: Section) => section.id !== sectionId)
+        .some((section: Section) => section.order === sectionData.order);
       
       if (isDuplicateOrder) {
         throw new Error('Section order must be unique');
       }
     }
     
-    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, docId);
-    await updateDoc(sectionRef, sectionData);
+    // Update the section in the array
+    const updatedSections = userSections.map((section: Section) => 
+      section.id === sectionId ? { ...section, ...sectionData } : section
+    );
+    
+    await updateDoc(sectionsRef, { sections: updatedSections });
   } catch (error) {
     console.error("Error updating section:", error);
     throw error;
@@ -166,10 +182,18 @@ export const updateSection = async (docId: string, sectionData: Partial<Omit<Sec
 };
 
 // Delete a section
-export const deleteSection = async (docId: string): Promise<void> => {
+export const deleteSection = async (sectionId: number): Promise<void> => {
   try {
-    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, docId);
-    await deleteDoc(sectionRef);
+    const userId = getCurrentUserId();
+    const sectionsRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    
+    // Get existing sections
+    const userSections = await getUserSectionsDoc(userId);
+    
+    // Remove the section from the array
+    const updatedSections = userSections.filter((section: Section) => section.id !== sectionId);
+    
+    await updateDoc(sectionsRef, { sections: updatedSections });
   } catch (error) {
     console.error("Error deleting section:", error);
     throw error;

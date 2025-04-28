@@ -14,13 +14,13 @@ import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
 import { saveCanvasDesigns } from "../services";
 import { toastStyles } from "../styles";
-import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
+import { CanvasDesigns, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
-  const { designs, isLoading: designsLoading } = useDesigns();
+  const { designs, isLoading: designsLoading, getDesignsBySectionName } = useDesigns();
   const { templates, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -176,12 +176,6 @@ const Builder = () => {
     }
   }, [sections, searchParams]);
 
-  const getDesignsBySectionId = (sectionId: number): Design[] => {
-    return designs.filter(
-      (design) => design.active && design.pageSection.id === sectionId
-    );
-  };
-
   const handleDragEnd = (result: DropResult) => {
     const { source, destination } = result;
 
@@ -200,7 +194,7 @@ const Builder = () => {
       if (!sectionWithName) return;
 
       const designIndex = source.index;
-      const sectionDesigns = getDesignsBySectionId(sectionWithName.id);
+      const sectionDesigns = getDesignsBySectionName(sectionWithName.name);
 
       // If destination is a canvas dropzone (starts with 'canvas-')
       if (destId.startsWith("canvas-")) {
@@ -633,7 +627,6 @@ const Builder = () => {
               hintsSidebarOpen={hintsSidebarOpen}
               globalScript={globalScript}
               globalStyles={globalStyles}
-              getDesignsBySectionId={getDesignsBySectionId}
               onToggleHintsSidebar={() => {
                 setHintsSidebarOpen(!hintsSidebarOpen);
                 if (!hintsSidebarOpen) {

@@ -55,6 +55,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setCurrentUser
   }), [currentUser, loading]);
 
+  // Make the AuthContext instance globally available for direct updates
+  useEffect(() => {
+    (window as any).__AUTH_CONTEXT__ = { setCurrentUser };
+    return () => {
+      delete (window as any).__AUTH_CONTEXT__;
+    };
+  }, []);
+
   return (
     <AuthContext value={value}>
       {!loading && children}

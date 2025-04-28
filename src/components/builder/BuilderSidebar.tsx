@@ -1,5 +1,5 @@
-import { Section, Design } from "../../types";
-import { PermanentSidebar, DesignsSidebar, ImagesSidebar, ScriptSidebar, StyleSidebar, HintsSidebar } from "./sidebars";
+import { Section } from "../../types";
+import { DesignsSidebar, HintsSidebar, ImagesSidebar, PermanentSidebar, ScriptSidebar, StyleSidebar } from "./sidebars";
 
 interface DesignSidebarProps {
   activeSections: Section[];
@@ -10,7 +10,6 @@ interface DesignSidebarProps {
   hintsSidebarOpen: boolean;
   globalScript: string;
   globalStyles: string;
-  getDesignsBySectionId: (sectionId: number) => Design[];
   onToggleSidebar: () => void;
   onToggleImagesSidebar: () => void;
   onToggleScriptSidebar: () => void;
@@ -30,7 +29,6 @@ const BuilderSidebar = ({
   hintsSidebarOpen,
   globalScript,
   globalStyles,
-  getDesignsBySectionId,
   onToggleSidebar,
   onToggleImagesSidebar,
   onToggleScriptSidebar,
@@ -101,7 +99,6 @@ const BuilderSidebar = ({
         onClose={onToggleSidebar}
         isMobile={isMobile}
         activeSections={activeSections}
-        getDesignsBySectionId={getDesignsBySectionId}
       />
     </div>
   );

@@ -1,6 +1,7 @@
-import React, { createContext, ReactNode, use, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { createDesign, deleteDesign, getDesigns, updateDesign } from '../services';
 import { Design } from '../types';
+import { useAuth } from './AuthContext';
 
 interface DesignContextType {
   designs: Design[];
@@ -10,7 +11,7 @@ interface DesignContextType {
   addDesign: (designData: Omit<Design, 'id' | 'docId'>) => Promise<Design>;
   updateDesignById: (docId: string, data: Partial<Omit<Design, 'id' | 'docId'>>) => Promise<void>;
   deleteDesignById: (docId: string) => Promise<void>;
-  getDesignsBySectionId: (sectionId: number) => Design[];
+  getDesignsBySectionName: (sectionName: string) => Design[];
 }
 
 const DesignContext = createContext<DesignContextType | undefined>(undefined);
@@ -28,6 +29,7 @@ interface DesignProviderProps {
 }
 
 export const DesignProvider = ({ children }: DesignProviderProps) => {
+  const { currentUser } = useAuth();
   const [designs, setDesigns] = useState<Design[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,8 +49,15 @@ export const DesignProvider = ({ children }: DesignProviderProps) => {
   };
 
   useEffect(() => {
-    fetchDesigns();
-  }, []);
+    // Only fetch designs if user is authenticated
+    if (currentUser) {
+      fetchDesigns();
+    } else {
+      // Reset state when not authenticated
+      setDesigns([]);
+      setIsLoading(false);
+    }
+  }, [currentUser]);
 
   const refreshDesigns = useCallback(async () => {
     await fetchDesigns();
@@ -102,8 +111,8 @@ export const DesignProvider = ({ children }: DesignProviderProps) => {
     }
   }, []);
 
-  const getDesignsBySectionId = useCallback((sectionId: number): Design[] => {
-    return designs.filter(design => design.pageSection.id === sectionId);
+  const getDesignsBySectionName = useCallback((sectionName: string): Design[] => {
+    return designs.filter(design => design.pageSection.name === sectionName);
   }, [designs]);
 
   const value = useMemo(() => ({
@@ -114,8 +123,8 @@ export const DesignProvider = ({ children }: DesignProviderProps) => {
     addDesign,
     updateDesignById,
     deleteDesignById,
-    getDesignsBySectionId
-  }), [designs, isLoading, error, refreshDesigns, addDesign, updateDesignById, deleteDesignById, getDesignsBySectionId]);
+    getDesignsBySectionName
+  }), [designs, isLoading, error, refreshDesigns, addDesign, updateDesignById, deleteDesignById, getDesignsBySectionName]);
 
   return (
     <DesignContext value={value}>

@@ -1,15 +1,16 @@
-import React, { ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { createSection, deleteSection, getSections, updateSection } from '../services';
 import { Section } from '../types';
+import { useAuth } from './AuthContext';
 
 interface SectionContextType {
   sections: Section[];
   isLoading: boolean;
   error: string | null;
   refreshSections: () => Promise<void>;
-  addSection: (sectionData: Omit<Section, 'id' | 'docId'>) => Promise<Section>;
-  updateSectionById: (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => Promise<void>;
-  deleteSectionById: (docId: string) => Promise<void>;
+  addSection: (sectionData: Omit<Section, 'id'>) => Promise<Section>;
+  updateSectionById: (id: number, data: Partial<Omit<Section, 'id'>>) => Promise<void>;
+  deleteSectionById: (id: number) => Promise<void>;
 }
 
 const SectionContext = createContext<SectionContextType | undefined>(undefined);
@@ -27,6 +28,7 @@ interface SectionProviderProps {
 }
 
 export const SectionProvider = ({ children }: SectionProviderProps) => {
+  const { currentUser } = useAuth();
   const [sections, setSections] = useState<Section[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,14 +48,19 @@ export const SectionProvider = ({ children }: SectionProviderProps) => {
   };
 
   useEffect(() => {
-    fetchSections();
-  }, []);
+    if (currentUser) {
+      fetchSections();
+    } else {
+      setSections([]);
+      setIsLoading(false);
+    }
+  }, [currentUser]);
 
   const refreshSections = useCallback(async () => {
     await fetchSections();
   }, []);
 
-  const addSection = useCallback(async (sectionData: Omit<Section, 'id' | 'docId'>) => {
+  const addSection = useCallback(async (sectionData: Omit<Section, 'id'>) => {
     try {
       const newSection = await createSection(sectionData);
       setSections(prevSections => [...prevSections, newSection]);
@@ -65,12 +72,12 @@ export const SectionProvider = ({ children }: SectionProviderProps) => {
     }
   }, []);
 
-  const updateSectionById = useCallback(async (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
+  const updateSectionById = useCallback(async (id: number, data: Partial<Omit<Section, 'id'>>) => {
     try {
-      await updateSection(docId, data);
+      await updateSection(id, data);
       setSections(prevSections => 
         prevSections.map(section => 
-          section.docId === docId ? { ...section, ...data } : section
+          section.id === id ? { ...section, ...data } : section
         )
       );
     } catch (err) {
@@ -80,10 +87,10 @@ export const SectionProvider = ({ children }: SectionProviderProps) => {
     }
   }, []);
 
-  const deleteSectionById = useCallback(async (docId: string) => {
+  const deleteSectionById = useCallback(async (id: number) => {
     try {
-      await deleteSection(docId);
-      setSections(prevSections => prevSections.filter(section => section.docId !== docId));
+      await deleteSection(id);
+      setSections(prevSections => prevSections.filter(section => section.id !== id));
     } catch (err) {
       console.error('Failed to delete section:', err);
       setError('Failed to delete section. Please try again.');

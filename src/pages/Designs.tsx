@@ -12,7 +12,7 @@ const Designs = () => {
   const {
     designs,
     isLoading: designsLoading,
-    getDesignsBySectionId,
+    getDesignsBySectionName,
   } = useDesigns();
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -37,8 +37,7 @@ const Designs = () => {
     if (activeTab === "all") {
       result = designs;
     } else {
-      const sectionId = Number(activeTab);
-      result = getDesignsBySectionId(sectionId);
+      result = getDesignsBySectionName(getActiveTabName());
     }
 
     // Filter by search query if it exists
@@ -50,7 +49,7 @@ const Designs = () => {
 
     setFilteredDesigns(result);
     
-  }, [activeTab, designs, getDesignsBySectionId, searchQuery]);
+  }, [activeTab, designs, getDesignsBySectionName, searchQuery]);
 
   // Separate effect to only refresh animations when tab or search changes
   useEffect(() => {

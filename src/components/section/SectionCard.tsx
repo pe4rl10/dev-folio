@@ -7,8 +7,8 @@ import { Modal, Tooltip } from '../common';
 
 interface SectionCardProps {
   section: Section;
-  onDelete: (docId: string) => void;
-  onUpdate: (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => void;
+  onDelete: (id: number) => void;
+  onUpdate: (id: number, data: Partial<Omit<Section, 'id'>>) => void;
   animationDelay?: number;
   existingSections?: Section[];
 }
@@ -29,8 +29,8 @@ const SectionCard = ({
 
   const handleToggleActive = async () => {
     try {
-      await updateSection(section.docId!, { active: !section.active });
-      onUpdate(section.docId!, { active: !section.active });
+      await updateSection(section.id, { active: !section.active });
+      onUpdate(section.id, { active: !section.active });
     } catch (error) {
       console.error('Failed to update section:', error);
     }
@@ -39,8 +39,8 @@ const SectionCard = ({
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      await deleteSection(section.docId!);
-      onDelete(section.docId!);
+      await deleteSection(section.id);
+      onDelete(section.id);
     } catch (error) {
       console.error('Failed to delete section:', error);
       setIsDeleting(false);
@@ -83,7 +83,7 @@ const SectionCard = ({
     } else {
       // Check if order is unique (excluding current section)
       const isDuplicateOrder = existingSections
-        .filter(s => s.docId !== section.docId)
+        .filter(s => s.id !== section.id)
         .some(s => s.order === editOrder);
       
       if (isDuplicateOrder) {
@@ -106,8 +106,8 @@ const SectionCard = ({
         order: editOrder
       };
       
-      await updateSection(section.docId!, updates);
-      onUpdate(section.docId!, updates);
+      await updateSection(section.id, updates);
+      onUpdate(section.id, updates);
       setIsEditing(false);
     } catch (error) {
       console.error('Failed to update section:', error);

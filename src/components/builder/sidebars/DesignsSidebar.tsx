@@ -5,24 +5,24 @@ import { FaChevronDown, FaGripVertical } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
 import { PiPalette } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
-import { Design, Section } from "../../../types";
+import { Section } from "../../../types";
+import { useDesigns } from "../../../context/DesignContext";
 
 interface DesignsSidebarProps {
   isOpen: boolean;
   onClose: () => void;
   isMobile: boolean;
   activeSections: Section[];
-  getDesignsBySectionId: (sectionId: number) => Design[];
 }
 
 const DesignsSidebar = ({
   isOpen,
   onClose,
   isMobile,
-  activeSections,
-  getDesignsBySectionId,
+  activeSections
 }: DesignsSidebarProps) => {
   const navigate = useNavigate();
+  const { getDesignsBySectionName } = useDesigns();
   const initializedRef = useRef<Record<number, boolean>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<number, boolean>>({});
 
@@ -115,12 +115,12 @@ const DesignsSidebar = ({
         ) : (
           <div className="space-y-6">
             {activeSections.map((section) => {
-              const sectionDesigns = getDesignsBySectionId(section.id);
+              const sectionDesigns = getDesignsBySectionName(section.name);
               const collapsed = isCollapsed(section.id);
 
               return (
                 <div
-                  key={section.docId}
+                  key={section.id}
                   className={`bg-white dark:bg-gray-700 rounded-lg shadow transition-all duration-300 ease-in-out ${
                     collapsed ? "p-3 pb-1.5" : "p-4"
                   }`}

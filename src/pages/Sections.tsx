@@ -28,7 +28,7 @@ const Sections = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
-  const handleCreateSection = async (sectionData: Omit<Section, 'id' | 'docId'>) => {
+  const handleCreateSection = async (sectionData: Omit<Section, 'id'>) => {
     try {
       setIsSubmitting(true);
       
@@ -44,12 +44,12 @@ const Sections = () => {
     }
   };
 
-  const handleUpdateSection = (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => {
-    updateSectionById(docId, data);
+  const handleUpdateSection = (id: number, data: Partial<Omit<Section, 'id'>>) => {
+    updateSectionById(id, data);
   };
 
-  const handleDeleteSection = (docId: string) => {
-    deleteSectionById(docId);
+  const handleDeleteSection = (id: number) => {
+    deleteSectionById(id);
   };
 
   if (authLoading || sectionsLoading) {
@@ -60,7 +60,7 @@ const Sections = () => {
     <>
       <title>Sections - Portfolio Builder</title>
       <meta name="description" content="Sections is a place where you can manage different sections of your portfolio" />
-      <div className="min-h-[91dvh] mt-14 overflow-y-auto">
+      <div className="min-h-[91vh] mt-14 overflow-y-auto">
         <div className="max-container padding-x pt-8 max-md:pb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 sm:gap-0">
             <h1 className="text-2xl sm:text-3xl font-montserrat font-bold text-gray-800 dark:text-white">
@@ -99,7 +99,7 @@ const Sections = () => {
             <div key={refreshKey} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {sections.sort((a, b) => a.order - b.order).map((section, index) => (
                 <SectionCard
-                  key={section.docId}
+                  key={section.id}
                   section={section}
                   onDelete={handleDeleteSection}
                   onUpdate={handleUpdateSection}

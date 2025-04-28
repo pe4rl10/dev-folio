@@ -2,7 +2,7 @@ import { useState, FormEvent, useEffect } from 'react';
 import { Section } from '../../types';
 
 interface SectionFormProps {
-  onSubmit: (sectionData: Omit<Section, 'id' | 'docId'>) => void;
+  onSubmit: (sectionData: Omit<Section, 'id'>) => void;
   onCancel: () => void;
   isSubmitting: boolean;
   existingSections?: Section[];

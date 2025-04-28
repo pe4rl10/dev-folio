@@ -1,4 +1,4 @@
-import { ColorPalette, QuickAction } from "../types";
+import { ColorPalette, QuickAction, Section } from "../types";
 
 export * from './ReactNodeConstants';
 
@@ -68,3 +68,32 @@ export const opacityValues : number[] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100
 // Border width options (in pixels)
 export const MAX_BORDER_WIDTH: number = 12;
 export const MIN_BORDER_WIDTH: number = 0;
+
+// Default sections for new users
+export const DEFAULT_SECTIONS: Omit<Section, 'id'>[] = [
+  {
+    name: "Navbar",
+    active: true,
+    order: 1,
+  },
+  {
+    name: "Hero",
+    active: true,
+    order: 2,
+  },
+  {
+    name: "About",
+    active: true,
+    order: 3,
+  },
+  {
+    name: "Contact",
+    active: true,
+    order: 4,
+  },
+  {
+    name: "Footer",
+    active: true,
+    order: 5,
+  }
+];

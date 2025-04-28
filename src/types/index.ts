@@ -10,7 +10,6 @@ export interface Section {
   name: string;
   active: boolean;
   order: number;
-  docId?: string; // Firebase document ID (optional, for internal use)
 }
 
 export interface Design {

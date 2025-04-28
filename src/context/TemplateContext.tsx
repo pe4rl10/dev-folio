@@ -60,8 +60,15 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    fetchTemplates();
-  }, []);
+    // Only fetch templates if user is authenticated
+    if (currentUser) {
+      fetchTemplates();
+    } else {
+      // Reset state when not authenticated
+      setTemplates([]);
+      setIsLoading(false);
+    }
+  }, [currentUser]);
 
   // Filter templates for the current user
   const userTemplates = templates.filter(

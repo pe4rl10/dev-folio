@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaFilter, FaSearch } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { DesignCard, Loading } from "../components";
 import { useAuth, useDesigns, useSections } from "../context";
 import { Design } from "../types";
@@ -15,6 +15,7 @@ const Designs = () => {
     getDesignsBySectionName,
   } = useDesigns();
   const navigate = useNavigate();
+  const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -30,6 +31,17 @@ const Designs = () => {
       navigate("/login");
     }
   }, [currentUser, authLoading, navigate]);
+
+  // Check location state for selected section
+  useEffect(() => {
+    const locationState = location.state as { selectedSection?: string } | null;
+    
+    if (locationState?.selectedSection) {
+      setActiveTab(locationState.selectedSection);
+      // Clear the state after using it to prevent it from persisting on refresh
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
 
   useEffect(() => {
     let result: Design[] = [];

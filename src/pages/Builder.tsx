@@ -14,21 +14,22 @@ import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
 import { saveCanvasDesigns } from "../services";
 import { toastStyles } from "../styles";
-import { CanvasDesigns, Design, Section, StoredTemplateDesign, Template } from "../types";
+import { CanvasDesigns, Section, StoredTemplateDesign, Template } from "../types";
 import { generateHTML, generateReactProjectZip, generateSimpleFilesZip } from "../utils";
 
 const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
-  const { designs, isLoading: designsLoading } = useDesigns();
+  const { designs, isLoading: designsLoading, getDesignsBySectionName } = useDesigns();
   const { templates, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const canvasRef = useRef<DesignCanvasRef>(null);
+  const canvasRef = useRef<DesignCanvasRef | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const [activeSections, setActiveSections] = useState<Section[]>([]);
+  const [modifiedActiveSections, setModifiedActiveSections] = useState<Section[]>([]);
   const [canvasDesigns, setCanvasDesigns] = useState<CanvasDesigns>({});
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [imagesSidebarOpen, setImagesSidebarOpen] = useState(false);
@@ -50,6 +51,7 @@ const Builder = () => {
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const [templateNewName, setTemplateNewName] = useState("");
   const [templateDescription, setTemplateDescription] = useState("");
+  const [hasSectionsOrderChanged, setHasSectionsOrderChanged] = useState(false);
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -96,6 +98,7 @@ const Builder = () => {
 
         // Set all sections as active sections
         setActiveSections(allSections);
+        setModifiedActiveSections(allSections);
 
         // Initialize canvas designs with null for all sections
         const loadedDesigns: CanvasDesigns = {};
@@ -166,6 +169,7 @@ const Builder = () => {
         .sort((a, b) => a.order - b.order);
 
       setActiveSections(filtered);
+      setModifiedActiveSections(filtered);
 
       // Initialize canvas designs with null for each section
       const initialCanvasDesigns: CanvasDesigns = {};
@@ -176,20 +180,42 @@ const Builder = () => {
     }
   }, [sections, searchParams]);
 
-  const getDesignsBySectionId = (sectionId: number): Design[] => {
-    return designs.filter(
-      (design) => design.active && design.pageSection.id === sectionId
-    );
-  };
-
   const handleDragEnd = (result: DropResult) => {
-    const { source, destination } = result;
+    const { source, destination, type } = result;
 
     // Dropped outside a valid dropzone
     if (!destination) return;
 
     const sourceId = source.droppableId;
     const destId = destination.droppableId;
+
+    // Handle section reordering
+    if (type === 'sections' && sourceId === 'sidebar-sections') {
+      const reorderedSections = [...modifiedActiveSections].sort((a, b) => a.order - b.order);
+      const [removed] = reorderedSections.splice(source.index, 1);
+      reorderedSections.splice(destination.index, 0, removed);
+      
+      // Update orders locally
+      const updatedSections = reorderedSections.map((section, index) => ({
+        ...section,
+        order: index + 1
+      }));
+      setHasSectionsOrderChanged(true);
+
+      // We're not immediately saving to the backend, that will happen when user confirms
+      setModifiedActiveSections(updatedSections);
+      // Ensure editability is preserved after reordering
+      if (canvasRef.current) {
+        // Use requestAnimationFrame to ensure DOM updates are complete
+        requestAnimationFrame(() => {
+          if (canvasRef.current) {
+            canvasRef.current.reapplyEditability();
+          }
+        });
+      }
+      
+      return;
+    } 
 
     // If source is from sidebar (starts with 'sidebar-')
     if (sourceId.startsWith("sidebar-")) {
@@ -200,7 +226,7 @@ const Builder = () => {
       if (!sectionWithName) return;
 
       const designIndex = source.index;
-      const sectionDesigns = getDesignsBySectionId(sectionWithName.id);
+      const sectionDesigns = getDesignsBySectionName(sectionWithName.name);
 
       // If destination is a canvas dropzone (starts with 'canvas-')
       if (destId.startsWith("canvas-")) {
@@ -214,6 +240,16 @@ const Builder = () => {
             ...prev,
             [canvasSectionName]: designToAdd,
           }));
+          
+          // Ensure editability is preserved after adding a design
+          if (canvasRef.current) {
+            // Use requestAnimationFrame to ensure DOM updates are complete
+            requestAnimationFrame(() => {
+              if (canvasRef.current) {
+                canvasRef.current.reapplyEditability();
+              }
+            });
+          }
         }
       }
     }
@@ -224,6 +260,16 @@ const Builder = () => {
       ...prev,
       [sectionName]: null,
     }));
+    
+    // Ensure editability is preserved after removing a design
+    if (canvasRef.current) {
+      // Use requestAnimationFrame to ensure DOM updates are complete
+      requestAnimationFrame(() => {
+        if (canvasRef.current) {
+          canvasRef.current.reapplyEditability();
+        }
+      });
+    }
   };
 
   const handleGenerateHTML = () => {
@@ -384,7 +430,7 @@ const Builder = () => {
     }
   };
 
-  const handleSaveDesigns = async () => {
+  const handleSaveDesigns = async (showToast: boolean = true) => {
     if (!currentUser) return;
 
     try {
@@ -392,13 +438,17 @@ const Builder = () => {
       const designsToSave = { ...canvasDesigns };
       // Save the designs
       await saveCanvasDesigns(currentUser.id, designsToSave, globalStyles, globalScript);
-      toast.success("Designs saved successfully!", toastStyles.success);
+      if (showToast) {
+        toast.success("Designs saved successfully!", toastStyles.success);
+      }
     } catch (error) {
       console.error("Error saving designs:", error);
-      toast.error(
-        "Failed to save designs. Please try again.",
-        toastStyles.error
-      );
+      if (showToast) {
+        toast.error(
+          "Failed to save designs. Please try again.",
+          toastStyles.error
+        );
+      }
     }
   };
 
@@ -613,7 +663,7 @@ const Builder = () => {
               {/* Use memoized canvas component to prevent re-renders */}
               <DesignCanvas
                 ref={canvasRef}
-                activeSections={activeSections}
+                activeSections={modifiedActiveSections}
                 canvasDesigns={canvasDesigns}
                 removeDesignFromCanvas={removeDesignFromCanvas}
                 setCanvasDesigns={setCanvasDesigns}
@@ -626,6 +676,8 @@ const Builder = () => {
             {/* Sidebar Component */}
             <BuilderSidebar
               activeSections={activeSections}
+              modifiedActiveSections={modifiedActiveSections}
+              setModifiedActiveSections={setModifiedActiveSections}
               sidebarOpen={sidebarOpen}
               imagesSidebarOpen={imagesSidebarOpen}
               scriptSidebarOpen={scriptSidebarOpen}
@@ -633,7 +685,11 @@ const Builder = () => {
               hintsSidebarOpen={hintsSidebarOpen}
               globalScript={globalScript}
               globalStyles={globalStyles}
-              getDesignsBySectionId={getDesignsBySectionId}
+              canvasRef={canvasRef}
+              hasSectionsOrderChanged={hasSectionsOrderChanged}
+              setHasSectionsOrderChanged={setHasSectionsOrderChanged}
+              saveDesigns={handleSaveDesigns}
+              canvasDesigns={canvasDesigns}
               onToggleHintsSidebar={() => {
                 setHintsSidebarOpen(!hintsSidebarOpen);
                 if (!hintsSidebarOpen) {
@@ -719,7 +775,7 @@ const Builder = () => {
                 <Tooltip content="Save your current design" direction="top">
                   <button
                     type="button"
-                    onClick={handleSaveDesigns}
+                    onClick={() => handleSaveDesigns()}
                     disabled={areAllSectionsInactive() || isCanvasBlank()}
                     className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
                       areAllSectionsInactive() || isCanvasBlank()

@@ -1,8 +1,12 @@
-import { Section, Design } from "../../types";
-import { PermanentSidebar, DesignsSidebar, ImagesSidebar, ScriptSidebar, StyleSidebar, HintsSidebar } from "./sidebars";
+import { Section, CanvasDesigns } from "../../types";
+import { DesignsSidebar, HintsSidebar, ImagesSidebar, PermanentSidebar, ScriptSidebar, StyleSidebar } from "./sidebars";
+import { DesignCanvasRef } from "./DesignCanvas";
+import { RefObject } from "react";
 
 interface DesignSidebarProps {
   activeSections: Section[];
+  modifiedActiveSections: Section[];
+  setModifiedActiveSections: (sections: Section[]) => void;
   sidebarOpen: boolean;
   imagesSidebarOpen: boolean;
   scriptSidebarOpen: boolean;
@@ -10,7 +14,9 @@ interface DesignSidebarProps {
   hintsSidebarOpen: boolean;
   globalScript: string;
   globalStyles: string;
-  getDesignsBySectionId: (sectionId: number) => Design[];
+  hasSectionsOrderChanged: boolean;
+  setHasSectionsOrderChanged: (hasSectionsOrderChanged: boolean) => void;
+  saveDesigns: (showToast?: boolean) => void;
   onToggleSidebar: () => void;
   onToggleImagesSidebar: () => void;
   onToggleScriptSidebar: () => void;
@@ -19,10 +25,14 @@ interface DesignSidebarProps {
   onGlobalScriptChange: (script: string) => void;
   onGlobalStylesChange: (styles: string) => void;
   isMobile: boolean;
+  canvasRef?: RefObject<DesignCanvasRef | null>;
+  canvasDesigns: CanvasDesigns;
 }
 
 const BuilderSidebar = ({
   activeSections,
+  modifiedActiveSections,
+  setModifiedActiveSections,
   sidebarOpen,
   imagesSidebarOpen,
   scriptSidebarOpen,
@@ -30,7 +40,9 @@ const BuilderSidebar = ({
   hintsSidebarOpen,
   globalScript,
   globalStyles,
-  getDesignsBySectionId,
+  hasSectionsOrderChanged,
+  setHasSectionsOrderChanged,
+  saveDesigns,
   onToggleSidebar,
   onToggleImagesSidebar,
   onToggleScriptSidebar,
@@ -39,6 +51,8 @@ const BuilderSidebar = ({
   onGlobalScriptChange,
   onGlobalStylesChange,
   isMobile,
+  canvasRef,
+  canvasDesigns,
 }: DesignSidebarProps) => {
   return (
     <div
@@ -101,7 +115,13 @@ const BuilderSidebar = ({
         onClose={onToggleSidebar}
         isMobile={isMobile}
         activeSections={activeSections}
-        getDesignsBySectionId={getDesignsBySectionId}
+        modifiedActiveSections={modifiedActiveSections}
+        setModifiedActiveSections={setModifiedActiveSections}
+        canvasRef={canvasRef}
+        hasSectionsOrderChanged={hasSectionsOrderChanged}
+        setHasSectionsOrderChanged={setHasSectionsOrderChanged}
+        saveDesigns={saveDesigns}
+        canvasDesigns={canvasDesigns}
       />
     </div>
   );

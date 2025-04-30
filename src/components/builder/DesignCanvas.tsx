@@ -24,6 +24,7 @@ interface DesignCanvasProps {
 export interface DesignCanvasRef {
   reapplyEditability: () => void;
   updateImageSrc: (imgId: string, imageUrl: string) => void;
+  reloadSavedDesigns: () => Promise<void>;
 }
 
 const DesignCanvas = ({ 
@@ -175,10 +176,11 @@ const DesignCanvas = ({
     });
   }, [handleUpdateImageSrc]);
 
-  // Expose the reapplyEditability function through the ref
+  // Expose functions through the ref
   useImperativeHandle(ref, () => ({
     reapplyEditability,
-    updateImageSrc: handleUpdateImageSrc
+    updateImageSrc: handleUpdateImageSrc,
+    reloadSavedDesigns: loadSavedDesigns
   }));
 
   // When design HTML is injected, add data-design-container attribute
@@ -202,37 +204,39 @@ const DesignCanvas = ({
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    const loadSavedDesigns = async () => {
-      if (!currentUser) return;
-      
-      // Only load saved designs if we're not creating a new portfolio or loading a template
-      const templateId = searchParams.get('template');
-      const isNewPortfolio = searchParams.get('new') === 'true';
-      
-      if (!templateId && !isNewPortfolio) {
-        try {
-          const result = await getCanvasDesigns(currentUser.id, designs);
-          if (result.canvasDesigns) {
-            setCanvasDesigns(result.canvasDesigns);
-          }
-          
-          // Set global styles and script if available and setters are provided
-          if (result.globalStyles && setGlobalStyles) {
-            setGlobalStyles(result.globalStyles);
-          }
-          
-          if (result.globalScript && setGlobalScript) {
-            setGlobalScript(result.globalScript);
-          }
-        } catch (error) {
-          console.error('Error loading saved designs:', error);
+  // Function to load saved designs from Firebase
+  const loadSavedDesigns = useCallback(async () => {
+    if (!currentUser) return;
+    
+    // Only load saved designs if we're not creating a new portfolio or loading a template
+    const templateId = searchParams.get('template');
+    const isNewPortfolio = searchParams.get('new') === 'true';
+    
+    if (!templateId && !isNewPortfolio) {
+      try {
+        const result = await getCanvasDesigns(currentUser.id, designs);
+        if (result.canvasDesigns) {
+          setCanvasDesigns(result.canvasDesigns);
         }
+        
+        // Set global styles and script if available and setters are provided
+        if (result.globalStyles && setGlobalStyles) {
+          setGlobalStyles(result.globalStyles);
+        }
+        
+        if (result.globalScript && setGlobalScript) {
+          setGlobalScript(result.globalScript);
+        }
+      } catch (error) {
+        console.error('Error loading saved designs:', error);
       }
-    };
-
-    loadSavedDesigns();
+    }
   }, [currentUser, designs, setCanvasDesigns, setGlobalStyles, setGlobalScript, searchParams]);
+
+  // Load saved designs when component mounts
+  useEffect(() => {
+    loadSavedDesigns();
+  }, [loadSavedDesigns]);
 
   // Handle edit button click
   const handleEditDesign = (sectionName: string) => {
@@ -308,7 +312,7 @@ const DesignCanvas = ({
             <div className="space-y-8">
               {activeSections.map(section => (
                 <div 
-                  key={section.docId}
+                  key={section.id}
                   className="bg-white dark:bg-gray-800 rounded-md shadow-md p-6 border border-gray-200 dark:border-gray-700"
                 >
                   <h3 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white mb-4">{section.name}</h3>
@@ -328,8 +332,8 @@ const DesignCanvas = ({
                       >
                         {canvasDesigns[section.name] ? (
                           <div>
-                            <div className="relative flex justify-between items-center z-10 w-full bg-white dark:bg-gray-700 rounded-t-md p-2 border border-gray-200 dark:border-gray-600">
-                              <Tooltip content="Remove Section" direction='bottom'>
+                            <div className="relative flex justify-between items-center z-10 w-full bg-gray-50 dark:bg-gray-700 rounded-t-md p-2 border border-gray-200 dark:border-gray-600">
+                              <Tooltip content="Remove Design" direction='bottom'>
                                 <button
                                   type="button"
                                   onClick={() => {

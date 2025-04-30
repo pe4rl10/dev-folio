@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaFilter, FaSearch } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { DesignCard, Loading } from "../components";
 import { useAuth, useDesigns, useSections } from "../context";
 import { Design } from "../types";
@@ -12,9 +12,10 @@ const Designs = () => {
   const {
     designs,
     isLoading: designsLoading,
-    getDesignsBySectionId,
+    getDesignsBySectionName,
   } = useDesigns();
   const navigate = useNavigate();
+  const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -31,14 +32,24 @@ const Designs = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
+  // Check location state for selected section
+  useEffect(() => {
+    const locationState = location.state as { selectedSection?: string } | null;
+    
+    if (locationState?.selectedSection) {
+      setActiveTab(locationState.selectedSection);
+      // Clear the state after using it to prevent it from persisting on refresh
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
+
   useEffect(() => {
     let result: Design[] = [];
 
     if (activeTab === "all") {
       result = designs;
     } else {
-      const sectionId = Number(activeTab);
-      result = getDesignsBySectionId(sectionId);
+      result = getDesignsBySectionName(getActiveTabName());
     }
 
     // Filter by search query if it exists
@@ -50,7 +61,7 @@ const Designs = () => {
 
     setFilteredDesigns(result);
     
-  }, [activeTab, designs, getDesignsBySectionId, searchQuery]);
+  }, [activeTab, designs, getDesignsBySectionName, searchQuery]);
 
   // Separate effect to only refresh animations when tab or search changes
   useEffect(() => {

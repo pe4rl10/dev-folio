@@ -7,10 +7,11 @@ import { Modal, Tooltip } from '../common';
 
 interface SectionCardProps {
   section: Section;
-  onDelete: (docId: string) => void;
-  onUpdate: (docId: string, data: Partial<Omit<Section, 'id' | 'docId'>>) => void;
+  onDelete: (id: number) => void;
+  onUpdate: (id: number, data: Partial<Omit<Section, 'id'>>) => void;
   animationDelay?: number;
   existingSections?: Section[];
+  isDragging?: boolean;
 }
 
 const SectionCard = ({ 
@@ -18,7 +19,8 @@ const SectionCard = ({
   onDelete, 
   onUpdate, 
   animationDelay = 0,
-  existingSections = [] 
+  existingSections = [],
+  isDragging = false
 }: SectionCardProps) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -29,8 +31,8 @@ const SectionCard = ({
 
   const handleToggleActive = async () => {
     try {
-      await updateSection(section.docId!, { active: !section.active });
-      onUpdate(section.docId!, { active: !section.active });
+      await updateSection(section.id, { active: !section.active });
+      onUpdate(section.id, { active: !section.active });
     } catch (error) {
       console.error('Failed to update section:', error);
     }
@@ -39,8 +41,8 @@ const SectionCard = ({
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      await deleteSection(section.docId!);
-      onDelete(section.docId!);
+      await deleteSection(section.id);
+      onDelete(section.id);
     } catch (error) {
       console.error('Failed to delete section:', error);
       setIsDeleting(false);
@@ -83,7 +85,7 @@ const SectionCard = ({
     } else {
       // Check if order is unique (excluding current section)
       const isDuplicateOrder = existingSections
-        .filter(s => s.docId !== section.docId)
+        .filter(s => s.id !== section.id)
         .some(s => s.order === editOrder);
       
       if (isDuplicateOrder) {
@@ -106,8 +108,8 @@ const SectionCard = ({
         order: editOrder
       };
       
-      await updateSection(section.docId!, updates);
-      onUpdate(section.docId!, updates);
+      await updateSection(section.id, updates);
+      onUpdate(section.id, updates);
       setIsEditing(false);
     } catch (error) {
       console.error('Failed to update section:', error);
@@ -117,7 +119,11 @@ const SectionCard = ({
   return (
     <>
       <div 
-        className={`rounded-lg shadow-md p-4 transition-all duration-300 ease-in-out hover:shadow-lg bg-white border border-gray-200 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600 ${section.active ? 'border-blue-500 dark:border-blue-400' : ''} relative opacity-0 animate-fade-in-up [animation-fill-mode:forwards] card-hover`}
+        className={`rounded-lg rounded-l-none p-4 transition-all duration-300 ease-in-out 
+          ${isDragging ? 'bg-blue-50 dark:bg-gray-700' : 'hover:shadow-lg bg-white dark:bg-gray-800 hover:border-gray-300'} 
+          border border-gray-200 dark:border-gray-700 dark:hover:border-gray-600 border-l-0
+          ${section.active ? 'border-blue-500 dark:border-blue-400 border-l-0' : ''} 
+          relative group`}
         style={{ animationDelay: `${animationDelay}ms` }}
       >
         <div className="flex justify-between items-center mb-2">
@@ -197,29 +203,9 @@ const SectionCard = ({
         
         <div className="flex flex-row justify-between items-start sm:items-center mt-4 gap-2 sm:gap-0">
           <div className="flex items-center">
-            {isEditing ? (
-              <div>
-                <div className="flex items-center">
-                  <span className="mr-2 font-proxima-nova text-sm text-gray-600 dark:text-gray-300">
-                    Order:
-                  </span>
-                  <input
-                    type="number"
-                    value={editOrder}
-                    onChange={(e) => setEditOrder(parseInt(e.target.value) || 0)}
-                    className="w-16 px-2 py-1 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 bg-white border-gray-300 text-gray-900 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    min="1"
-                  />
-                </div>
-                {errors.order && (
-                  <p className="mt-1 text-xs text-red-500">{errors.order}</p>
-                )}
-              </div>
-            ) : (
-              <span className="mr-2 text-sm text-gray-600 dark:text-gray-300">
-                Order: {section.order}
-              </span>
-            )}
+            <span className="mr-2 text-sm text-gray-600 dark:text-gray-300">
+              Order: {section.order}
+            </span>
           </div>
           
           <div className="flex items-center">

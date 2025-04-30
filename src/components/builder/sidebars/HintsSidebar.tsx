@@ -59,7 +59,7 @@ const HintsSidebar: React.FC<HintsSidebarProps> = ({ isOpen, onClose, isMobile =
         bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 overflow-hidden shadow-xl flex flex-col
       `}
     >
-      <div className='sticky top-0 z-10 bg-white dark:bg-gray-800 shadow-lg'>
+      <div className='sticky top-0 z-10 bg-gray-100 dark:bg-gray-800 shadow-lg'>
         <div className="relative flex items-center justify-between px-4 pt-3 pb-2 rounded-sm">
           <div className="flex items-center space-x-2">
             <MdOutlineTipsAndUpdates className="text-indigo-600 dark:text-indigo-400" size={28} />
@@ -78,7 +78,7 @@ const HintsSidebar: React.FC<HintsSidebarProps> = ({ isOpen, onClose, isMobile =
         </div>
         
         {/* Search input */}
-        <div className="relative z-10 px-3 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div className="relative z-10 px-3 py-3 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
           <div className="relative">
             <span className="absolute inset-y-0 left-0 flex items-center pl-2 text-gray-500 dark:text-gray-400">
               <FiSearch size={16} />

@@ -332,8 +332,8 @@ const DesignCanvas = ({
                       >
                         {canvasDesigns[section.name] ? (
                           <div>
-                            <div className="relative flex justify-between items-center z-10 w-full bg-white dark:bg-gray-700 rounded-t-md p-2 border border-gray-200 dark:border-gray-600">
-                              <Tooltip content="Remove Section" direction='bottom'>
+                            <div className="relative flex justify-between items-center z-10 w-full bg-gray-50 dark:bg-gray-700 rounded-t-md p-2 border border-gray-200 dark:border-gray-600">
+                              <Tooltip content="Remove Design" direction='bottom'>
                                 <button
                                   type="button"
                                   onClick={() => {

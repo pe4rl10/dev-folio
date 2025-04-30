@@ -193,7 +193,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
       `}
     >
       <div className="h-full">
-        <div className="sticky top-0 bg-white dark:bg-gray-800 px-4 shadow-3xl rounded-sm">
+        <div className="sticky top-0 bg-gray-100 dark:bg-gray-800 px-4 shadow-3xl rounded-sm">
           <div className="flex items-center justify-between w-full py-3">
             <div className="flex items-center space-x-3">
               <IoImageOutline
@@ -214,7 +214,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
             </button>
           </div>
           {uploadedImages.length !== 0 && !loadingImages && (
-            <div className="relative z-10 bg-white dark:bg-gray-800 pb-4">
+            <div className="relative z-10 bg-gray-100 dark:bg-gray-800 pb-4">
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-2 text-gray-500 dark:text-gray-400">
                   <FiSearch size={16} />
@@ -261,7 +261,7 @@ const ImagesSidebar = ({ isOpen, onClose, isMobile }: ImagesSidebarProps) => {
               {filteredImages.map((image) => (
                 <div
                   key={image.id}
-                  className="group relative image-item bg-checkered rounded-md overflow-hidden will-change-transform"
+                  className="group relative image-item bg-white bg-checkered rounded-md overflow-hidden will-change-transform"
                 >
                   <img
                     src={image.src}

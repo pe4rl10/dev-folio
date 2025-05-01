@@ -358,7 +358,7 @@ const Designs = () => {
           {filteredDesigns.length > 0 ? (
             <div
               key={refreshKey}
-              className="flex flex-wrap md:flex-row flex-col gap-6"
+              className="flex flex-wrap md:flex-row flex-col gap-6 pb-6"
             >
               {filteredDesigns.map((design, index) => (
                 <DesignCard

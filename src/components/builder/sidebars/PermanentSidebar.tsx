@@ -1,5 +1,7 @@
 import { FaCode, FaCss3, FaImage, FaPalette } from "react-icons/fa";
 import { MdTipsAndUpdates } from "react-icons/md";
+import { HintIcon } from "../../common";
+import { hints } from "../../../constants";
 
 interface PermanentSidebarProps {
   sidebarOpen: boolean;
@@ -28,6 +30,9 @@ const PermanentSidebar = ({
   onToggleHintsSidebar,
   isMobile,
 }: PermanentSidebarProps) => {
+  // Get the sidebar tools hint
+  const sidebarToolsHint = hints.find(hint => hint.id === 'sidebar-tools')?.content;
+  
   return (
     <div
       className={`
@@ -38,7 +43,7 @@ const PermanentSidebar = ({
         }
       `}
     >
-      <div className="flex flex-col items-center pb-2 font-proxima-nova">
+      <div className="flex flex-col items-center pb-2 font-proxima-nova relative">
         <button
           type="button"
           onClick={() => {
@@ -59,9 +64,18 @@ const PermanentSidebar = ({
           <FaPalette size={20} />
         </button>
         <span className="text-xs text-gray-400 min-lg:mt-1">Designs</span>
+        {!isMobile && (
+          <div className="absolute -right-4 -top-3">
+            <HintIcon 
+              content={sidebarToolsHint} 
+              direction="right" 
+              iconSize={14} 
+            />
+          </div>
+        )}
       </div>
       
-      <div className="flex flex-col items-center pb-2">
+      <div className="flex flex-col items-center pb-2 relative">
         <button
           type="button"
           onClick={() => {
@@ -84,7 +98,7 @@ const PermanentSidebar = ({
         <span className="text-xs text-gray-400 min-lg:mt-1">Images</span>
       </div>
       
-      <div className="flex flex-col items-center pb-2">
+      <div className="flex flex-col items-center pb-2 relative">
         <button
           type="button"
           onClick={() => {
@@ -107,7 +121,7 @@ const PermanentSidebar = ({
         <span className="text-xs text-gray-400 min-lg:mt-1">Script</span>
       </div>
       
-      <div className="flex flex-col items-center pb-2">
+      <div className="flex flex-col items-center pb-2 relative">
         <button
           type="button"
           onClick={() => {
@@ -130,7 +144,7 @@ const PermanentSidebar = ({
         <span className="text-xs text-gray-400 min-lg:mt-1">Styles</span>
       </div>
       
-      <div className="flex flex-col items-center pb-2">
+      <div className="flex flex-col items-center pb-2 relative">
         <button
           type="button"
           onClick={() => {

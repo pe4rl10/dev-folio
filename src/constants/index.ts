@@ -1,4 +1,4 @@
-import { ColorPalette, QuickAction, Section } from "../types";
+import { ColorPalette, QuickAction, Section, SortOption } from "../types";
 
 export * from './ReactNodeConstants';
 
@@ -96,4 +96,11 @@ export const DEFAULT_SECTIONS: Omit<Section, 'id'>[] = [
     active: true,
     order: 5,
   }
+];
+
+export const sortOptions: SortOption[] = [
+  { id: "newest", label: "Newest First" },
+  { id: "oldest", label: "Oldest First" },
+  { id: "az", label: "A-Z" },
+  { id: "za", label: "Z-A" },
 ];

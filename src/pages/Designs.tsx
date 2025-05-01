@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { FaChevronDown, FaFilter, FaSearch } from "react-icons/fa";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaChevronDown, FaFilter, FaSearch, FaSortAmountDown } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import { DesignCard, Loading } from "../components";
 import { useAuth, useDesigns, useSections } from "../context";
-import { Design } from "../types";
+import { Design, SortOption } from "../types";
 import { FiPlus } from "react-icons/fi";
+import { sortOptions } from "../constants";
 
 const Designs = () => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -17,14 +18,24 @@ const Designs = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [activeTab, setActiveTab] = useState<string>("all");
   const [filteredDesigns, setFilteredDesigns] = useState<Design[]>([]);
   const [refreshKey, setRefreshKey] = useState(0); // Added for animation refresh
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentSort, setCurrentSort] = useState<SortOption>(sortOptions[0]);
+
+  
+  const getActiveTabName = useCallback(() => {
+    if (activeTab === "all") return "All Designs";
+    const section = sections.find((s) => s.id.toString() === activeTab);
+    return section ? section.name : "All Designs";
+  }, [activeTab, sections]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -59,24 +70,50 @@ const Designs = () => {
       );
     }
 
+    // Apply sorting
+    result = sortDesigns([...result], currentSort.id);
+
     setFilteredDesigns(result);
     
-  }, [activeTab, designs, getDesignsBySectionName, searchQuery]);
+  }, [activeTab, designs, getDesignsBySectionName, searchQuery, currentSort, getActiveTabName]);
+
+  // Sort designs based on selected sort option
+  const sortDesigns = (designsToSort: Design[], sortId: string) => {
+    switch (sortId) {
+      case "newest":
+        return [...designsToSort].reverse(); // Newest first (reversed)
+      case "oldest":
+        return designsToSort; // Oldest first (default order)
+      case "az":
+        return [...designsToSort].sort((a, b) => a.name.localeCompare(b.name)); // Alphabetical A-Z
+      case "za":
+        return [...designsToSort].sort((a, b) => b.name.localeCompare(a.name)); // Alphabetical Z-A
+      default:
+        return designsToSort;
+    }
+  };
 
   // Separate effect to only refresh animations when tab or search changes
   useEffect(() => {
     // Refresh the key to restart animations when tab or search changes
     setRefreshKey((prev) => prev + 1);
-  }, [activeTab, searchQuery]);
+  }, [activeTab, searchQuery, currentSort]);
 
   useEffect(() => {
-    // Close dropdown when clicking outside
+    // Close dropdowns when clicking outside
     const handleClickOutside = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
         setDropdownOpen(false);
+      }
+      
+      if (
+        sortDropdownRef.current &&
+        !sortDropdownRef.current.contains(event.target as Node)
+      ) {
+        setSortDropdownOpen(false);
       }
     };
 
@@ -127,10 +164,9 @@ const Designs = () => {
     setDropdownOpen(false);
   };
 
-  const getActiveTabName = () => {
-    if (activeTab === "all") return "All Designs";
-    const section = sections.find((s) => s.id.toString() === activeTab);
-    return section ? section.name : "All Designs";
+  const handleSortChange = (sortOption: SortOption) => {
+    setCurrentSort(sortOption);
+    setSortDropdownOpen(false);
   };
 
   const loading = authLoading || sectionsLoading || designsLoading;
@@ -257,9 +293,9 @@ const Designs = () => {
               ))}
             </nav>
           </div>
-          <div className="flex flex-col md:flex-row justify-start gap-4 mb-8">
+          <div className="flex flex-row justify-between gap-4 mb-8">
             {/* Search bar */}
-            <div className="relative w-full md:w-1/3">
+            <div className="relative w-1/2 lg:w-1/3">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <FaSearch className="text-gray-500 dark:text-gray-400" />
               </div>
@@ -270,6 +306,51 @@ const Designs = () => {
                 placeholder="Search designs..."
                 className="pl-10 pr-4 py-2 font-proxima-nova rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
               />
+            </div>
+
+            {/* Sort dropdown */}
+            <div
+              className="relative w-1/2 lg:w-auto"
+              ref={sortDropdownRef}
+            >
+              <button
+                type="button"
+                onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                className="w-full flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
+              >
+                <div className="flex items-center">
+                  <FaSortAmountDown className="mr-2 text-indigo-500" />
+                  <span className="text-gray-700 dark:text-gray-200">
+                    {currentSort.label}
+                  </span>
+                </div>
+                <FaChevronDown
+                  className={`ml-2 text-gray-500 transition-transform duration-300 ${
+                    sortDropdownOpen ? "transform rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {sortDropdownOpen && (
+                <div className="absolute right-0 z-10 mt-1 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden transition-all duration-200 transform origin-top scale-100">
+                  <div className="py-1">
+                    {sortOptions.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => handleSortChange(option)}
+                        className={`w-full text-left px-4 py-2 ${
+                          currentSort.id === option.id
+                            ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                            : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        } transition-colors duration-150`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

@@ -8,8 +8,9 @@ import { MdOutlineSave, MdOutlineSystemUpdateAlt } from "react-icons/md";
 import { PiFileHtmlDuotone, PiFileZipDuotone } from "react-icons/pi";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
+import { BuilderSidebar, DesignCanvas, HintIcon, Loading, Modal, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
+import { hints } from "../constants";
 import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
 import { saveCanvasDesigns } from "../services";
@@ -52,6 +53,9 @@ const Builder = () => {
   const [templateNewName, setTemplateNewName] = useState("");
   const [templateDescription, setTemplateDescription] = useState("");
   const [hasSectionsOrderChanged, setHasSectionsOrderChanged] = useState(false);
+
+  // Get the hints
+  const savingWorkHint = hints.find(hint => hint.id === "saving-work")?.content;
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
@@ -772,34 +776,43 @@ const Builder = () => {
             {/* Action Buttons */}
             {!loading && (
               <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-                <Tooltip content="Save your current design" direction="top">
-                  <button
-                    type="button"
-                    onClick={() => handleSaveDesigns()}
-                    disabled={areAllSectionsInactive() || isCanvasBlank()}
-                    className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                      areAllSectionsInactive() || isCanvasBlank()
-                        ? "opacity-50 cursor-not-allowed"
-                        : "cursor-pointer"
-                    }`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
+                <div className="relative">
+                  <Tooltip content="Save your current design" direction="top">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveDesigns()}
+                      disabled={areAllSectionsInactive() || isCanvasBlank()}
+                      className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                        areAllSectionsInactive() || isCanvasBlank()
+                          ? "opacity-50 cursor-not-allowed"
+                          : "cursor-pointer"
+                      }`}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                      />
-                    </svg>
-                    <span className="hidden md:inline">Save</span>
-                  </button>
-                </Tooltip>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                        />
+                      </svg>
+                      <span className="hidden md:inline">Save</span>
+                    </button>
+                  </Tooltip>
+                  <div className="absolute -top-2 -left-2">
+                    <HintIcon 
+                      content={savingWorkHint} 
+                      direction="top" 
+                      iconSize={16}
+                    />
+                  </div>
+                </div>
 
                 <Tooltip
                   content="Preview your portfolio"
@@ -1008,7 +1021,7 @@ const Builder = () => {
                     </Tooltip>
 
                     <Tooltip
-                      content="Download React project"
+                      content="Download React v19 + Vite + TS project with Tailwind CSS v4"
                       direction="left"
                       isActive={false}
                     >

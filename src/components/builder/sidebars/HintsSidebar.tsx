@@ -101,12 +101,12 @@ const HintsSidebar: React.FC<HintsSidebarProps> = ({ isOpen, onClose, isMobile =
             {filteredHints.map((hint) => (
               <section 
                 key={hint.id} 
-                className="bg-white dark:bg-gray-700 rounded-md shadow-sm overflow-hidden"
+                className="bg-white dark:bg-gray-700 rounded-lg shadow-sm overflow-hidden"
               >
                 <div className="p-2.5 border-b border-gray-100 dark:border-gray-600">
                   <h3 className="text-base font-medium text-gray-800 dark:text-white">{hint.title}</h3>
                 </div>
-                <div>
+                <div className="hint-content">
                   {hint.content}
                 </div>
               </section>

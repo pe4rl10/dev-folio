@@ -6,10 +6,11 @@ export type TooltipDirection = 'top' | 'right' | 'bottom' | 'left';
 
 interface TooltipProps {
   children: React.ReactNode;
-  content: string;
+  content: string | React.ReactNode;
   direction?: TooltipDirection;
   className?: string;
   isActive?: boolean;
+  isHint?: boolean;
 }
 
 const Tooltip = ({
@@ -18,6 +19,7 @@ const Tooltip = ({
   direction = 'top',
   className = '',
   isActive = false,
+  isHint = false,
 }: TooltipProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
@@ -61,7 +63,11 @@ const Tooltip = ({
           left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
           break;
         case 'right':
-          top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
+          if (isHint) {
+            top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2 + 90;
+          } else {
+            top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
+          }
           left = triggerRect.right + 8;
           break;
         case 'bottom':
@@ -118,7 +124,7 @@ const Tooltip = ({
     <div  
       className={`inline-block relative ${className}`}
       onMouseEnter={handleMouseEnter}
-      onClick={handleMouseLeave}
+      onClick={!isHint ? handleMouseLeave : undefined}
       onMouseLeave={handleMouseLeave}
       ref={triggerRef}
     >
@@ -134,7 +140,7 @@ const Tooltip = ({
                 top: `${position.top}px`,
                 left: `${position.left}px`,
                 width: 'max-content',
-                maxWidth: '200px',
+                maxWidth: isHint ? '350px' : '205px',
               }}
               initial="hidden"
               animate="visible"
@@ -142,9 +148,15 @@ const Tooltip = ({
               variants={variants}
               custom={direction}
             >
-              <div className="bg-gray-900  text-white text-xs py-2 px-3.5 rounded-md shadow-xl border border-gray-700">
-                {content}
-              </div>
+              {isHint ? (
+                <div className='bg-white dark:bg-gray-800/95 rounded-lg shadow-xl'>
+                  {content}
+                </div>
+              ) : (
+                <div className={`bg-gray-900 text-white text-xs ${isHint ? '' : 'py-2 px-3.5'} rounded-md shadow-xl border border-gray-700 ${isHint ? 'max-h-[400px] overflow-y-auto' : ''}`}>
+                  {content}
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>,

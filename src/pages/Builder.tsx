@@ -646,7 +646,7 @@ const Builder = () => {
             isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
           }`}
         >
-          <div className="flex-1 flex overflow-hidden relative">
+          <div className="flex-1 flex overflow-y-auto overflow-x-hidden relative">
             {/* Canvas Component */}
             <div
               onClick={handleCanvasClick}
@@ -655,13 +655,13 @@ const Builder = () => {
                   ? isMobile
                     ? "h-[55vh]"
                     : imagesSidebarOpen
-                    ? "md:ml-[29rem]"
+                    ? "md:ml-[29rem] max-w-[calc(100vw-29rem)]"
                     : scriptSidebarOpen || styleSidebarOpen
-                    ? "md:ml-[34rem]"
-                    : "md:ml-[25rem]"
+                    ? "md:ml-[34rem] max-w-[calc(100vw-34rem)]"
+                    : "md:ml-[25rem] max-w-[calc(100vw-25rem)]"
                   : isMobile
                   ? "h-full"
-                  : "ml-14"
+                  : "ml-14 max-w-[calc(100vw-3.5rem)]"
               }`}
             >
               {/* Use memoized canvas component to prevent re-renders */}

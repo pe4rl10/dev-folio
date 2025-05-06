@@ -714,6 +714,20 @@ const Builder = () => {
     };
   }, [handleSaveDesigns, handleGenerateHTML, areAllSectionsInactive, isCanvasBlank]);
 
+  // Add this useEffect to write content to iframe when previewHTML changes
+  useEffect(() => {
+    if (iframeRef.current && previewHTML && !isGeneratingPreview) {
+      const iframe = iframeRef.current;
+      const iframeDocument = iframe.contentWindow?.document;
+      
+      if (iframeDocument) {
+        iframeDocument.open();
+        iframeDocument.write(previewHTML);
+        iframeDocument.close();
+      }
+    }
+  }, [previewHTML, isGeneratingPreview]);
+
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
@@ -1236,7 +1250,6 @@ const Builder = () => {
                         ) : (
                           <iframe
                             ref={iframeRef}
-                            srcDoc={previewHTML}
                             title="Portfolio Preview"
                             className="w-full h-full border-0"
                             sandbox="allow-scripts allow-same-origin"

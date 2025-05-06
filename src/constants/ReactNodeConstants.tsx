@@ -50,10 +50,10 @@ export const hints: Hint[] = [
           </div>
           <ul className="space-y-2 text-xs">
             <li className="text-gray-700 dark:text-gray-300 leading-snug">
-              <span className="font-semibold text-green-700 dark:text-green-300">Save</span> button saves portfolio as draft only.
+              <span className="font-semibold text-green-700 dark:text-green-300">Save (Ctrl+S)</span> button saves portfolio as draft only.
             </li>
             <li className="text-gray-700 dark:text-gray-300 leading-snug">
-              Use <span className="font-semibold text-green-700 dark:text-green-300">Preview Portfolio</span> button then <span className="font-semibold text-green-700 dark:text-green-300 text-nowrap">Save as Template</span> button for saving and creating new templates.
+              Use <span className="font-semibold text-green-700 dark:text-green-300">Preview Portfolio (Ctrl+P)</span> button then <span className="font-semibold text-green-700 dark:text-green-300 text-nowrap">Save as Template</span> button for saving and creating new templates.
             </li>
           </ul>
         </div>

@@ -53,9 +53,8 @@ const Builder = () => {
   const [templateNewName, setTemplateNewName] = useState("");
   const [templateDescription, setTemplateDescription] = useState("");
   const [hasSectionsOrderChanged, setHasSectionsOrderChanged] = useState(false);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const saveDesignsRef = useRef<() => Promise<void>>(null);
-  const hasUnsavedChangesRef = useRef(false);
+  const hasUnsavedChangesRef = useRef<boolean>(false);
 
   // Get the hints
   const savingWorkHint = hints.find(hint => hint.id === "saving-work")?.content;
@@ -63,6 +62,10 @@ const Builder = () => {
   // Toggle sidebar when mobile state changes
   useEffect(() => {
     setSidebarOpen(!isMobile);
+    setHintsSidebarOpen(false);
+    setImagesSidebarOpen(false);
+    setScriptSidebarOpen(false);
+    setStyleSidebarOpen(false);
   }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
@@ -193,6 +196,13 @@ const Builder = () => {
     // Dropped outside a valid dropzone
     if (!destination) return;
 
+    // If dropped outside droppable area or at the same position
+    if (!destination || 
+      (destination.droppableId === source.droppableId && 
+       destination.index === source.index)) {
+    return;
+  }
+
     const sourceId = source.droppableId;
     const destId = destination.droppableId;
 
@@ -279,7 +289,7 @@ const Builder = () => {
     }
   };
 
-  const handleGenerateHTML = () => {
+  const handleGenerateHTML = useCallback(() => {
     // Set loading state to true to show empty modal first
     setIsGeneratingPreview(true);
     setIsPreview(true);
@@ -289,12 +299,12 @@ const Builder = () => {
       // Use setTimeout to allow the modal animation to complete first
       setTimeout(() => {
         // Generate HTML from canvas designs in a separate call stack
-        const html = generateHTML(canvasDesigns, activeSections, globalStyles, globalScript);
+        const html = generateHTML(canvasDesigns, modifiedActiveSections, globalStyles, globalScript);
         setPreviewHTML(html);
         setIsGeneratingPreview(false);
       }, 300); // 300ms delay to match the modal fade-in animation
     });
-  };
+  }, [canvasDesigns, modifiedActiveSections, globalStyles, globalScript]);
 
   const closePreview = () => {
     setIsPreview(false);
@@ -441,7 +451,6 @@ const Builder = () => {
 
     try {
       // Set hasUnsavedChanges to false before saving to prevent confirmation dialog
-      setHasUnsavedChanges(false);
       hasUnsavedChangesRef.current = false;
       
       // Make sure we're saving the latest edited content
@@ -462,14 +471,23 @@ const Builder = () => {
       }
     }
   }, [canvasDesigns, globalStyles, globalScript, currentUser]);
+  
+  // Add this function to check if all sections are inactive
+  const areAllSectionsInactive = useCallback(() => {
+    return sections.length > 0 && sections.every((section) => !section.active);
+  }, [sections]);
+
+  // Add this function to check if canvas is blank
+  const isCanvasBlank = useCallback(() => {
+    return Object.values(canvasDesigns).every((design) => design === null);
+  }, [canvasDesigns]);
 
   // Track unsaved changes when canvas designs, global styles, or scripts change
   useEffect(() => {
-    if (Object.keys(canvasDesigns).length > 0 && !Object.values(canvasDesigns).every(value => value === null)) {
-      setHasUnsavedChanges(true);
+    if (!isCanvasBlank() && !areAllSectionsInactive()) {
       hasUnsavedChangesRef.current = true;
     }
-  }, [canvasDesigns, globalStyles, globalScript]);
+  }, [canvasDesigns, globalStyles, globalScript, isCanvasBlank, areAllSectionsInactive]);
 
   // Store the current handleSaveDesigns function in a ref to avoid dependency issues
   useEffect(() => {
@@ -479,7 +497,7 @@ const Builder = () => {
   // Handle browser beforeunload event
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasUnsavedChanges) {
+      if (hasUnsavedChangesRef.current) {
         // Standard way to show a confirmation dialog when leaving the page
         e.preventDefault();
         e.returnValue = '';
@@ -492,9 +510,9 @@ const Builder = () => {
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [hasUnsavedChanges]);
+  }, []);
 
-  // Handle component unmounting with React Router - fixed to only run on unmount
+  // Handle component unmounting with React Router
   useEffect(() => {
     return () => {
       if (hasUnsavedChangesRef.current) {
@@ -504,7 +522,7 @@ const Builder = () => {
         }
       }
     };
-  }, []); // Empty dependency array ensures this only runs on unmount
+  }, []);
 
   const handleGenerateTemplate = async () => {
     if (!currentUser) return;
@@ -559,23 +577,13 @@ const Builder = () => {
     }
   };
 
-  // Add this function to check if all sections are inactive
-  const areAllSectionsInactive = () => {
-    return sections.length > 0 && sections.every((section) => !section.active);
-  };
-
-  // Add this function to check if canvas is blank
-  const isCanvasBlank = () => {
-    return Object.values(canvasDesigns).every((design) => design === null);
-  };
-
   // Add this new function to handle downloading React project with global script and styles
   const handleDownloadReactProject = async () => {
     try {
       // Generate the zip file
       const zipBlob = await generateReactProjectZip(
         canvasDesigns,
-        activeSections,
+        modifiedActiveSections,
         globalStyles,
         globalScript
       );
@@ -610,7 +618,7 @@ const Builder = () => {
       // Generate the zip file
       const zipBlob = await generateSimpleFilesZip(
         canvasDesigns,
-        activeSections,
+        modifiedActiveSections,
         globalStyles,
         globalScript
       );
@@ -679,6 +687,32 @@ const Builder = () => {
       );
     }
   };
+
+  // Add keyboard shortcuts for save (Ctrl+S) and preview (Ctrl+P)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check for Ctrl+S
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        if (!areAllSectionsInactive() && !isCanvasBlank()) {
+          handleSaveDesigns();
+        }
+      }
+      // Check for Ctrl+P
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+        e.preventDefault();
+        if (!isCanvasBlank() && !areAllSectionsInactive()) {
+          handleGenerateHTML();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleSaveDesigns, handleGenerateHTML, areAllSectionsInactive, isCanvasBlank]);
 
   const loading = authLoading || sectionsLoading || designsLoading;
 
@@ -827,7 +861,7 @@ const Builder = () => {
             {!loading && (
               <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
                 <div className="relative">
-                  <Tooltip content="Save your current design" direction="top">
+                  <Tooltip content="Save your current design (Ctrl+S)" direction="top">
                     <button
                       type="button"
                       onClick={() => handleSaveDesigns()}
@@ -865,7 +899,7 @@ const Builder = () => {
                 </div>
 
                 <Tooltip
-                  content="Preview your portfolio"
+                  content="Preview your portfolio (Ctrl+P)"
                   direction="top"
                   isActive={isPreview}
                 >

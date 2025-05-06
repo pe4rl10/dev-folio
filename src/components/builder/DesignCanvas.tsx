@@ -191,18 +191,7 @@ const DesignCanvas = ({
   useEffect(() => {
     // Wait for designs to be rendered
     const timer = setTimeout(() => {
-      // Find all design containers and add the data-design-container attribute
-      const designContainers = document.querySelectorAll('.design-content') as NodeListOf<HTMLElement>;
-      designContainers.forEach(container => {
-        container.setAttribute('data-design-container', 'true');
-        
-        // Also make sure all contenteditable elements inside are properly marked
-        const editableElements = container.querySelectorAll('[contenteditable]') as NodeListOf<HTMLElement>;
-        editableElements.forEach(element => {
-          // Ensure it has the correct attribute value
-          element.setAttribute('contenteditable', 'true');
-        });
-      });
+      reapplyEditability();
     }, 500);
     
     return () => clearTimeout(timer);

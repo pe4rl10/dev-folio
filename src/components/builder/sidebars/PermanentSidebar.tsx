@@ -70,6 +70,7 @@ const PermanentSidebar = ({
               content={sidebarToolsHint} 
               direction="right" 
               iconSize={14} 
+              isToolbarHint={true}
             />
           </div>
         )}

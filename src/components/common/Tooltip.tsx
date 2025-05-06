@@ -11,6 +11,7 @@ interface TooltipProps {
   className?: string;
   isActive?: boolean;
   isHint?: boolean;
+  isToolbarHint?: boolean;
 }
 
 const Tooltip = ({
@@ -20,6 +21,7 @@ const Tooltip = ({
   className = '',
   isActive = false,
   isHint = false,
+  isToolbarHint = false,
 }: TooltipProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
@@ -63,8 +65,8 @@ const Tooltip = ({
           left = triggerRect.left + (triggerRect.width - tooltipRect.width) / 2;
           break;
         case 'right':
-          if (isHint) {
-            top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2 + 90;
+          if (isToolbarHint) {
+            top = triggerRect.top;
           } else {
             top = triggerRect.top + (triggerRect.height - tooltipRect.height) / 2;
           }

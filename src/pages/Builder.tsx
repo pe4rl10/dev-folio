@@ -53,6 +53,9 @@ const Builder = () => {
   const [templateNewName, setTemplateNewName] = useState("");
   const [templateDescription, setTemplateDescription] = useState("");
   const [hasSectionsOrderChanged, setHasSectionsOrderChanged] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const saveDesignsRef = useRef<() => Promise<void>>(null);
+  const hasUnsavedChangesRef = useRef(false);
 
   // Get the hints
   const savingWorkHint = hints.find(hint => hint.id === "saving-work")?.content;
@@ -433,15 +436,19 @@ const Builder = () => {
       );
     }
   };
-
-  const handleSaveDesigns = async (showToast: boolean = true) => {
+  const handleSaveDesigns = useCallback(async (showToast: boolean = true) => {
     if (!currentUser) return;
 
     try {
+      // Set hasUnsavedChanges to false before saving to prevent confirmation dialog
+      setHasUnsavedChanges(false);
+      hasUnsavedChangesRef.current = false;
+      
       // Make sure we're saving the latest edited content
       const designsToSave = { ...canvasDesigns };
       // Save the designs
       await saveCanvasDesigns(currentUser.id, designsToSave, globalStyles, globalScript);
+      
       if (showToast) {
         toast.success("Designs saved successfully!", toastStyles.success);
       }
@@ -454,7 +461,50 @@ const Builder = () => {
         );
       }
     }
-  };
+  }, [canvasDesigns, globalStyles, globalScript, currentUser]);
+
+  // Track unsaved changes when canvas designs, global styles, or scripts change
+  useEffect(() => {
+    if (Object.keys(canvasDesigns).length > 0 && !Object.values(canvasDesigns).every(value => value === null)) {
+      setHasUnsavedChanges(true);
+      hasUnsavedChangesRef.current = true;
+    }
+  }, [canvasDesigns, globalStyles, globalScript]);
+
+  // Store the current handleSaveDesigns function in a ref to avoid dependency issues
+  useEffect(() => {
+    saveDesignsRef.current = () => handleSaveDesigns(true);
+  }, [canvasDesigns, globalStyles, globalScript, currentUser, handleSaveDesigns]);
+
+  // Handle browser beforeunload event
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges) {
+        // Standard way to show a confirmation dialog when leaving the page
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [hasUnsavedChanges]);
+
+  // Handle component unmounting with React Router - fixed to only run on unmount
+  useEffect(() => {
+    return () => {
+      if (hasUnsavedChangesRef.current) {
+        const confirmSave = window.confirm("Canvas might have unsaved changes. Do you want to save?");
+        if (confirmSave && saveDesignsRef.current) {
+          saveDesignsRef.current();
+        }
+      }
+    };
+  }, []); // Empty dependency array ensures this only runs on unmount
 
   const handleGenerateTemplate = async () => {
     if (!currentUser) return;

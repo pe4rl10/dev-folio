@@ -40,29 +40,6 @@ const ResizeHandle = () => {
   );
 };
 
-// Performance monitoring hook
-const usePanelPerformance = () => {
-  const [performanceMetrics, setMetrics] = useState({
-    lastResizeTime: 0,
-    averageResizeTime: 0,
-    resizeCount: 0,
-  });
-
-  const updateMetrics = (startTime: number) => {
-    const endTime = performance.now();
-    const duration = endTime - startTime;
-    setMetrics((prev) => ({
-      lastResizeTime: duration,
-      averageResizeTime:
-        (prev.averageResizeTime * prev.resizeCount + duration) /
-        (prev.resizeCount + 1),
-      resizeCount: prev.resizeCount + 1,
-    }));
-  };
-
-  return { performanceMetrics, updateMetrics };
-};
-
 const DesignEditor = ({
   name,
   setName,
@@ -238,8 +215,6 @@ const DesignEditor = ({
     setIsEditorMaximized(!isEditorMaximized);
   }, [isEditorMaximized, resetPanels]);
 
-  const { updateMetrics } = usePanelPerformance();
-
   // Add keyboard shortcuts
   const toggleFullScreen = useCallback(() => {
     const navBar = document.querySelector("nav");
@@ -248,9 +223,7 @@ const DesignEditor = ({
       document.documentElement.requestFullscreen().catch((err) => {
         console.error(`Error attempting to enable full-screen: ${err.message}`);
       });
-      setTimeout(() => {
-        setIsFullScreen(true);
-      }, 100);
+      setIsFullScreen(true);
       // Hide navbar with transition
       if (navBar) {
         navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
@@ -261,20 +234,36 @@ const DesignEditor = ({
     } else {
       // Exit full screen
       if (document.exitFullscreen) {
-        setTimeout(() => {
-          document.exitFullscreen();
-          setIsFullScreen(false);
-          // Show navbar with transition
-          if (navBar) {
-            navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-            navBar.style.opacity = "1";
-            navBar.style.transform = "translateY(0)";
-            navBar.style.pointerEvents = "auto";
-          }
-        }, 100)
+        document.exitFullscreen();
+        setIsFullScreen(false);
+        // Show navbar with transition
+        if (navBar) {
+          navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+          navBar.style.opacity = "1";
+          navBar.style.transform = "translateY(0)";
+          navBar.style.pointerEvents = "auto";
+        }
       }
     }
   }, []);
+
+  // Cleanup function to restore navbar when exiting full screen
+  useEffect(() => {
+    return () => {
+      if (isFullScreen) {
+        const navBar = document.querySelector("nav");
+        document.exitFullscreen();
+        setIsFullScreen(false);
+        // Show navbar with transition
+        if (navBar) {
+          navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+          navBar.style.opacity = "1";
+          navBar.style.transform = "translateY(0)";
+          navBar.style.pointerEvents = "auto";
+        }
+      }
+    }
+  }, [isFullScreen]);
 
   // Function to handle save button click
   const handleSaveClick = useCallback(() => {
@@ -312,45 +301,8 @@ const DesignEditor = ({
         document.exitFullscreen();
       }
     };
-
-    const handleFullScreenChange = () => {
-      const navBar = document.querySelector("nav");
-      const isFullScreenNow = !!document.fullscreenElement;
-      setIsFullScreen(isFullScreenNow);
-
-      if (navBar) {
-        navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-        if (isFullScreenNow) {
-          navBar.style.opacity = "0";
-          navBar.style.transform = "translateY(-100%)";
-          navBar.style.pointerEvents = "none";
-        } else {
-          navBar.style.opacity = "1";
-          navBar.style.transform = "translateY(0)";
-          navBar.style.pointerEvents = "auto";
-        }
-      }
-    };
-
-    const restoreNavbar = () => {
-      const navBar = document.querySelector("nav");
-      if (navBar) {
-        navBar.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-        navBar.style.opacity = "1";
-        navBar.style.transform = "translateY(0)";
-        navBar.style.pointerEvents = "auto";
-      }
-      document.exitFullscreen();
-      setIsFullScreen(false);
-    };
-
-    document.addEventListener("fullscreenchange", handleFullScreenChange);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      if (isFullScreen) {
-        restoreNavbar();
-      }
-      document.removeEventListener("fullscreenchange", handleFullScreenChange);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [handleToggleEditor, handleTogglePreview, toggleFullScreen, handleSaveClick]);
@@ -478,30 +430,12 @@ const DesignEditor = ({
           <PanelGroup
             direction="horizontal"
             className="h-full"
-            onLayout={(sizes: number[]) => {
-              const startTime = performance.now();
-              requestAnimationFrame(() => {
-                updateMetrics(startTime);
-                // Local debounce implementation
-                const container = document.querySelector(
-                  ".react-resizable-panels"
-                );
-                if (container) {
-                  // Use CSS transforms for performance
-                  container.querySelectorAll(".panel").forEach((panel, i) => {
-                    (panel as HTMLElement).style.transform = `translateX(${
-                      i > 0 ? sizes.slice(0, i).reduce((a, b) => a + b, 0) : 0
-                    }%)`;
-                  });
-                }
-              });
-            }}
           >
             {/* Editor Panel */}
             <Panel
               ref={editorPanelRef}
               defaultSize={50}
-              minSize={20}
+              minSize={23}
               collapsible={true}
               onCollapse={() => setIsEditorCollapsed(true)}
               onExpand={() => setIsEditorCollapsed(false)}

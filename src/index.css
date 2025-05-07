@@ -187,11 +187,6 @@
     }
   }
 } 
-
-.force-lg-preview {
-  overflow: hidden;
-}
-
 /* Theme-specific styles */
 body.light {
   --bg-primary: #ffffff;
@@ -413,6 +408,11 @@ body.light .preview-container > .bg-transparent {
 body.dark .preview-container > .bg-transparent {
   background-color: #525252 !important;
   filter: brightness(0.8) !important;
+}
+
+.hint-content > .rounded-lg {
+  border-top-left-radius: 0px !important;
+  border-top-right-radius: 0px !important;
 }
 
 /* Card hover animations */

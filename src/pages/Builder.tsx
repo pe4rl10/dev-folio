@@ -8,8 +8,9 @@ import { MdOutlineSave, MdOutlineSystemUpdateAlt } from "react-icons/md";
 import { PiFileHtmlDuotone, PiFileZipDuotone } from "react-icons/pi";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { BuilderSidebar, DesignCanvas, Loading, Modal, Tooltip } from "../components";
+import { BuilderSidebar, DesignCanvas, HintIcon, Loading, Modal, Tooltip } from "../components";
 import { DesignCanvasRef } from "../components/builder/DesignCanvas";
+import { hints } from "../constants";
 import { useAuth, useDesigns, useSections, useTemplates } from "../context";
 import { useMediaQuery } from "../hooks";
 import { saveCanvasDesigns } from "../services";
@@ -52,10 +53,19 @@ const Builder = () => {
   const [templateNewName, setTemplateNewName] = useState("");
   const [templateDescription, setTemplateDescription] = useState("");
   const [hasSectionsOrderChanged, setHasSectionsOrderChanged] = useState(false);
+  const saveDesignsRef = useRef<() => Promise<void>>(null);
+  const hasUnsavedChangesRef = useRef<boolean>(false);
+
+  // Get the hints
+  const savingWorkHint = hints.find(hint => hint.id === "saving-work")?.content;
 
   // Toggle sidebar when mobile state changes
   useEffect(() => {
     setSidebarOpen(!isMobile);
+    setHintsSidebarOpen(false);
+    setImagesSidebarOpen(false);
+    setScriptSidebarOpen(false);
+    setStyleSidebarOpen(false);
   }, [isMobile]);
 
   const handleCanvasClick = useCallback(() => {
@@ -186,6 +196,13 @@ const Builder = () => {
     // Dropped outside a valid dropzone
     if (!destination) return;
 
+    // If dropped outside droppable area or at the same position
+    if (!destination || 
+      (destination.droppableId === source.droppableId && 
+       destination.index === source.index)) {
+    return;
+  }
+
     const sourceId = source.droppableId;
     const destId = destination.droppableId;
 
@@ -272,7 +289,7 @@ const Builder = () => {
     }
   };
 
-  const handleGenerateHTML = () => {
+  const handleGenerateHTML = useCallback(() => {
     // Set loading state to true to show empty modal first
     setIsGeneratingPreview(true);
     setIsPreview(true);
@@ -282,12 +299,12 @@ const Builder = () => {
       // Use setTimeout to allow the modal animation to complete first
       setTimeout(() => {
         // Generate HTML from canvas designs in a separate call stack
-        const html = generateHTML(canvasDesigns, activeSections, globalStyles, globalScript);
+        const html = generateHTML(canvasDesigns, modifiedActiveSections, globalStyles, globalScript);
         setPreviewHTML(html);
         setIsGeneratingPreview(false);
       }, 300); // 300ms delay to match the modal fade-in animation
     });
-  };
+  }, [canvasDesigns, modifiedActiveSections, globalStyles, globalScript]);
 
   const closePreview = () => {
     setIsPreview(false);
@@ -429,15 +446,18 @@ const Builder = () => {
       );
     }
   };
-
-  const handleSaveDesigns = async (showToast: boolean = true) => {
+  const handleSaveDesigns = useCallback(async (showToast: boolean = true) => {
     if (!currentUser) return;
 
     try {
+      // Set hasUnsavedChanges to false before saving to prevent confirmation dialog
+      hasUnsavedChangesRef.current = false;
+      
       // Make sure we're saving the latest edited content
       const designsToSave = { ...canvasDesigns };
       // Save the designs
       await saveCanvasDesigns(currentUser.id, designsToSave, globalStyles, globalScript);
+      
       if (showToast) {
         toast.success("Designs saved successfully!", toastStyles.success);
       }
@@ -450,7 +470,59 @@ const Builder = () => {
         );
       }
     }
-  };
+  }, [canvasDesigns, globalStyles, globalScript, currentUser]);
+  
+  // Add this function to check if all sections are inactive
+  const areAllSectionsInactive = useCallback(() => {
+    return sections.length > 0 && sections.every((section) => !section.active);
+  }, [sections]);
+
+  // Add this function to check if canvas is blank
+  const isCanvasBlank = useCallback(() => {
+    return Object.values(canvasDesigns).every((design) => design === null);
+  }, [canvasDesigns]);
+
+  // Track unsaved changes when canvas designs, global styles, or scripts change
+  useEffect(() => {
+    if (!isCanvasBlank() && !areAllSectionsInactive()) {
+      hasUnsavedChangesRef.current = true;
+    }
+  }, [canvasDesigns, globalStyles, globalScript, isCanvasBlank, areAllSectionsInactive]);
+
+  // Store the current handleSaveDesigns function in a ref to avoid dependency issues
+  useEffect(() => {
+    saveDesignsRef.current = () => handleSaveDesigns(true);
+  }, [canvasDesigns, globalStyles, globalScript, currentUser, handleSaveDesigns]);
+
+  // Handle browser beforeunload event
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChangesRef.current) {
+        // Standard way to show a confirmation dialog when leaving the page
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
+  // Handle component unmounting with React Router
+  useEffect(() => {
+    return () => {
+      if (hasUnsavedChangesRef.current) {
+        const confirmSave = window.confirm("Canvas might have unsaved changes. Do you want to save?");
+        if (confirmSave && saveDesignsRef.current) {
+          saveDesignsRef.current();
+        }
+      }
+    };
+  }, []);
 
   const handleGenerateTemplate = async () => {
     if (!currentUser) return;
@@ -505,23 +577,13 @@ const Builder = () => {
     }
   };
 
-  // Add this function to check if all sections are inactive
-  const areAllSectionsInactive = () => {
-    return sections.length > 0 && sections.every((section) => !section.active);
-  };
-
-  // Add this function to check if canvas is blank
-  const isCanvasBlank = () => {
-    return Object.values(canvasDesigns).every((design) => design === null);
-  };
-
   // Add this new function to handle downloading React project with global script and styles
   const handleDownloadReactProject = async () => {
     try {
       // Generate the zip file
       const zipBlob = await generateReactProjectZip(
         canvasDesigns,
-        activeSections,
+        modifiedActiveSections,
         globalStyles,
         globalScript
       );
@@ -556,7 +618,7 @@ const Builder = () => {
       // Generate the zip file
       const zipBlob = await generateSimpleFilesZip(
         canvasDesigns,
-        activeSections,
+        modifiedActiveSections,
         globalStyles,
         globalScript
       );
@@ -626,6 +688,46 @@ const Builder = () => {
     }
   };
 
+  // Add keyboard shortcuts for save (Ctrl+S) and preview (Ctrl+P)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check for Ctrl+S
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        if (!areAllSectionsInactive() && !isCanvasBlank()) {
+          handleSaveDesigns();
+        }
+      }
+      // Check for Ctrl+P
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+        e.preventDefault();
+        if (!isCanvasBlank() && !areAllSectionsInactive()) {
+          handleGenerateHTML();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleSaveDesigns, handleGenerateHTML, areAllSectionsInactive, isCanvasBlank]);
+
+  // Add this useEffect to write content to iframe when previewHTML changes
+  useEffect(() => {
+    if (iframeRef.current && previewHTML && !isGeneratingPreview) {
+      const iframe = iframeRef.current;
+      const iframeDocument = iframe.contentWindow?.document;
+      
+      if (iframeDocument) {
+        iframeDocument.open();
+        iframeDocument.write(previewHTML);
+        iframeDocument.close();
+      }
+    }
+  }, [previewHTML, isGeneratingPreview]);
+
   const loading = authLoading || sectionsLoading || designsLoading;
 
   if (loading) {
@@ -642,7 +744,7 @@ const Builder = () => {
             isMobile ? "pt-16 pb-14 h-[97dvh]" : "mt-14"
           }`}
         >
-          <div className="flex-1 flex overflow-hidden relative">
+          <div className="flex-1 flex overflow-y-auto overflow-x-hidden relative">
             {/* Canvas Component */}
             <div
               onClick={handleCanvasClick}
@@ -651,13 +753,13 @@ const Builder = () => {
                   ? isMobile
                     ? "h-[55vh]"
                     : imagesSidebarOpen
-                    ? "md:ml-[29rem]"
+                    ? "md:ml-[29rem] max-w-[calc(100vw-29rem)]"
                     : scriptSidebarOpen || styleSidebarOpen
-                    ? "md:ml-[34rem]"
-                    : "md:ml-[25rem]"
+                    ? "md:ml-[34rem] max-w-[calc(100vw-34rem)]"
+                    : "md:ml-[25rem] max-w-[calc(100vw-25rem)]"
                   : isMobile
                   ? "h-full"
-                  : "ml-14"
+                  : "ml-14 max-w-[calc(100vw-3.5rem)]"
               }`}
             >
               {/* Use memoized canvas component to prevent re-renders */}
@@ -772,37 +874,46 @@ const Builder = () => {
             {/* Action Buttons */}
             {!loading && (
               <div className="fixed bottom-4 right-4 max-md:bottom-24 max-md:right-4 flex gap-2 z-50">
-                <Tooltip content="Save your current design" direction="top">
-                  <button
-                    type="button"
-                    onClick={() => handleSaveDesigns()}
-                    disabled={areAllSectionsInactive() || isCanvasBlank()}
-                    className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
-                      areAllSectionsInactive() || isCanvasBlank()
-                        ? "opacity-50 cursor-not-allowed"
-                        : "cursor-pointer"
-                    }`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
+                <div className="relative">
+                  <Tooltip content="Save your current design (Ctrl+S)" direction="top">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveDesigns()}
+                      disabled={areAllSectionsInactive() || isCanvasBlank()}
+                      className={`bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-5 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2 ${
+                        areAllSectionsInactive() || isCanvasBlank()
+                          ? "opacity-50 cursor-not-allowed"
+                          : "cursor-pointer"
+                      }`}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                      />
-                    </svg>
-                    <span className="hidden md:inline">Save</span>
-                  </button>
-                </Tooltip>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                        />
+                      </svg>
+                      <span className="hidden md:inline">Save</span>
+                    </button>
+                  </Tooltip>
+                  <div className="absolute -top-2 -left-2">
+                    <HintIcon 
+                      content={savingWorkHint} 
+                      direction="top" 
+                      iconSize={16}
+                    />
+                  </div>
+                </div>
 
                 <Tooltip
-                  content="Preview your portfolio"
+                  content="Preview your portfolio (Ctrl+P)"
                   direction="top"
                   isActive={isPreview}
                 >
@@ -1008,7 +1119,7 @@ const Builder = () => {
                     </Tooltip>
 
                     <Tooltip
-                      content="Download React project"
+                      content="Download React v19 + Vite + TS project with Tailwind CSS v4"
                       direction="left"
                       isActive={false}
                     >
@@ -1139,7 +1250,6 @@ const Builder = () => {
                         ) : (
                           <iframe
                             ref={iframeRef}
-                            srcDoc={previewHTML}
                             title="Portfolio Preview"
                             className="w-full h-full border-0"
                             sandbox="allow-scripts allow-same-origin"

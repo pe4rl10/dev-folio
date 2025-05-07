@@ -6,9 +6,10 @@ import { ColorProvider, useAuth, useDesigns, useSections } from '../../context';
 import { getCanvasDesigns } from '../../services';
 import { CanvasDesigns, Design, Section } from '../../types';
 import { makeImagesDroppable, makeTextElementsEditable, removeEditability, updateImageSrc } from '../../utils';
-import { Loading, Modal, Tooltip } from '../common';
+import { HintIcon, Loading, Modal, Tooltip } from '../common';
 import { DesignEditor } from '../design';
 import EditableToolbar from './EditableToolbar';
+import { hints } from '../../constants';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -48,6 +49,9 @@ const DesignCanvas = ({
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [currentEditSection, setCurrentEditSection] = useState<string | null>(null);
   const [editHtml, setEditHtml] = useState('');
+
+  // Get the canvas formatting hint
+  const canvasFormattingHint = hints.find(hint => hint.id === 'canvas-right-click')?.content;
 
   // Function to get clean HTML for saving/exporting
   const getCleanHtml = useCallback((sectionName: string): string => {
@@ -187,18 +191,7 @@ const DesignCanvas = ({
   useEffect(() => {
     // Wait for designs to be rendered
     const timer = setTimeout(() => {
-      // Find all design containers and add the data-design-container attribute
-      const designContainers = document.querySelectorAll('.design-content') as NodeListOf<HTMLElement>;
-      designContainers.forEach(container => {
-        container.setAttribute('data-design-container', 'true');
-        
-        // Also make sure all contenteditable elements inside are properly marked
-        const editableElements = container.querySelectorAll('[contenteditable]') as NodeListOf<HTMLElement>;
-        editableElements.forEach(element => {
-          // Ensure it has the correct attribute value
-          element.setAttribute('contenteditable', 'true');
-        });
-      });
+      reapplyEditability();
     }, 500);
     
     return () => clearTimeout(timer);
@@ -286,6 +279,18 @@ const DesignCanvas = ({
     });
   }, [canvasDesigns, handleUpdateImageSrc]);
 
+  // Add this function for closing the editor
+  const handleCloseEditor = () => {
+    setIsEditorOpen(false);
+    // Use a layout effect to ensure contenteditable is preserved
+    // This runs synchronously after DOM mutations but before browser paint
+    requestAnimationFrame(() => {
+      if (ref?.current) {
+        ref.current.reapplyEditability();
+      }
+    });
+  };
+
   if (sectionsLoading) {
     return <Loading message='Loading sections...' />
   }
@@ -315,8 +320,18 @@ const DesignCanvas = ({
                   key={section.id}
                   className="bg-white dark:bg-gray-800 rounded-md shadow-md p-6 border border-gray-200 dark:border-gray-700"
                 >
-                  <h3 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white mb-4">{section.name}</h3>
-                  
+                  <div className="flex justify-between items-center mb-4">
+                    <div className="flex items-center">
+                      <h3 className="text-lg font-montserrat font-bold text-gray-800 dark:text-white">{section.name}</h3>
+                      <HintIcon 
+                        content={canvasFormattingHint} 
+                        direction="right" 
+                        iconSize={16} 
+                        className="ml-2"
+                      />
+                    </div>
+                  </div>
+  
                   <Droppable droppableId={`canvas-${section.name}`}>
                     {(provided, snapshot) => (
                       <div
@@ -343,7 +358,6 @@ const DesignCanvas = ({
                                 >
                                   <FiX size={23}/>
                                 </button>
-
                               </Tooltip>
                               <Tooltip content="Edit Section HTML" direction='bottom'>
                                 <button
@@ -385,22 +399,8 @@ const DesignCanvas = ({
           )}
         </div>
         
-        {/* Editor Modal */}
-        <Modal 
-          isOpen={isEditorOpen} 
-          onClose={() => {
-            setIsEditorOpen(false);
-            // Use a layout effect to ensure contenteditable is preserved
-            // This runs synchronously after DOM mutations but before browser paint
-            requestAnimationFrame(() => {
-              if (ref?.current) {
-                ref.current.reapplyEditability();
-              }
-            }); 
-          }}
-          title={`Edit ${currentEditSection} HTML`}
-          className='max-w-[95%]!'
-        >
+        {/* Code Editor Modal */}
+        <Modal isOpen={isEditorOpen} onClose={handleCloseEditor} title={`Edit ${currentEditSection} HTML`} className='min-w-[95%]'>
           <div className="w-full h-full">
             {currentEditSection && (
               <DesignEditor

@@ -145,3 +145,9 @@ export interface RGBAColor {
   b: number;
   a: number;
 }
+
+// Define sort options
+export type SortOption = {
+  id: string;
+  label: string;
+};

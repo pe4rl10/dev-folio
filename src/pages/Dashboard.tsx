@@ -11,12 +11,13 @@ import {
   TemplateCardLoading,
   ViewToggle
 } from "../components";
-import { useAuth, useTemplates } from "../context";
-import { Template } from "../types";
+import { useAuth, useTemplates, useSections } from "../context";
+import { Section, Template } from "../types";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
-  const { userTemplates, otherTemplates, isLoading: templatesLoading, deleteTemplate } = useTemplates();
+  const { templates,userTemplates, otherTemplates, isLoading: templatesLoading, deleteTemplate } = useTemplates();
+  const { sections, refreshSections, updateAllUserSections } = useSections();
   const navigate = useNavigate();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
@@ -26,6 +27,9 @@ const Dashboard = () => {
   const [otherTemplatesSearch, setOtherTemplatesSearch] = useState("");
   const [yourTemplatesView, setYourTemplatesView] = useState<"grid" | "list">("grid");
   const [otherTemplatesView, setOtherTemplatesView] = useState<"grid" | "list">("grid");
+  const [useTemplateModalOpen, setUseTemplateModalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+  const [sectionNeedsModification, setSectionNeedsModification] = useState<boolean>(false);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -76,8 +80,66 @@ const Dashboard = () => {
     }
   };
 
+  // Updated handleUseTemplate function
   const handleUseTemplate = (templateId: string) => {
-    navigate(`/builder?template=${templateId}`);
+    // Find the template object
+    const template = templates.find(t => t.id === templateId);
+    if (!template) {
+      console.error("Template not found");
+      return;
+    }
+    
+    // Get all section names from the template's canvasDesigns
+    const templateSectionNames = Object.values(template.canvasDesigns)
+    .filter(design => design !== null)
+    .map(design => design?.pageSection?.name)
+    .filter((name): name is string => name !== undefined);
+  
+    // Check if all template sections exist in the user's sections
+    const missingSections = templateSectionNames.filter(
+      templateSectionName => !sections.some(section => section.name === templateSectionName)
+    );
+
+    if (missingSections.length === 0) {
+      navigate(`/builder?template=${template.id}`);
+    } else {
+      setSelectedTemplate(template);
+      setUseTemplateModalOpen(true);
+      setSectionNeedsModification(true);
+    }
+  };
+  
+  // Function to check and update sections if needed
+  const checkAndUpdateSections = async () => {
+    if (!selectedTemplate) return;
+    if (!sectionNeedsModification) return;
+    try {
+      const newSections = Object.values(selectedTemplate.canvasDesigns)
+        .filter(design => design !== null)
+        .map(design => design?.pageSection)
+        .filter((section): section is Section => section !== null);
+
+      await updateAllUserSections(newSections);
+      await refreshSections();
+
+      // Navigate to builder with the template
+      navigate(`/builder?template=${selectedTemplate.id}`);
+    } catch (error) {
+      console.error("Error updating sections:", error);
+      alert("Failed to update sections. Please try again.");
+    } finally {
+      setUseTemplateModalOpen(false);
+      setSelectedTemplate(null);
+    }
+  };
+  
+  // Function to continue without section check/modification
+  const continueWithoutModification = () => {
+    if (selectedTemplate) {
+      navigate(`/builder?template=${selectedTemplate.id}`);
+    }
+    setUseTemplateModalOpen(false);
+    setSelectedTemplate(null);
   };
 
   return (
@@ -114,7 +176,7 @@ const Dashboard = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/builder?new=true")}
-                  className="inline-flex items-center gap-2 bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:via-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-proxima-nova font-semibold transition-all duration-200 hover:scale-105 cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-linear-to-tr from-10%  hover:to-cyan-300 hover:via-indigo-500 via-60% hover:from-purple-600 to-cyan-400 via-indigo-600 from-purple-700 text-white px-6 py-3 rounded-xl font-proxima-nova font-semibold transition-all duration-300 hover:scale-105 cursor-pointer"
                 >
                   Create New Portfolio
                   <FaArrowRight className="h-4 w-4" />
@@ -239,6 +301,7 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Template Delete Modal */}
         <Modal
           isOpen={deleteModalOpen}
           onClose={() => {
@@ -270,6 +333,59 @@ const Dashboard = () => {
                 className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 font-proxima-nova text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </Modal>
+        
+        {/* Template Use Options Modal */}
+        <Modal
+          isOpen={useTemplateModalOpen && sectionNeedsModification}
+          onClose={() => {
+            setUseTemplateModalOpen(false);
+            setSelectedTemplate(null);
+          }}
+          title="Template Options"
+        >
+          <div className="p-4">
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              How would you like to proceed with the template "{selectedTemplate?.name}"?
+            </p>
+            
+            <div className="flex flex-col gap-4 mb-6">
+              <button
+                type="button"
+                onClick={checkAndUpdateSections}
+                className="p-4 bg-teal-100/70 dark:bg-teal-900 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-teal-600/40 dark:hover:bg-teal-800 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] text-left cursor-pointer"
+              >
+                <h3 className="font-semibold text-gray-800 dark:text-white text-lg mb-2">Check & Update Sections</h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-2">
+                  This will check if all sections used in this template exist in your portfolio, and create any missing sections.
+                </p>
+              </button>
+              
+              <button
+                type="button"
+                onClick={continueWithoutModification}
+                className="p-4 bg-yellow-50 dark:bg-amber-800/30 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-yellow-600/20 dark:hover:bg-amber-800/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] text-left cursor-pointer"
+              >
+                <h3 className="font-semibold text-gray-800 dark:text-white text-lg mb-2">Continue Without Modification</h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-2">
+                  Proceed without creating required sections. <em className="text-amber-500">This may result in some sections not being displayed.</em >
+                </p>
+              </button>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setUseTemplateModalOpen(false);
+                  setSelectedTemplate(null);
+                }}
+                className="px-4 py-2 bg-gray-300 font-proxima-nova dark:bg-gray-600 text-gray-800 dark:text-white rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer"
+              >
+                Cancel
               </button>
             </div>
           </div>

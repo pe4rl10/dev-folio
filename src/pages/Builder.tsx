@@ -117,7 +117,9 @@ const Builder = () => {
         });
         
         if (templateData.canvasDesigns as Template["canvasDesigns"]) {
-          Object.entries(templateData.canvasDesigns).forEach(
+          Object.entries(templateData.canvasDesigns)
+          .filter(([sectionName]) => allSections.some(s => s.name === sectionName))
+          .forEach(
             ([sectionName, storedDesign]: [
               string,
               StoredTemplateDesign | null
@@ -792,6 +794,7 @@ const Builder = () => {
               setHasSectionsOrderChanged={setHasSectionsOrderChanged}
               saveDesigns={handleSaveDesigns}
               canvasDesigns={canvasDesigns}
+              setCanvasDesigns={setCanvasDesigns}
               onToggleHintsSidebar={() => {
                 setHintsSidebarOpen(!hintsSidebarOpen);
                 if (!hintsSidebarOpen) {

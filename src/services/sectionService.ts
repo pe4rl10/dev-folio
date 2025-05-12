@@ -11,7 +11,7 @@ import { getAuth } from 'firebase/auth';
 import { DEFAULT_SECTIONS } from '../constants';
 
 // Helper to get the current user ID
-const getCurrentUserId = (): string => {
+export const getCurrentUserId = (): string => {
   const auth = getAuth();
   const user = auth.currentUser;
   if (!user) throw new Error('No authenticated user found');
@@ -20,7 +20,7 @@ const getCurrentUserId = (): string => {
 
 // Initialize sections for a new user during registration
 // This should be called in the user registration flow
-export const initializeUserSections = async (userId: string): Promise<void> => {
+export const initializeUserSections = async (userId: string, sections: Omit<Section, 'id'>[]): Promise<void> => {
   try {
     const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
     const sectionDoc = await getDoc(sectionRef);
@@ -28,7 +28,7 @@ export const initializeUserSections = async (userId: string): Promise<void> => {
     // Only initialize if the document doesn't exist
     if (!sectionDoc.exists()) {
       // Create default sections with IDs
-      const defaultSections = DEFAULT_SECTIONS.map((section, index) => ({
+      const defaultSections = sections.map((section, index) => ({
         ...section,
         id: index + 1
       }));
@@ -41,6 +41,23 @@ export const initializeUserSections = async (userId: string): Promise<void> => {
     throw error;
   }
 };
+
+export const updateUserSections = async (userId: string, sections: Omit<Section, 'id'>[]): Promise<void> => {
+  try {
+    const sectionRef = doc(db, Collections.SECTIONS_COLLECTION, userId);
+    // Create default sections with IDs
+    const defaultSections = sections.map((section, index) => ({
+      ...section,
+      id: index + 1
+    }));
+    
+    // Create the user's section document with default sections
+    await setDoc(sectionRef, { sections: defaultSections });
+  } catch (error) {
+    console.error("Error initializing user sections:", error);
+    throw error;
+  }
+}
 
 // Get user sections document - doesn't create if missing
 const getUserSectionsDoc = async (userId: string): Promise<Section[]> => {
@@ -120,7 +137,7 @@ export const getSections = async (): Promise<Section[]> => {
       
       // Only initialize if the document doesn't exist
       if (!sectionDoc.exists()) {
-        await initializeUserSections(userId);
+        await initializeUserSections(userId, DEFAULT_SECTIONS);
         return await getUserSectionsDoc(userId);
       }
     }

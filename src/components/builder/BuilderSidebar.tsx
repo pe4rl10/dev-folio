@@ -27,6 +27,7 @@ interface DesignSidebarProps {
   isMobile: boolean;
   canvasRef?: RefObject<DesignCanvasRef | null>;
   canvasDesigns: CanvasDesigns;
+  setCanvasDesigns: (canvasDesigns: CanvasDesigns) => void;
 }
 
 const BuilderSidebar = ({
@@ -53,6 +54,7 @@ const BuilderSidebar = ({
   isMobile,
   canvasRef,
   canvasDesigns,
+  setCanvasDesigns,
 }: DesignSidebarProps) => {
   return (
     <div
@@ -122,6 +124,7 @@ const BuilderSidebar = ({
         setHasSectionsOrderChanged={setHasSectionsOrderChanged}
         saveDesigns={saveDesigns}
         canvasDesigns={canvasDesigns}
+        setCanvasDesigns={setCanvasDesigns}
       />
     </div>
   );

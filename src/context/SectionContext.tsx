@@ -1,5 +1,5 @@
 import { ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
-import { createSection, deleteSection, getSections, updateSection, updateSectionsOrder } from '../services';
+import { createSection, deleteSection, getCurrentUserId, getSections, updateUserSections, updateSection, updateSectionsOrder } from '../services';
 import { Section } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -12,6 +12,7 @@ interface SectionContextType {
   updateSectionById: (id: number, data: Partial<Omit<Section, 'id'>>) => Promise<void>;
   deleteSectionById: (id: number) => Promise<void>;
   reorderSections: (reorderedSections: Section[]) => Promise<void>;
+  updateAllUserSections: (sections: Section[]) => Promise<void>;
 }
 
 const SectionContext = createContext<SectionContextType | undefined>(undefined);
@@ -110,6 +111,15 @@ export const SectionProvider = ({ children }: SectionProviderProps) => {
     }
   }, []);
 
+  const updateAllUserSections = useCallback(async (sections: Section[]) => {
+    try {
+      const userId = getCurrentUserId();
+      await updateUserSections(userId, sections);
+    } catch (err) {
+      console.error('Failed to update all user sections:', err);
+    }
+  }, []);
+
   const value = useMemo(() => ({
     sections,
     isLoading,
@@ -118,8 +128,9 @@ export const SectionProvider = ({ children }: SectionProviderProps) => {
     addSection,
     updateSectionById,
     deleteSectionById,
-    reorderSections
-  }), [sections, isLoading, error, refreshSections, addSection, updateSectionById, deleteSectionById, reorderSections]);
+    reorderSections,
+    updateAllUserSections
+  }), [sections, isLoading, error, refreshSections, addSection, updateSectionById, deleteSectionById, reorderSections, updateAllUserSections]);
 
   return (
     <SectionContext value={value}>

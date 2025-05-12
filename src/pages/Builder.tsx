@@ -22,7 +22,7 @@ const Builder = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const { sections, isLoading: sectionsLoading } = useSections();
   const { designs, isLoading: designsLoading, getDesignsBySectionName } = useDesigns();
-  const { templates, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
+  const { currentTemplate, templates, setCurrentTemplate, saveTemplate: saveNewTemplate, updateTemplate, uploadTemplateImage } = useTemplates();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -84,22 +84,17 @@ const Builder = () => {
     }
   }, [currentUser, authLoading, navigate]);
 
-  // Load template if template ID is in URL
+  // Load template
   useEffect(() => {
     const loadTemplate = async () => {
-      const templateId = searchParams.get("template");
-      if (!templateId || isLoadingTemplate) return;
-
       try {
-        setIsLoadingTemplate(true);
-        
-        // Find the template in the templates array
-        const templateData = templates.find(t => t.id === templateId);
-        
-        if (!templateData) {
-          toast.error("Template not found.", toastStyles.error);
+        const newPortfolio = searchParams.get("new") === "true";
+        if (newPortfolio) {
+          setCurrentTemplate(null);
           return;
         }
+
+        setIsLoadingTemplate(true);
 
         // Start with all active sections from the sections context
         const allSections = sections
@@ -116,8 +111,8 @@ const Builder = () => {
           loadedDesigns[section.name] = null;
         });
         
-        if (templateData.canvasDesigns as Template["canvasDesigns"]) {
-          Object.entries(templateData.canvasDesigns)
+        if (currentTemplate?.canvasDesigns as Template["canvasDesigns"]) {
+          Object.entries(currentTemplate!.canvasDesigns)
           .filter(([sectionName]) => allSections.some(s => s.name === sectionName))
           .forEach(
             ([sectionName, storedDesign]: [
@@ -142,19 +137,19 @@ const Builder = () => {
         }
 
         setCanvasDesigns(loadedDesigns);
-        setTemplateName(templateData.name);
-        setTemplateDescription(templateData.description || "");
+        setTemplateName(currentTemplate!.name);
+        setTemplateDescription(currentTemplate!.description || "");
         
         // Set global styles and script from template data if available
-        if (templateData.globalStyles) {
-          setGlobalStyles(templateData.globalStyles);
+        if (currentTemplate!.globalStyles) {
+          setGlobalStyles(currentTemplate!.globalStyles);
         }
-        if (templateData.globalScript) {
-          setGlobalScript(templateData.globalScript);
+        if (currentTemplate!.globalScript) {
+          setGlobalScript(currentTemplate!.globalScript);
         }
         
         // Check if this is the user's template
-        if (templateData.userId === currentUser?.id) {
+        if (currentTemplate!.userId === currentUser?.id) {
           setIsUserTemplate(true);
         }
       } catch (error) {
@@ -168,14 +163,14 @@ const Builder = () => {
       }
     };
 
-    if (sections.length > 0 && designs.length > 0 && templates.length > 0) {
+    if (sections.length > 0 && designs.length > 0 && currentTemplate) {
       loadTemplate();
     }
-  }, [searchParams, sections, designs, templates, currentUser, isLoadingTemplate]);
+  }, [searchParams, sections, designs, currentTemplate, currentUser, isLoadingTemplate]);
 
   // Only initialize empty canvas if no template is being loaded
   useEffect(() => {
-    if (!searchParams.get("template") && sections.length > 0) {
+    if (currentTemplate === null && sections.length > 0) {
       const filtered = sections
         .filter((section) => section.active)
         .sort((a, b) => a.order - b.order);
@@ -190,7 +185,7 @@ const Builder = () => {
       });
       setCanvasDesigns(initialCanvasDesigns);
     }
-  }, [sections, searchParams]);
+  }, [sections, currentTemplate]);
 
   const handleDragEnd = (result: DropResult) => {
     const { source, destination, type } = result;
@@ -654,7 +649,7 @@ const Builder = () => {
     e.preventDefault();
     if (!currentUser) return;
     
-    const templateId = searchParams.get("template");
+    const templateId = currentTemplate?.id;
     if (!templateId || !isUserTemplate) return;
     
     try {

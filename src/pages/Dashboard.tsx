@@ -16,7 +16,7 @@ import { Section, Template } from "../types";
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
-  const { templates,userTemplates, otherTemplates, isLoading: templatesLoading, deleteTemplate } = useTemplates();
+  const { templates, userTemplates, otherTemplates, isLoading: templatesLoading, deleteTemplate, setCurrentTemplate } = useTemplates();
   const { sections, refreshSections, updateAllUserSections } = useSections();
   const navigate = useNavigate();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -101,7 +101,8 @@ const Dashboard = () => {
     );
 
     if (missingSections.length === 0) {
-      navigate(`/builder?template=${template.id}`);
+      setCurrentTemplate(template);
+      navigate("/builder");
     } else {
       setSelectedTemplate(template);
       setUseTemplateModalOpen(true);
@@ -123,7 +124,8 @@ const Dashboard = () => {
       await refreshSections();
 
       // Navigate to builder with the template
-      navigate(`/builder?template=${selectedTemplate.id}`);
+      setCurrentTemplate(selectedTemplate);
+      navigate("/builder");
     } catch (error) {
       console.error("Error updating sections:", error);
       alert("Failed to update sections. Please try again.");
@@ -136,7 +138,8 @@ const Dashboard = () => {
   // Function to continue without section check/modification
   const continueWithoutModification = () => {
     if (selectedTemplate) {
-      navigate(`/builder?template=${selectedTemplate.id}`);
+      setCurrentTemplate(selectedTemplate);
+      navigate("/builder");
     }
     setUseTemplateModalOpen(false);
     setSelectedTemplate(null);
@@ -367,6 +370,7 @@ const Dashboard = () => {
               <button
                 type="button"
                 onClick={continueWithoutModification}
+
                 className="p-4 bg-yellow-50 dark:bg-amber-800/30 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-yellow-600/20 dark:hover:bg-amber-800/50 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] text-left cursor-pointer"
               >
                 <h3 className="font-semibold text-gray-800 dark:text-white text-lg mb-2">Continue Without Modification</h3>

@@ -35,6 +35,8 @@ interface TemplateContextType {
   deleteTemplate: (templateId: string, previewImageUrl?: string | null) => Promise<void>;
   uploadTemplateImage: (imageData: string, templateName: string) => Promise<string>;
   refreshTemplates: () => Promise<void>;
+  currentTemplate: Template | null;
+  setCurrentTemplate: (template: Template | null) => void;
 }
 
 const TemplateContext = createContext<TemplateContextType | undefined>(undefined);
@@ -44,6 +46,7 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentTemplate, setCurrentTemplate] = useState<Template | null>(null);
 
   const fetchTemplates = async () => {
     try {
@@ -190,12 +193,14 @@ export const TemplateProvider = ({ children }: { children: ReactNode }) => {
     otherTemplates,
     isLoading,
     error,
+    currentTemplate,
+    setCurrentTemplate,
     saveTemplate: saveNewTemplate,
     updateTemplate: updateExistingTemplate,
     deleteTemplate: deleteTemplateWithImage,
     uploadTemplateImage: uploadImage,
     refreshTemplates: fetchTemplates
-  }), [templates, userTemplates, otherTemplates, isLoading, error, saveNewTemplate, updateExistingTemplate, deleteTemplateWithImage, uploadImage]);
+  }), [templates, userTemplates, otherTemplates, isLoading, error, currentTemplate, setCurrentTemplate, saveNewTemplate, updateExistingTemplate, deleteTemplateWithImage, uploadImage]);
 
   return (
     <TemplateContext value={value}>

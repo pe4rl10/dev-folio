@@ -1021,7 +1021,7 @@ const Builder = () => {
                 <img
                   src={previewImage!}
                   alt="preview image"
-                  className="object-center object-cover"
+                  className="max-lg:h-50 object-center object-contain max-lg:w-full"
                 />
               </div>
               <div className="flex justify-end gap-2 font-proxima-nova">

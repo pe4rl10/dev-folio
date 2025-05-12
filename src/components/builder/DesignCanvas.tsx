@@ -1,7 +1,7 @@
 import { Droppable } from '@hello-pangea/dnd';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FiEdit, FiX } from 'react-icons/fi';
-import { IoMdCloudDone } from 'react-icons/io';
+import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hints } from '../../constants';
 import { ColorProvider, useAuth, useDesigns, useSections, useTemplates } from '../../context';
@@ -51,7 +51,6 @@ const DesignCanvas = ({
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [currentEditSection, setCurrentEditSection] = useState<string | null>(null);
   const [editHtml, setEditHtml] = useState('');
-  const [showDraftLoaded, setShowDraftLoaded] = useState(false);
 
   // Get the canvas formatting hint
   const canvasFormattingHint = hints.find(hint => hint.id === 'canvas-right-click')?.content;
@@ -212,12 +211,6 @@ const DesignCanvas = ({
         const result = await getCanvasDesigns(currentUser.id, designs);
         if (result.canvasDesigns) {
           setCanvasDesigns(result.canvasDesigns);
-          setShowDraftLoaded(true);
-          
-          // Auto-hide notification after 5 seconds
-          setTimeout(() => {
-            setShowDraftLoaded(false);
-          }, 2000);
         }
         
         // Set global styles and script if available and setters are provided
@@ -305,18 +298,20 @@ const DesignCanvas = ({
 
   return (
     <ColorProvider>
-      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full relative">
+      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-5 h-full relative">
         <EditableToolbar isSidebarOpen={isSidebarOpen}/>
         
-        {/* Draft Loaded Notification */}
-        {showDraftLoaded && (
-          <div className="fixed top-23 right-1/3 bg-white dark:bg-gray-700 shadow-md rounded-md p-3 z-50 flex items-center space-x-2 border border-gray-200 dark:border-gray-700 animate-fade-in-down">
-            <IoMdCloudDone className="text-green-500" size={18} />
-            <span className="text-xs text-gray-700 dark:text-gray-300">Loaded Saved Draft</span>
-          </div>
-        )}
-        
         <div className="max-w-screen max-lg:max-w-[88vw] mx-auto min-h-full">
+          {/* Saved Draft Notification - positioned non-floating on right side */}
+          {!currentTemplate && searchParams.get('new') !== 'true' && (
+            <div className="flex justify-end mb-4">
+              <div className="inline-flex items-center px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md">
+                <IoCloudDoneOutline className="text-green-600 dark:text-green-400 mr-2" size={18} />
+                <span className="text-green-700 dark:text-green-300 text-xs">Loaded Saved Draft</span>
+              </div>
+            </div>
+          )}
+
           {activeSections.length === 0 ? (
             <div className="p-8 text-center font-proxima-nova rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
               <h1 className="text-2xl font-montserrat font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>

@@ -277,7 +277,7 @@ const Designs = () => {
                 All Designs
               </button>
 
-              {sections.map((section) => (
+              {sections.sort((a, b) => a.order - b.order).map((section) => (
                 <button
                   key={section.id}
                   type="button"
@@ -319,8 +319,8 @@ const Designs = () => {
                 className="w-full flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-200"
               >
                 <div className="flex items-center">
-                  <FaSortAmountDown className="mr-2 text-indigo-500" />
-                  <span className="text-gray-700 dark:text-gray-200">
+                  <FaSortAmountDown className="mr-2 text-indigo-500 max-lg:hidden"/>
+                  <span className="text-gray-700 dark:text-gray-200 max-lg:text-sm">
                     {currentSort.label}
                   </span>
                 </div>

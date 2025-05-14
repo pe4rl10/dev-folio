@@ -24,6 +24,7 @@ interface DesignsSidebarProps {
   setHasSectionsOrderChanged: (hasSectionsOrderChanged: boolean) => void;
   saveDesigns: (showToast: boolean) => void;
   canvasDesigns: CanvasDesigns;
+  setCanvasDesigns: (canvasDesigns: CanvasDesigns) => void;
 }
 
 const DesignsSidebar = ({
@@ -37,7 +38,8 @@ const DesignsSidebar = ({
   hasSectionsOrderChanged,
   setHasSectionsOrderChanged,
   saveDesigns,
-  canvasDesigns
+  canvasDesigns,
+  setCanvasDesigns,
 }: DesignsSidebarProps) => {
   const navigate = useNavigate();
   const { getDesignsBySectionName } = useDesigns();
@@ -130,6 +132,11 @@ const DesignsSidebar = ({
     if (!sectionToDelete) return;
     
     try {
+      const sectionName = sectionToDelete.name;
+      // Delete the section from the canvas designs
+      const newCanvasDesigns = { ...canvasDesigns };
+      delete newCanvasDesigns[sectionName];
+      setCanvasDesigns(newCanvasDesigns);
       await deleteSectionById(sectionToDelete.id);
       
       // After successful deletion, update the order of remaining sections

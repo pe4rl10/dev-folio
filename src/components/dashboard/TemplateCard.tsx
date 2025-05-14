@@ -1,5 +1,5 @@
 import { Template } from "../../types";
-import { FaTrash } from "react-icons/fa";
+import { FaLayerGroup, FaTrash } from "react-icons/fa";
 import { Tooltip } from "../common";
 
 interface TemplateCardProps {
@@ -28,7 +28,14 @@ const TemplateCard = ({ template, index, isUserTemplate, onDelete, onUseTemplate
     )}
     {!template.previewImageUrl && (
       <div className="aspect-video bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="flex items-center justify-center h-full opacity-100 group-hover:opacity-0 transition-opacity duration-300">
+          <FaLayerGroup size={36} className="text-gray-400"/>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" >
+          <div className="flex items-center justify-center h-full">
+            <p className="text-white font-proxima-nova text-lg select-none">No Preview Available</p>
+          </div>
+        </div>
       </div>
     )}
     <div className="p-4">

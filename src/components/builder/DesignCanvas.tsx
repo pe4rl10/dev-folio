@@ -1,15 +1,16 @@
 import { Droppable } from '@hello-pangea/dnd';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FiEdit, FiX } from 'react-icons/fi';
+import { IoCloudDoneOutline } from 'react-icons/io5';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ColorProvider, useAuth, useDesigns, useSections } from '../../context';
+import { hints } from '../../constants';
+import { ColorProvider, useAuth, useDesigns, useSections, useTemplates } from '../../context';
 import { getCanvasDesigns } from '../../services';
 import { CanvasDesigns, Design, Section } from '../../types';
 import { makeImagesDroppable, makeTextElementsEditable, removeEditability, updateImageSrc } from '../../utils';
 import { HintIcon, Loading, Modal, Tooltip } from '../common';
 import { DesignEditor } from '../design';
 import EditableToolbar from './EditableToolbar';
-import { hints } from '../../constants';
 
 interface DesignCanvasProps {
   activeSections: Section[];
@@ -41,6 +42,7 @@ const DesignCanvas = ({
   const { currentUser } = useAuth();
   const { designs } = useDesigns();
   const designRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const { currentTemplate } = useTemplates();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isLoading: sectionsLoading } = useSections();
@@ -195,17 +197,16 @@ const DesignCanvas = ({
     }, 500);
     
     return () => clearTimeout(timer);
-  }, []);
+  }, [reapplyEditability]);
 
   // Function to load saved designs from Firebase
   const loadSavedDesigns = useCallback(async () => {
     if (!currentUser) return;
     
     // Only load saved designs if we're not creating a new portfolio or loading a template
-    const templateId = searchParams.get('template');
     const isNewPortfolio = searchParams.get('new') === 'true';
     
-    if (!templateId && !isNewPortfolio) {
+    if (!currentTemplate && !isNewPortfolio) {
       try {
         const result = await getCanvasDesigns(currentUser.id, designs);
         if (result.canvasDesigns) {
@@ -224,7 +225,7 @@ const DesignCanvas = ({
         console.error('Error loading saved designs:', error);
       }
     }
-  }, [currentUser, designs, setCanvasDesigns, setGlobalStyles, setGlobalScript, searchParams]);
+  }, [currentUser, designs, setCanvasDesigns, setGlobalStyles, setGlobalScript, currentTemplate, searchParams]);
 
   // Load saved designs when component mounts
   useEffect(() => {
@@ -297,9 +298,20 @@ const DesignCanvas = ({
 
   return (
     <ColorProvider>
-      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-6 h-full relative">
+      <div className="flex-1 overflow-y-auto bg-transparent dark:bg-gray-900 p-5 h-full relative">
         <EditableToolbar isSidebarOpen={isSidebarOpen}/>
+        
         <div className="max-w-screen max-lg:max-w-[88vw] mx-auto min-h-full">
+          {/* Saved Draft Notification - positioned non-floating on right side */}
+          {!currentTemplate && searchParams.get('new') !== 'true' && (
+            <div className="flex justify-end mb-4">
+              <div className="inline-flex items-center px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md">
+                <IoCloudDoneOutline className="text-green-600 dark:text-green-400 mr-2" size={18} />
+                <span className="text-green-700 dark:text-green-300 text-xs">Loaded Saved Draft</span>
+              </div>
+            </div>
+          )}
+
           {activeSections.length === 0 ? (
             <div className="p-8 text-center font-proxima-nova rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
               <h1 className="text-2xl font-montserrat font-bold text-gray-800 dark:text-white mb-6">Portfolio Builder</h1>

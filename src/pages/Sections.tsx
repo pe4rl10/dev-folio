@@ -23,7 +23,6 @@ const Sections = () => {
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0); // Used to trigger animation refresh
   const [isDragging, setIsDragging] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
   
@@ -53,8 +52,6 @@ const Sections = () => {
       await addSection(sectionData);
       
       setIsModalOpen(false);
-      // Trigger animation refresh
-      setRefreshKey(prev => prev + 1);
     } catch (err) {
       console.error('Failed to create section:', err);
     } finally {
@@ -242,7 +239,6 @@ const Sections = () => {
                   <div 
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    key={refreshKey} 
                     className={`grid grid-cols-1 gap-4 sm:gap-6 p-2 rounded-lg transition-colors duration-150 ${
                       snapshot.isDraggingOver ? 'bg-blue-50 dark:bg-gray-700/30' : ''
                     }`}

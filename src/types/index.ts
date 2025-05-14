@@ -48,12 +48,7 @@ export interface StoredTemplateDesign {
   name: string;
   active: boolean;
   html: string;
-  pageSection: {
-    id: number;
-    name: string;
-    active: boolean;
-    order: number;
-  };
+  pageSection: Section;
   docId?: string;
 }
 

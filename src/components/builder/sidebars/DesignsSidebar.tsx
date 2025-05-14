@@ -1,6 +1,6 @@
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { FaChevronDown, FaGripVertical, FaTrash } from "react-icons/fa";
 import { FiX, FiPlus } from "react-icons/fi";
 import { PiPalette } from "react-icons/pi";
@@ -59,6 +59,24 @@ const DesignsSidebar = ({
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+  // Use effect to initialize collapsedSections when modifiedActiveSections change
+  useEffect(() => {
+    const newCollapsedSections = { ...collapsedSections };
+    let hasChanges = false;
+
+    modifiedActiveSections.forEach(section => {
+      if (initializedRef.current[section.id] === undefined) {
+        initializedRef.current[section.id] = true;
+        newCollapsedSections[section.id] = true;
+        hasChanges = true;
+      }
+    });
+
+    if (hasChanges) {
+      setCollapsedSections(newCollapsedSections);
+    }
+  }, [modifiedActiveSections, collapsedSections]);
+
   // Function to check if a section has designs in canvas
   const sectionHasDesignsInCanvas = (sectionName: string): boolean => {
     return canvasDesigns[sectionName] !== null && canvasDesigns[sectionName] !== undefined;
@@ -77,20 +95,7 @@ const DesignsSidebar = ({
 
   // Function to get the collapsed state, ensuring sections are collapsed by default
   const isCollapsed = (sectionId: number): boolean => {
-    // If we haven't seen this section before, mark it as initialized and return true (collapsed)
-    if (initializedRef.current[sectionId] === undefined) {
-      initializedRef.current[sectionId] = true;
-      
-      // Update the state to match our ref (but this won't cause a re-render during the current render)
-      setCollapsedSections(prev => ({
-        ...prev,
-        [sectionId]: true
-      }));
-      
-      return true;
-    }
-    
-    // Otherwise return the current state
+    // Simply return the current state, initialization is handled by useEffect
     return collapsedSections[sectionId] !== false;
   };
 

@@ -110,7 +110,7 @@ const AddDesign = () => {
 
   return (
     <>
-      <title>Add Design - Portfolio Builder</title>
+      <title>Add Design - DevFolio</title>
       <meta name="description" content="Add a new design to your portfolio" />
       <div className="ms-2 max-h-screen">
         {error && (

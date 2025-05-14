@@ -62,7 +62,7 @@ const Navbar = () => {
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
               <Link to="/dashboard" className="font-montserrat text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hover:from-indigo-500 hover:to-purple-500 transition-all duration-300">
-                Portfolio Builder
+                <img src="/android-chrome-512x512.png" alt="logo" className="w-10 h-10 mr-1 inline-block" /> DevFolio
               </Link>
             </div>
             <div className="hidden lg:ml-8 lg:flex lg:space-x-6">

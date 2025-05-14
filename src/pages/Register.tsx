@@ -116,17 +116,18 @@ const Register = () => {
               </div>
               <div className="flex-1">
                 <label htmlFor="display-name" className="sr-only">
-                  Display Name (optional)
+                  Display Name
                 </label>
                 <input
                   id="display-name"
                   name="displayName"
                   type="text"
                   autoComplete="name"
+                  required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   className="appearance-none relative block w-full px-3 py-3 border-0 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white focus:outline-none  focus:z-10 sm:text-sm bg-transparent"
-                  placeholder="Display Name (optional)"
+                  placeholder="Display Name"
                 />
               </div>
             </div>

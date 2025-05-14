@@ -339,7 +339,7 @@ dist-ssr
 
   rootFolder.file('README.md', `# Portfolio App
 
-This is a portfolio app built with Vite, React, and Tailwind CSS v4 using Portfolio Builder website.
+This is a portfolio app built with Vite, React, and Tailwind CSS v4 using DevFolio website.
 
 ## 🚀 Installation
 \`\`\`bash

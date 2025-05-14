@@ -154,7 +154,7 @@ const Sections = () => {
 
   return (
     <>
-      <title>Sections - Portfolio Builder</title>
+      <title>Sections - DevFolio</title>
       <meta name="description" content="Sections is a place where you can manage different sections of your portfolio" />
       <div className="max-h-[91vh] mt-14 overflow-y-auto">
         <div className="max-container padding-x pt-8 pb-8">

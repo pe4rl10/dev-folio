@@ -733,7 +733,7 @@ const Builder = () => {
 
   return (
     <>
-      <title>Builder - Portfolio Builder</title>
+      <title>Builder - DevFolio</title>
       <meta name="description" content="Builder is a place where you can drag and drop your designs and edit them to create your portfolio" />
       <DragDropContext onDragEnd={handleDragEnd}>
         <div

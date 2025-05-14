@@ -147,7 +147,7 @@ const Dashboard = () => {
 
   return (
     <>
-      <title>Dashboard - Portfolio Builder</title>
+      <title>Dashboard - DevFolio</title>
       <meta name="description" content="Dashboard is a place where you can create new portfolio templates, manage your existing templates and view/use other users' templates" />
       <div className="max-h-[91vh] bg-gray-50 dark:bg-gray-900 mt-14 overflow-y-auto">
         <div className="max-container padding-x pb-8">

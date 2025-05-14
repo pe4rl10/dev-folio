@@ -160,7 +160,7 @@ const EditDesign = () => {
 
   return (
     <>
-      <title>Edit Design - Portfolio Builder</title>
+      <title>Edit Design - DevFolio</title>
       <meta name="description" content="Edit existing design for your portfolio" />
       <div className="ms-2 max-h-screen">
         {error && (

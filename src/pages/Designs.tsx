@@ -177,7 +177,7 @@ const Designs = () => {
 
   return (
     <>
-      <title>Designs - Portfolio Builder</title>
+      <title>Designs - DevFolio</title>
       <meta
         name="description"
         content="Designs is a place where you can create, view, edit and delete your designs for different sections of your portfolio"

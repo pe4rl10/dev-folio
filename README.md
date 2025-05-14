@@ -1,4 +1,4 @@
-# Portfolio Builder
+# DevFolio - Portfolio Builder
 
 A web-based application that enables users to create customized portfolios using a component-based drag-and-drop system.
 
@@ -10,7 +10,13 @@ A web-based application that enables users to create customized portfolios using
 - **Authentication**: User registration, login and password reset
 - **Design Management**: Create, edit, and manage design components
 - **Animated Page Transitions**: Smooth transitions between pages using Framer Motion
-- **Responsive Design**: Built with TailwindCSS
+- **Responsive Design**: Built with TailwindCSS v4
+- **Monaco Editor**: Powerful code editor with syntax highlighting and auto-completion
+- **Export Options**: Download as HTML file, separate files (HTML/CSS/JS), or React project
+- **Resizable Panels**: Split view editing experience with customizable layout
+- **Color Picker**: Advanced color selection tool for styling elements
+- **Global Styles and Scripts**: Add custom CSS and JavaScript to your portfolio
+- **Responsive Preview**: Test your design in different screen sizes (desktop, tablet, mobile)
 
 ## Current Implementation Status
 
@@ -22,25 +28,35 @@ A web-based application that enables users to create customized portfolios using
 - ✅ Toast notifications
 - ✅ Page transitions and animations
 - ✅ Protection for authenticated routes
+- ✅ Code editor with Monaco
+- ✅ Project export functionality
+- ✅ Supabase storage integration
+- ✅ Responsive preview modes
 
 ## Technologies Used
 
 - React 19 + TypeScript
-- TailwindCSS for styling
-- Firebase for backend (Firestore, Authentication, Storage)
+- TailwindCSS v4 for styling
+- Firebase v11 for backend (Firestore, Authentication)
+- Supabase for storage bucket
 - @hello-pangea/dnd for drag-and-drop functionality
-- Framer Motion for animations
-- AOS (Animate On Scroll) for scroll animations
+- Framer Motion v12 for animations
+- Monaco Editor for code editing
 - React Router v7 for routing
-- React Toastify for notifications
+- React Toastify v11 for notifications
+- React Resizable Panels for split view editing
+- JSZip for generating downloadable project files
+- HTML2Canvas for capturing portfolio previews
+- Emmet support for HTML/CSS editing
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js (v18 or higher)
 - npm or yarn
 - Firebase account
+- Supabase account
 
 ### Installation
 
@@ -60,7 +76,10 @@ npm install
    - Authentication (Email/Password)
    - Storage
 
-4. Create a `.env` file in the root directory with your Firebase configuration:
+4. Create a Supabase project and set up:
+   - Storage buckets for template images and uploaded images
+
+5. Create a `.env` file in the root directory with your configuration:
 ```
 VITE_FIREBASE_API_KEY=your_api_key
 VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
@@ -68,9 +87,11 @@ VITE_FIREBASE_PROJECT_ID=your_project_id
 VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
 VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
 VITE_FIREBASE_APP_ID=your_app_id
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-5. Start the development server
+6. Start the development server
 ```
 npm run dev
 ```
@@ -82,6 +103,7 @@ npm run dev
 3. Use the Builder page to create your portfolio
 4. Add, arrange, and customize components as needed
 5. Preview your changes in real-time
+6. Export your portfolio in your preferred format
 
 ## Project Structure
 
@@ -91,10 +113,10 @@ npm run dev
 - `/src/context`: Context providers for state management
 - `/src/hooks`: Custom React hooks
 - `/src/pages`: Application pages (Home, Login, Dashboard, Builder, etc.)
-- `/src/services`: Firebase service functions
+- `/src/services`: Firebase and Supabase service functions
 - `/src/styles`: CSS and style-related files
 - `/src/types`: TypeScript type definitions
-- `/src/utils`: Utility functions
+- `/src/utils`: Utility functions including export generators
 
 ## Development Details
 
@@ -128,7 +150,3 @@ To automatically fix some issues:
 ```bash
 npm run lint -- --fix
 ```
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.

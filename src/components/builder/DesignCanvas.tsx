@@ -303,7 +303,7 @@ const DesignCanvas = ({
         
         <div className="max-w-screen max-lg:max-w-[88vw] mx-auto min-h-full">
           {/* Saved Draft Notification - positioned non-floating on right side */}
-          {!currentTemplate && searchParams.get('new') !== 'true' && (
+          {!currentTemplate && searchParams.get('new') !== 'true' && !Object.values(canvasDesigns).every(value => value === null) && (
             <div className="flex justify-end mb-4">
               <div className="inline-flex items-center px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md">
                 <IoCloudDoneOutline className="text-green-600 dark:text-green-400 mr-2" size={18} />

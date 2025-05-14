@@ -12,6 +12,7 @@ import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { Collections } from './collections';
 import { initializeUserSections } from './sectionService';
+import { DEFAULT_SECTIONS } from '../constants';
 
 // Convert Firebase user to our User type
 export const convertToUser = (firebaseUser: FirebaseUser): User => {
@@ -45,7 +46,7 @@ export const registerUser = async (email: string, password: string, displayName?
   await setDoc(userDoc, userData);
   
   // Initialize user sections with default sections
-  await initializeUserSections(firebaseUser.uid);
+  await initializeUserSections(firebaseUser.uid, DEFAULT_SECTIONS);
   
   // Create and return the user object with the updated display name
   const user = {

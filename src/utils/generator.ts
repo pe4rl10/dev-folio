@@ -269,7 +269,7 @@ const preserveHtmlComments = (html: string): string => {
 const convertStyleAttributes = (html: string): string => {
   // Regular expression to match style attributes
   // This matches style="prop1: value1; prop2: value2;"
-  return html.replace(/style="([^"]*)"/g, (match, styleString) => {
+  return html.replace(/style="([^"]*)"/g, (_, styleString) => {
     // Parse the style string into individual CSS properties
     const styleProperties = styleString.split(';')
       .filter((prop: string) => prop.trim() !== '')
@@ -604,7 +604,7 @@ export default defineConfig({
       
       // Replace the entire img tag with src attribute to ensure proper React format
       const imgRegex = new RegExp(`<img([^>]*?)src=["']${fullUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']([^>]*?)>`, 'g');
-      processedHtml = processedHtml.replace(imgRegex, (match, beforeSrc, afterSrc) => {
+      processedHtml = processedHtml.replace(imgRegex, (_, beforeSrc, afterSrc) => {
         // Replace the src attribute with our placeholder
         return `<img${beforeSrc}src="__ASSET_PLACEHOLDER__${cleanFilename}__"${afterSrc}>`;
       });

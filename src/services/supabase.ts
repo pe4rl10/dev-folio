@@ -12,7 +12,7 @@ export const supabase = createClient(supabaseUrl, supabaseKey);
 
 export const uploadTemplateImage = async (file: File): Promise<string | null> => {
   try {
-    const fileName = `${file.name}_${Date.now()}`;
+    const fileName = `${file.name}`;
     
     const { data, error } = await supabase.storage
       .from(Buckets.TEMPLATE_BUCKET)

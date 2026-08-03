@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { FiX } from "react-icons/fi";
 import { RiCss3Line } from "react-icons/ri";
 import { useTheme } from "../../../context";
+import type { editor } from "monaco-editor";
 
 interface StyleSidebarProps {
   isOpen: boolean;
@@ -34,7 +35,7 @@ export const StyleSidebar = ({
       };
 
   // Editor options
-  const editorOptions = {
+  const editorOptions : editor.IStandaloneEditorConstructionOptions = {
     minimap: { enabled: false },
     fontSize: 14,
     fontFamily: "font-mono",

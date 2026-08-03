@@ -1,7 +1,6 @@
 import Editor from "@monaco-editor/react";
 import { emmetCSS, emmetHTML } from "emmet-monaco-es";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-// @ts-expect-error - Monaco types are complex and handled by @monaco-editor/react
 import * as monaco from "monaco-editor";
 import { CiSaveUp2 } from "react-icons/ci";
 import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiMaximize, FiMinimize } from "react-icons/fi";
@@ -115,9 +114,6 @@ const DesignEditor = ({
       other: true,
       comments: true,
       strings: true,
-      snippets: true,
-      selectors: true,
-      whitespace: true,
     },
     autoDetectHighContrast: true,
     suggestOnTriggerCharacters: true,

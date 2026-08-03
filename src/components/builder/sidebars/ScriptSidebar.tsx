@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { FiX } from "react-icons/fi";
 import { IoCodeSlashOutline } from "react-icons/io5";
 import { useTheme } from "../../../context";
+import type { editor } from "monaco-editor";
 
 interface ScriptSidebarProps {
   isOpen: boolean;
@@ -34,15 +35,15 @@ export const ScriptSidebar = ({
       };
 
   // Editor options
-  const editorOptions = {
+  const editorOptions : editor.IStandaloneEditorConstructionOptions = {
     minimap: { enabled: false },
     fontSize: 14,
-    fontFamily: "font-mono",
-    wordWrap: "on",
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+    wordWrap: "on" as const,
     automaticLayout: true,
     scrollBeyondLastLine: false,
     lineNumbers: "on",
-    renderWhitespace: "selection",
+    renderWhitespace: "selection" as const,
     tabSize: 2,
     formatOnPaste: true,
     formatOnType: true,

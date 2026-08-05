@@ -1,152 +1,98 @@
-# DevFolio - Portfolio Builder
+<p align="center">
+  <img src="./assets/herobanner-frame.png" alt="DevFolio Hero Banner" width="100%">
+</p>
 
-A web-based application that enables users to create customized portfolios using a component-based drag-and-drop system.
+# DevFolio
+
+<p>
+  A visual portfolio builder for developers — drag, drop, and export a production-ready site.
+</p>
+
+<p>
+  <a href="https://dev-folio-pe4rl.vercel.app/"><strong>Live Demo* →</strong></a>
+</p>
+
+<p align="right">
+  <sub>Login required — demo credentials below *</sub>
+</p>
+
+
+## What it does
+
+Most portfolio builders lock you into their hosting or spit out bloated, hard-to-edit code. DevFolio doesn't.
+
+You assemble your portfolio from modular sections — Navbar, Hero, About, Contact, custom sections you define yourself — and reorder or delete them from a sidebar as you go. Click into any block of text on the canvas and you get a real inline editor: bold, italic, underline, font controls, text and fill color pickers with a full Tailwind palette and opacity control. Need more than the visual tools allow? Drop into the built-in Monaco code editor and edit the section's raw HTML and Tailwind classes directly, with a live-updating preview next to the code so you can see exactly what your change does before applying it.
+
+Check your layout at desktop, tablet, and mobile breakpoints without leaving the builder, then export the whole thing as a real, ownable codebase — either static HTML/CSS/JS or a full React + Vite + TypeScript project.
+
+No lock-in. No black-box output. Just a project you can open in your own editor and keep building on.
 
 ## Features
 
-- **Component-Based Building**: Drag and drop pre-designed components to build your portfolio
-- **Real-Time Preview**: See your changes as you build
-- **Firebase Integration**: Store components and portfolios in Firebase
-- **Authentication**: User registration, login and password reset
-- **Design Management**: Create, edit, and manage design components
-- **Animated Page Transitions**: Smooth transitions between pages using Framer Motion
-- **Responsive Design**: Built with TailwindCSS v4
-- **Monaco Editor**: Powerful code editor with syntax highlighting and auto-completion
-- **Export Options**: Download as HTML file, separate files (HTML/CSS/JS), or React project
-- **Resizable Panels**: Split view editing experience with customizable layout
-- **Color Picker**: Advanced color selection tool for styling elements
-- **Global Styles and Scripts**: Add custom CSS and JavaScript to your portfolio
-- **Responsive Preview**: Test your design in different screen sizes (desktop, tablet, mobile)
+- **Section-based builder** — compose your portfolio from modular, reorderable sections (Navbar, Hero, About, Expertise, and more), each independently editable
+- **Inline rich-text editing** — format text directly on the canvas: bold, italic, underline, font styling, text/fill color with a Tailwind color picker and opacity control
+- **Code-level control** — every section's raw HTML and Tailwind markup is editable in a Monaco-powered editor with syntax highlighting and Emmet, with a live preview pane so changes apply instantly
+- **Responsive preview** — toggle between desktop, tablet, and mobile views to check your layout at every breakpoint
+- **Reusable sections & designs** — save section designs and reuse them across portfolios
+- **Firebase Auth** for accounts, **Supabase** for asset storage
+- **Two export formats**:
+  - Plain HTML + CSS + JavaScript, zipped and ready to host anywhere
+  - React 19 + Vite + TypeScript + Tailwind CSS v4 project, zipped and ready to `npm install` & `npm run dev`
 
-## Current Implementation Status
+## Tech stack
 
-- ✅ User authentication (Register, Login, Reset Password)
-- ✅ Dashboard interface
-- ✅ Sections management
-- ✅ Design components management
-- ✅ Portfolio builder interface
-- ✅ Toast notifications
-- ✅ Page transitions and animations
-- ✅ Protection for authenticated routes
-- ✅ Code editor with Monaco
-- ✅ Project export functionality
-- ✅ Supabase storage integration
-- ✅ Responsive preview modes
+| Layer | Stack |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Styling | Tailwind CSS v4 |
+| Auth | Firebase v11 |
+| Storage | Supabase |
+| Code editor | Monaco |
+| Animation | Framer Motion |
+| Drag & drop | @hello-pangea/dnd |
+| Deployment | Vercel |
 
-## Technologies Used
+## Try it live
 
-- React 19 + TypeScript
-- TailwindCSS v4 for styling
-- Firebase v11 for backend (Firestore, Authentication)
-- Supabase for storage bucket
-- @hello-pangea/dnd for drag-and-drop functionality
-- Framer Motion v12 for animations
-- Monaco Editor for code editing
-- React Router v7 for routing
-- React Toastify v11 for notifications
-- React Resizable Panels for split view editing
-- JSZip for generating downloadable project files
-- HTML2Canvas for capturing portfolio previews
-- Emmet support for HTML/CSS editing
+DevFolio requires an account to access the dashboard and builder. Use the demo login below to explore it without signing up:
 
-## Getting Started
+**[→ Live Demo](https://dev-folio-pe4rl.vercel.app/)** *(login required — credentials below)*
 
-### Prerequisites
+- **Email:** demo@devfolio.app
+- **Password:** demo1234
 
-- Node.js (v18 or higher)
-- npm or yarn
-- Firebase account
-- Supabase account
+Once logged in, scroll to the **Other Templates** section on the Dashboard and click **Use Template** on one of the sample portfolios to open it in the Builder. From there you can try editing sections, switching visual breakpoints, and exporting.
 
-### Installation
+## Screenshots
 
-1. Clone the repository
-```
-git clone <repository-url>
-cd portfolio-builder
-```
+A walkthrough GIF is on the way. In the meantime, the demo account above is the fastest way to see the builder in action.
 
-2. Install dependencies
-```
-npm install
+## Project structure
+
+```text
+src/
+├── assets/
+├── components/
+│   ├── auth/
+│   ├── builder/
+│   │   └── sidebars/
+│   ├── common/
+│   ├── dashboard/
+│   ├── design/
+│   └── section/
+├── constants/
+├── context/
+├── hooks/
+├── pages/
+├── services/
+├── styles/
+│   └── toast/
+├── types/
+└── utils/
 ```
 
-3. Create a Firebase project and enable:
-   - Firestore Database
-   - Authentication (Email/Password)
-   - Storage
+## License
+This project is licensed under the MIT License.
 
-4. Create a Supabase project and set up:
-   - Storage buckets for template images and uploaded images
-
-5. Create a `.env` file in the root directory with your configuration:
-```
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-6. Start the development server
-```
-npm run dev
-```
-
-## Usage
-
-1. Register an account or log in
-2. Navigate through the dashboard to manage sections and designs
-3. Use the Builder page to create your portfolio
-4. Add, arrange, and customize components as needed
-5. Preview your changes in real-time
-6. Export your portfolio in your preferred format
-
-## Project Structure
-
-- `/src/assets`: Static assets like images and icons
-- `/src/components`: Reusable React components
-- `/src/constants`: Application constants
-- `/src/context`: Context providers for state management
-- `/src/hooks`: Custom React hooks
-- `/src/pages`: Application pages (Home, Login, Dashboard, Builder, etc.)
-- `/src/services`: Firebase and Supabase service functions
-- `/src/styles`: CSS and style-related files
-- `/src/types`: TypeScript type definitions
-- `/src/utils`: Utility functions including export generators
-
-## Development Details
-
-### Fast Refresh with SWC
-
-This project uses [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) which leverages [SWC](https://swc.rs/) for Fast Refresh. SWC is approximately 20x faster than Babel, providing a significantly improved development experience.
-
-### ESLint Configuration
-
-The project is configured with type-aware lint rules using:
-- TypeScript ESLint for static type checking
-- eslint-react for React-specific linting rules
-- eslint-plugin-react-hooks for React Hooks linting
-
-#### Common Linting Issues
-
-The ESLint configuration identifies several types of issues:
-
-1. **Missing button types**: Add `type="button"` (or submit/reset) to all button elements
-2. **Dangerous HTML**: Be cautious with `dangerouslySetInnerHTML` as it may have security implications
-3. **Direct setState in useEffect**: Avoid calling state setters directly in useEffect
-4. **Missing dependencies**: Ensure all dependencies are included in useEffect dependency arrays
-5. **Context API best practices**: Follow React 19 recommendations for Context API usage
-
-To run the linter:
-```bash
-npm run lint
-```
-
-To automatically fix some issues:
-```bash
-npm run lint -- --fix
-```
+---
+<p align="center">Built with React 19, TypeScript, and Tailwind CSS v4.</p>
